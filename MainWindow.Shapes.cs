@@ -85,8 +85,9 @@ namespace PlotterTool
             ToggledIcon.Kind = snappingEnabled ? MaterialIconKind.MagnetOn : MaterialIconKind.Magnet;
         }
 
-        private void Union(object sender, RoutedEventArgs e) { }
-        private void Difference(object sender, RoutedEventArgs e) { }
-        private void Intersection(object sender, RoutedEventArgs e) { }
+
+        private void Union(object sender, RoutedEventArgs e) { } // TODO
+        private void Difference(object sender, RoutedEventArgs e) { } // TODO
+        private void Intersection(object sender, RoutedEventArgs e) { } // TODO
     }
 }
