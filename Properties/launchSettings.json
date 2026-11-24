@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "PlotterTool": {
+      "commandName": "Project",
+      "hotReloadEnabled": false
+    }
+  }
+}
