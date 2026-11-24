@@ -162,26 +162,5 @@ namespace PlotterTool
                 }
             }
         }
-
-        private SKPoint[] GetHandlePoints(ShapeObject r)
-        {
-            var rect = r.ToSKRect();
-            var m = SKMatrix.CreateRotationDegrees(r.Rotation, r.Center.X, r.Center.Y);
-            float rotOffset = RotateHandleScreenOffset / zoom;
-
-            return new[]
-            {
-                m.MapPoint(rect.Left,  rect.Top),
-                m.MapPoint(rect.Right, rect.Top),
-                m.MapPoint(rect.Right, rect.Bottom),
-                m.MapPoint(rect.Left,  rect.Bottom),
-                r.Center,
-                m.MapPoint(rect.MidX,  rect.Top),
-                m.MapPoint(rect.Right, rect.MidY),
-                m.MapPoint(rect.MidX,  rect.Bottom),
-                m.MapPoint(rect.Left,  rect.MidY),
-                m.MapPoint(rect.MidX,  rect.Top - rotOffset)
-            };
-        }
     }
 }
