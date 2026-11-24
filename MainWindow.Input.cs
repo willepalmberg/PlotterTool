@@ -31,18 +31,26 @@ namespace PlotterTool
         private float resizeFrameRot;
         private Dictionary<ShapeObject, (float X, float Y, float W, float H)> resizeStart = new();
 
+        // Configurera keybindings
         private static bool AdditiveKeyDown =>
             Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ||
             Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
 
-        public SKRect? MarqueeRect => !isMarquee ? null : new SKRect(
-            Math.Min(marqueeStart.X, marqueeEnd.X), Math.Min(marqueeStart.Y, marqueeEnd.Y),
-            Math.Max(marqueeStart.X, marqueeEnd.X), Math.Max(marqueeStart.Y, marqueeEnd.Y));
         public readonly List<ShapeObject> selectionHistory = new List<ShapeObject>();
+
         public ShapeObject? selected = null;
 
         private bool ShouldSnap(ShapeObject? s) => snappingEnabled && s is { isPath: false };
 
+        private static int OppositeHandle(int h) => h < 4 ? (h + 2) % 4 : 5 + (h - 5 + 2) % 4;
+
+        public SKRect? MarqueeRect => !isMarquee ? null : new SKRect(
+            Math.Min(marqueeStart.X, marqueeEnd.X), Math.Min(marqueeStart.Y, marqueeEnd.Y),
+            Math.Max(marqueeStart.X, marqueeEnd.X), Math.Max(marqueeStart.Y, marqueeEnd.Y));
+
+
+        // När man klickar inom byggytan kollar vi om musen klickar/håller in en handle, objekt eller själva ytan
+        // Baserat på vad som klickas på ska ett objekt väljas, börja flyttas/roteras/förflyttas, mm...
         private void ShapeObjectLayer_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Left) return;
@@ -126,6 +134,7 @@ namespace PlotterTool
 
         }
 
+        // Börjar dra plattan
         private void Workspace_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Right) return;
@@ -135,6 +144,7 @@ namespace PlotterTool
             ShapeObjectLayer.CaptureMouse();
         }
 
+        // Slutar dra plattan
         private void Workspace_MouseUp(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Right) return;
@@ -143,8 +153,14 @@ namespace PlotterTool
             ShapeObjectLayer.ReleaseMouseCapture();
         }
 
+
+        // Om musen håller in på någon handle ska det skalas/roteras/förflyttas baserat på
+        // vilken handle som klickats på och hur musen rör på sig.
+
+        // hanterar även dragging för att flytta hela plattan på skärmen och markerings fältet.
         private void Workspace_MouseMove(object sender, MouseEventArgs e)
         {
+            // Skapa markeringfält
             if (isMarquee)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
@@ -154,6 +170,7 @@ namespace PlotterTool
                 return;
             }
 
+            // Flytta en grupp ShapeObjects
             if (isDraggingGroup)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
@@ -176,6 +193,7 @@ namespace PlotterTool
                 return;
             }
 
+            // Rotera ShapeObject
             if (isRotating && selected != null)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
@@ -198,6 +216,7 @@ namespace PlotterTool
                 return;
             }
 
+            // Uppdatera musen om inget annat händer
             if (!isDragging && !isDraggingSelected && !isResizing && !isRotating && !isMarquee && !isDraggingGroup)
             {
                 Point hp = e.GetPosition(ShapeObjectLayer);
@@ -206,6 +225,7 @@ namespace PlotterTool
                     ((float)hp.Y - pan.Y) / zoom);
             }
 
+            // Skala fera ShapeObjects samtidigt
             if (isResizing && selectedSet.Count > 0)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
@@ -300,6 +320,7 @@ namespace PlotterTool
                 return;
             }
 
+            // Flytta ShapeObject
             if (isDraggingSelected && selected != null)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
@@ -320,6 +341,7 @@ namespace PlotterTool
                 return;
             }
 
+            // Flytta plattan
             if (isDragging)
             {
                 Point current = e.GetPosition(ShapeObjectLayer);
@@ -331,6 +353,8 @@ namespace PlotterTool
                 ApplyView();
             }
         }
+
+        // Avsluta skalning, rotation och förflyttning om musen släpps 
         private void ShapeObjectLayer_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (isMarquee)
@@ -377,9 +401,8 @@ namespace PlotterTool
             ShapeObjectLayer.ReleaseMouseCapture();
             UpdatePropertiesPanel();
         }
-        private static int OppositeHandle(int h) =>
-            h < 4 ? (h + 2) % 4 : 5 + (h - 5 + 2) % 4;
 
+        // Testar om en position är inom en handle, används för att se om musen överlappar en handle
         private int HitTestHandle(float x, float y)
         {
             if (selectedSet.Count == 0 || isMarquee) return -1;
@@ -398,7 +421,7 @@ namespace PlotterTool
             return -1;
         }
 
-
+        // Ändrar musen baserat på vilken handle den överlappar
         private void UpdateCursor(float x, float y)
         {
             int handle = HitTestHandle(x, y);
@@ -438,6 +461,8 @@ namespace PlotterTool
 
             ShapeObjectLayer.Cursor = Cursors.Arrow;
         }
+
+        // Väljer det shape object refereras
         private void Select(ShapeObject? r)
         {
             selectedSet.Clear();
@@ -455,6 +480,7 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
         }
 
+        // Väljer en grupp ShapeObjects som refererats
         private void SelectMany(IEnumerable<ShapeObject> items)
         {
             selectedSet.Clear();
@@ -472,6 +498,7 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
         }
 
+        // Gör en rektangel runt alla valda ShapeObjects för skalning, rotation och förflyttning
         private void GetSelectionFrame(out SKRect rect, out float rotation)
         {
             if (selectedSet.Count == 1 && selected != null)
@@ -492,6 +519,7 @@ namespace PlotterTool
             rotation = 0f;
         }
 
+        // Får en lista med punkter vart alla handles ska vara 
         private SKPoint[] GetHandlePoints(SKRect rect, float rotation)
         {
             var m = SKMatrix.CreateRotationDegrees(rotation, rect.MidX, rect.MidY);
@@ -512,7 +540,6 @@ namespace PlotterTool
             };
         }
 
-
         private void ToggleSelection(ShapeObject s)
         {
             if (selectedSet.Remove(s))
@@ -532,6 +559,7 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
         }
 
+        // Skapar en rektangel runt input ShapeObject
         private static SKRect GetBounds(ShapeObject s)
         {
             float hw = s.Width * s.Scale / 2f;
@@ -554,6 +582,7 @@ namespace PlotterTool
             return new SKRect(minX, minY, maxX, maxY);
         }
 
+        // Påbörja markering
         private void StartMarquee(float x, float y, bool additive)
         {
             isMarquee = true;
@@ -564,6 +593,7 @@ namespace PlotterTool
             ShapeObjectLayer.CaptureMouse();
         }
 
+        // Uppdatera om nya ShapeObjects finns inom markeringen eller om någon finns utanför
         private void UpdateMarqueeSelection()
         {
             if (MarqueeRect is not SKRect rect) return;
