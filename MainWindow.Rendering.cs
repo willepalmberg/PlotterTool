@@ -176,6 +176,20 @@ namespace PlotterTool
                     if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked)
                         canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
             }
+
+            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked)
+                canvas.DrawLine(
+                    origin == "OriginTopLeft" ? 
+                    new SKPoint(0, 0) : 
+
+                    origin == "OriginTopRight" ? 
+                    new SKPoint((float)BuildPlate.Width, 0) : 
+
+                    origin == "OriginBottomLeft" ? 
+                    new SKPoint(0, (float)BuildPlate.Height) : 
+
+                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[^1][0], travel);
+
             canvas.Restore();
         }
 
