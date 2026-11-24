@@ -33,6 +33,8 @@ namespace PlotterTool
             var dlg = new EdgeDetectionWindow { Owner = this, TargetWidth = BuildPlate.ActualWidth, TargetHeight = BuildPlate.ActualHeight };
             if (dlg.ShowDialog() != true) return;
 
+            EditorMode();
+
             var paths = new List<ShapeObject>();
 
             ShapeObject? last = null;

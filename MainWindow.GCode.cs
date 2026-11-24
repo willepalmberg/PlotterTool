@@ -24,7 +24,8 @@ namespace PlotterTool
             try
             {
                 GenerateGcode();
-                mode = "gcode"; 
+                GcodeMode();
+
                 ShapeObjectLayer.InvalidateVisual();
                 PreviewGcodeCheckbox.IsChecked = true;
             }
@@ -47,6 +48,10 @@ namespace PlotterTool
             }
 
             exportPoints = OptimizeTravelPaths(raw);
+        }
+
+        public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
+        {
             ExportGcode();
         }
 

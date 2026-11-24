@@ -60,6 +60,7 @@ namespace PlotterTool
         private void ShapeObjectLayer_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Left) return;
+            if (mode == "gcode") return;
 
             Point pos = e.GetPosition(ShapeObjectLayer);
             float x = ((float)pos.X - pan.X) / zoom;
@@ -430,6 +431,8 @@ namespace PlotterTool
         // Ändrar musen baserat på vilken handle den överlappar
         private void UpdateCursor(float x, float y)
         {
+            if (mode == "gcode") return;
+
             int handle = HitTestHandle(x, y);
 
             if (handle == 9)

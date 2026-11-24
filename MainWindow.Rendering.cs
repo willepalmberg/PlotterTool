@@ -9,7 +9,7 @@ namespace PlotterTool
         private const float HandleScreenSize = 8f;
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
-        private string mode = "editor"; // Sätt till "editor" eller "gcode"
+        public string mode = "editor"; // Sätt till "editor" eller "gcode"
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
@@ -218,6 +218,19 @@ namespace PlotterTool
                     canvas.DrawRect(hr, outline);
                 }
             }
+        }
+
+        private void EditorMode()
+        {
+            mode = "editor";
+            PreviewGcodeCheckbox.IsChecked = false;
+        }
+
+        private void GcodeMode()
+        {
+            mode = "gcode";
+            PreviewGcodeCheckbox.IsChecked = true;
+            Select(null);
         }
     }
 }
