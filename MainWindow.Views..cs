@@ -47,6 +47,7 @@ namespace PlotterTool
             ApplyView();
         }
 
+        // Hantera zooming
         private void Workspace_MouseWheel(object sender, MouseWheelEventArgs e)
         {
             Point p = e.GetPosition(ShapeObjectLayer);
