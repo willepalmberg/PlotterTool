@@ -11,6 +11,7 @@ namespace PlotterTool
         private const float RotateHandleScreenOffset = 25f;
 
 
+        // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
@@ -115,6 +116,7 @@ namespace PlotterTool
             canvas.Restore();
         }
 
+        // rendera handles baserat på ShapeObjects outline
         private void DrawHandles(SKCanvas canvas, SKRect rect, float rot, bool showRotate)
         {
             float h = HandleHalf;
@@ -181,6 +183,5 @@ namespace PlotterTool
                 m.MapPoint(rect.MidX,  rect.Top - rotOffset)
             };
         }
-
     }
 }

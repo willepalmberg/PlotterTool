@@ -52,6 +52,7 @@ namespace PlotterTool
             finally { updatingUi = false; }
         }
 
+        // Uppdatera endast när användaren tryckt ender eller esc
         private void Field_Commit(object sender, RoutedEventArgs e)
         {
             if (sender is TextBox box) CommitField(box);
