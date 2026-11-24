@@ -1,6 +1,7 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
+using System.Windows.Controls;
 
 namespace PlotterTool
 {
@@ -35,6 +36,9 @@ namespace PlotterTool
             canvas.Scale(dpiX, dpiY);
             canvas.Translate(pan.X, pan.Y);
             canvas.Scale(zoom);
+
+
+            DrawOrigin(canvas);
 
             foreach (var r in ShapeObjects)
             {
@@ -218,6 +222,61 @@ namespace PlotterTool
                     canvas.DrawRect(hr, outline);
                 }
             }
+        }
+
+        private void DrawOrigin(SKCanvas canvas)
+        {
+            canvas.Save();
+
+            using var OriginPaintX = new SKPaint
+            {
+                Color = SKColors.Red,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = .5f,
+                IsAntialias = true
+            };
+
+            using var OriginPaintY = new SKPaint
+            {
+                Color = SKColors.Green,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = .5f,
+                IsAntialias = true
+            };
+
+            using var OriginPaintC = new SKPaint
+            {
+                Color = SKColors.White,
+                Style = SKPaintStyle.Fill,
+                IsAntialias = true
+            };
+
+            SKPoint startX = new(
+                origin == "OriginTopLeft" || origin == "OriginBottomLeft" ? 0 : (float)BuildPlate.Width,
+                origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
+
+            SKPoint endX = new(
+                (float)(BuildPlate.Width * .5),
+                origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
+
+            SKPoint startY = new(
+                startX.X,
+                origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
+
+            SKPoint endY = new(
+                startX.X,
+                (float)(BuildPlate.Height * .5));
+
+            SKPoint centerC = new(
+                origin == "OriginTopLeft" || origin == "OriginBottomLeft" ? 0 : (float)BuildPlate.Width,
+                origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
+
+            canvas.DrawLine(startX, endX, OriginPaintX);
+            canvas.DrawLine(startY, endY, OriginPaintY);
+
+            canvas.DrawCircle(centerC, 1f, OriginPaintC);
+
+            canvas.Restore();
         }
 
         private void EditorMode()

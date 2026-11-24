@@ -279,19 +279,13 @@
                     <ColumnDefinition Width="auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Origin" Grid.Row="1" Grid.Column="0" FontSize="24" VerticalAlignment="Center" FontFamily="Roboto Black" Margin="10,0,0,0"/>
+                <TextBlock x:Name="OriginText" Text="Origin" Grid.Row="1" Grid.Column="0" FontSize="24" VerticalAlignment="Center" FontFamily="Roboto Black" Margin="10,0,0,0"/>
 
-                <RadioButton Grid.Row="0" Grid.Column="1"/>
-                <RadioButton Grid.Row="0" Grid.Column="2"/>
-                <RadioButton Grid.Row="0" Grid.Column="3" IsChecked="true"/>
+                <RadioButton x:Name="OriginTopLeft" Click="OriginChange_Click" Grid.Row="0" Grid.Column="1" IsChecked="true"/>
+                <RadioButton x:Name="OriginTopRight" Click="OriginChange_Click" Grid.Row="0" Grid.Column="3"/>
 
-                <RadioButton Grid.Row="1" Grid.Column="1"/>
-                <RadioButton Grid.Row="1" Grid.Column="2"/>
-                <RadioButton Grid.Row="1" Grid.Column="3"/>
-
-                <RadioButton Grid.Row="2" Grid.Column="1"/>
-                <RadioButton Grid.Row="2" Grid.Column="2"/>
-                <RadioButton Grid.Row="2" Grid.Column="3"/>
+                <RadioButton x:Name="OriginBottomLeft" Click="OriginChange_Click" Grid.Row="2" Grid.Column="1"/>
+                <RadioButton x:Name="OriginBottomRight" Click="OriginChange_Click" Grid.Row="2" Grid.Column="3"/>
             </Grid>
 
             <TextBlock Text="Viewport" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>

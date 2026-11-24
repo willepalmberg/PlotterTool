@@ -2,6 +2,7 @@
 using SkiaSharp;
 using System.Diagnostics.Eventing.Reader;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 
@@ -40,6 +41,8 @@ namespace PlotterTool
         public readonly List<ShapeObject> selectionHistory = new List<ShapeObject>();
 
         public ShapeObject? selected = null;
+
+        string origin = "OriginTopLeft";
 
         private bool ShouldSnap(ShapeObject? s) => snappingEnabled && s is { isPath: false };
 
@@ -651,5 +654,10 @@ namespace PlotterTool
         private void UpdateGcodeVisualSetting_Click(object sender, EventArgs e) =>
             ShapeObjectLayer.InvalidateVisual();
 
+        private void OriginChange_Click(object sender, RoutedEventArgs e)
+        {
+            origin = (sender as RadioButton).Name.ToString();
+            ShapeObjectLayer.InvalidateVisual();
+        }
     }
 }
