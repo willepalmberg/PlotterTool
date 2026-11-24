@@ -5,6 +5,7 @@ namespace PlotterTool
 {
     public partial class SplashScreen : Window
     {
+        // Visa splash screen medans mainwindow laddas
         public SplashScreen()
         {
             InitializeComponent();
