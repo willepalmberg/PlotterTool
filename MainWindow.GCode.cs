@@ -33,7 +33,6 @@ namespace PlotterTool
             {
                 MessageBox.Show(ex.ToString());
             }
-
         }
 
         public void GenerateGcode()

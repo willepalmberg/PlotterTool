@@ -10,6 +10,7 @@ namespace PlotterTool
 
         private void AddShapeObject(string ShapeObject, float radius = 0f)
         {
+            EditorMode();
             float offset = selected == null ? 0 : 10;
             var r = new ShapeObject
             {

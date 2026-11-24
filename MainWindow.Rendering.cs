@@ -224,6 +224,7 @@ namespace PlotterTool
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
+            ShapeObjectLayer.InvalidateVisual();
         }
 
         private void GcodeMode()
@@ -231,6 +232,7 @@ namespace PlotterTool
             mode = "gcode";
             PreviewGcodeCheckbox.IsChecked = true;
             Select(null);
+            ShapeObjectLayer.InvalidateVisual();
         }
     }
 }
