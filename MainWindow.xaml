@@ -273,7 +273,7 @@
 
             <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
 
-            <Button Content="Generate Gcode" Click="GenerateGcode" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
+            <Button Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 
             <Button Content="Export Gcode" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 

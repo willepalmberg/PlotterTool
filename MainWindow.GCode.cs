@@ -14,10 +14,16 @@ namespace PlotterTool
         private const int FeedDraw = 1500;
         private const int FeedTravel = 5000;
         private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        List<List<SKPoint>> points;
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
         // Optimiserar även ordningen av objekten
-        public void GenerateGcode(object sender, RoutedEventArgs e) 
+        public void GenerateGcode_Clicked(object sender, RoutedEventArgs e) 
+        {
+            GenerateGcode();
+        }
+
+        public void GenerateGcode()
         {
             List<List<SKPoint>> points = new List<List<SKPoint>>();
 
@@ -30,12 +36,13 @@ namespace PlotterTool
             }
 
             var optimizedPoints = OptimizeTravelPaths(points);
-            ExportGcode(optimizedPoints);
         }
 
         // Omvandlar kordinaterna till GCode format samt skriver allt till en GCode fil
-        public void ExportGcode(List<List<SKPoint>> paths) 
+        public void ExportGcode() 
         {
+            if (points == null) return;
+
             using var writer = new StreamWriter(@"C:\Users\wille.palmberg\Downloads\out.gcode", append: false);
 
             // Start GCode
@@ -44,7 +51,7 @@ namespace PlotterTool
             writer.WriteLine("G28 ; Auto Home");
             writer.WriteLine();
 
-            foreach (var pts in paths)
+            foreach (var pts in points)
             {
                 writer.WriteLine($"G0 X{F(pts[0].X)} Y{F(pts[0].Y)} F{FeedTravel}");
                 writer.WriteLine(PenDownCmd);
