@@ -14,29 +14,41 @@ namespace PlotterTool
         private const int FeedDraw = 1500;
         private const int FeedTravel = 5000;
         private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
-        List<List<SKPoint>> points;
+        private List<List<SKPoint>> points = new();
+        private List<List<SKPoint>> exportPoints = new();
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
         // Optimiserar även ordningen av objekten
-        public void GenerateGcode_Clicked(object sender, RoutedEventArgs e) 
+        public void GenerateGcode_Clicked(object sender, RoutedEventArgs e)
         {
-            GenerateGcode();
+            try
+            {
+                GenerateGcode();
+                mode = "gcode"; 
+                ShapeObjectLayer.InvalidateVisual();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString());
+            }
+
         }
 
         public void GenerateGcode()
         {
-            List<List<SKPoint>> points = new List<List<SKPoint>>();
+            var raw = new List<List<SKPoint>>();
 
             foreach (var s in ShapeObjects)
             {
                 var pts = GetOutline(s);
                 if (pts.Count < 2) continue;
-
-                points.Add(pts);
+                raw.Add(pts);
             }
 
-            var optimizedPoints = OptimizeTravelPaths(points);
+            exportPoints = OptimizeTravelPaths(raw);
+            ExportGcode();
         }
+
 
         // Omvandlar kordinaterna till GCode format samt skriver allt till en GCode fil
         public void ExportGcode() 
@@ -51,7 +63,7 @@ namespace PlotterTool
             writer.WriteLine("G28 ; Auto Home");
             writer.WriteLine();
 
-            foreach (var pts in points)
+            foreach (var pts in exportPoints)
             {
                 writer.WriteLine($"G0 X{F(pts[0].X)} Y{F(pts[0].Y)} F{FeedTravel}");
                 writer.WriteLine(PenDownCmd);

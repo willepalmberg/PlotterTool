@@ -9,7 +9,7 @@ namespace PlotterTool
         private const float HandleScreenSize = 8f;
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
-        private string mode = "gcode"; // Sätt till "editor" eller "gcode"
+        private string mode = "editor"; // Sätt till "editor" eller "gcode"
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
@@ -126,6 +126,8 @@ namespace PlotterTool
 
         private void DrawGcode(object sender, SKPaintSurfaceEventArgs e)
         {
+            if (exportPoints == null) return;
+
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
 
             var canvas = e.Surface.Canvas;
@@ -138,6 +140,33 @@ namespace PlotterTool
             canvas.Scale(dpiX, dpiY);
             canvas.Translate(pan.X, pan.Y);
             canvas.Scale(zoom);
+
+            using var paint = new SKPaint
+            {
+                Color = SKColors.Red,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 1.5f / zoom + .05f,
+                IsAntialias = true
+            };
+            using var travel = new SKPaint
+            {
+                Color = SKColors.Blue,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 1.15f / zoom,
+                IsAntialias = true
+            };
+
+            for (int i = 0; i < exportPoints.Count; i++)
+            {
+                var pts = exportPoints[i];
+                if (pts == null || pts.Count < 2) continue;
+
+                canvas.DrawPoints(SKPointMode.Polygon, pts.ToArray(), paint);
+
+                if (i > 0 && exportPoints[i - 1].Count > 0)
+                    canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
+            }
+            canvas.Restore();
         }
 
         // rendera handles baserat på ShapeObjects outline
