@@ -88,6 +88,8 @@ namespace PlotterTool
         private record Output(
             List<List<PathPoint>> Paths, Cv.Mat Canvas, int Removed);
 
+        private Task? running;
+
         // Körs varje gång en inställning ändras
         // Kör edge detection och processing samt visar en preview av linjerna och punkterna
         private async void Run()
@@ -95,9 +97,9 @@ namespace PlotterTool
             if (source == null || source.Empty()) return;
 
             cts?.Cancel();
+            var previous = running;
             cts = new CancellationTokenSource();
             var ct = cts.Token;
-
             SetBusy(true);
 
             var s = new Settings(
@@ -120,9 +122,12 @@ namespace PlotterTool
             try
             {
                 await Task.Delay(80, ct);
-                InfoText.Text = "Processing...";
+                if (previous != null) { try { await previous; } catch { } }
 
-                var output = await Task.Run(() => Process(src, s, ct), ct);
+                var task = Task.Run(() => Process(src, s, ct), ct);
+                running = task;
+                var output = await task;
+
 
                 if (ct.IsCancellationRequested)
                 {
@@ -139,6 +144,10 @@ namespace PlotterTool
             }
             catch (OperationCanceledException)
             {
+            }
+            catch (Exception ex)
+            {
+                if (ct == cts?.Token) InfoText.Text = "Error: " + ex.Message;
             }
             finally
             {
