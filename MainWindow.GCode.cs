@@ -26,6 +26,7 @@ namespace PlotterTool
                 GenerateGcode();
                 mode = "gcode"; 
                 ShapeObjectLayer.InvalidateVisual();
+                PreviewGcodeCheckbox.IsChecked = true;
             }
             catch (Exception ex)
             {

@@ -20,6 +20,7 @@ namespace PlotterTool
                 DrawGcode(sender, e);
         }
 
+        // Ritar den vanliga vyn för editorn
         private void DrawEditor(object sender, SKPaintSurfaceEventArgs e)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
@@ -124,6 +125,7 @@ namespace PlotterTool
             canvas.Restore();
         }
 
+        // Ritar endast gcode preview; ingen select, hendles, mm...
         private void DrawGcode(object sender, SKPaintSurfaceEventArgs e)
         {
             if (exportPoints == null) return;

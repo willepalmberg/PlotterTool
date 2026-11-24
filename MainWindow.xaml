@@ -271,6 +271,8 @@
 
             <Button Content="Clear Workspace" FontSize="20" Margin="5" Click="ClearWorkspace" FontFamily="Roboto Black" FontWeight="Bold"/>
 
+            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="PreviewGcodeCheckbox_Click"/>
+
             <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
 
             <Button Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>

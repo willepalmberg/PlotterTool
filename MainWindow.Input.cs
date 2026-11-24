@@ -48,6 +48,12 @@ namespace PlotterTool
             Math.Min(marqueeStart.X, marqueeEnd.X), Math.Min(marqueeStart.Y, marqueeEnd.Y),
             Math.Max(marqueeStart.X, marqueeEnd.X), Math.Max(marqueeStart.Y, marqueeEnd.Y));
 
+        private void PreviewGcodeCheckbox_Click(object sender, RoutedEventArgs e)
+        {
+            if (PreviewGcodeCheckbox.IsChecked == null) return;
+            mode = (bool)PreviewGcodeCheckbox.IsChecked ? "gcode" : "editor";
+            ShapeObjectLayer.InvalidateVisual();
+        }
 
         // När man klickar inom byggytan kollar vi om musen klickar/håller in en handle, objekt eller själva ytan
         // Baserat på vad som klickas på ska ett objekt väljas, börja flyttas/roteras/förflyttas, mm...
