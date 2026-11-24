@@ -326,6 +326,7 @@ namespace PlotterTool
             base.OnClosed(e);
         }
 
+        // Skalar alla linjer och punkter till bäddens storlek
         private static List<List<PathPoint>> ScaleToBed(
     List<List<PathPoint>> paths, double targetW, double targetH, double margin)
         {
