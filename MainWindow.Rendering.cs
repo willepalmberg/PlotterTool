@@ -163,10 +163,12 @@ namespace PlotterTool
                 var pts = exportPoints[i];
                 if (pts == null || pts.Count < 2) continue;
 
-                canvas.DrawPoints(SKPointMode.Polygon, pts.ToArray(), paint);
+                if (ShowDrawPaths.IsChecked != null && (bool)ShowDrawPaths.IsChecked)
+                    canvas.DrawPoints(SKPointMode.Polygon, pts.ToArray(), paint);
 
                 if (i > 0 && exportPoints[i - 1].Count > 0)
-                    canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
+                    if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked)
+                        canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
             }
             canvas.Restore();
         }

@@ -151,7 +151,7 @@
 
                 <Canvas Grid.Row="1" x:Name="Workspace" Background="#FF191919" ClipToBounds="True">
 
-                    <Canvas x:Name="BuildPlate" Width="200" Height="200" Panel.ZIndex="-8" Canvas.Left="0" Canvas.Top="0">
+                    <Canvas x:Name="BuildPlate" Width="200" Height="200" Panel.ZIndex="-8" Canvas.Left="0" Canvas.Top="0" Opacity="1" >
                         <Canvas.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform x:Name="scale"/>
@@ -301,6 +301,12 @@
             <Button Content="Clear Workspace" FontSize="20" Margin="5" Click="ClearWorkspace" FontFamily="Roboto Black" FontWeight="Bold"/>
 
             <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="PreviewGcodeCheckbox_Click"/>
+
+            <CheckBox x:Name="ShowGridCheckbox" Content="Show Grid" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="ShowGridCheckbox_Click" IsChecked="true"/>
+            
+            <CheckBox x:Name="ShowDrawPaths" Content="Show Draw Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
+
+            <CheckBox x:Name="ShowTravelPaths" Content="Show Travel Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
 
             <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
 
