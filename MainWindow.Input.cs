@@ -1,5 +1,6 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
+using System.Diagnostics.Eventing.Reader;
 using System.Windows;
 using System.Windows.Input;
 
@@ -51,7 +52,12 @@ namespace PlotterTool
         private void PreviewGcodeCheckbox_Click(object sender, RoutedEventArgs e)
         {
             if (PreviewGcodeCheckbox.IsChecked == null) return;
-            mode = (bool)PreviewGcodeCheckbox.IsChecked ? "gcode" : "editor";
+
+            if ((bool)PreviewGcodeCheckbox.IsChecked)
+                GcodeMode();
+            else
+                EditorMode();
+
             ShapeObjectLayer.InvalidateVisual();
         }
 
