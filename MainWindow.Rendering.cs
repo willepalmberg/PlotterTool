@@ -147,6 +147,8 @@ namespace PlotterTool
             canvas.Translate(pan.X, pan.Y);
             canvas.Scale(zoom);
 
+            DrawOrigin(canvas);
+
             using var paint = new SKPaint
             {
                 Color = SKColors.Red,
