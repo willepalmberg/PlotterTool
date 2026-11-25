@@ -12,6 +12,21 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
+        private readonly SKPaint drawPaint = new()
+        {
+            Color = SKColors.Red,
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true,
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round
+        };
+        private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true };
+        private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true };
+
+        private int[] cumulative = Array.Empty<int>();   // cumulative[i] = points in paths 0..i
+        private readonly SKPath doneDraw = new();        // all finished draw paths
+        private readonly SKPath doneTravel = new();      // all finished travel lines
+        private int donePaths;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
@@ -133,8 +148,6 @@ namespace PlotterTool
         // Ritar endast gcode preview; ingen select, hendles, mm...
         private void DrawGcode(object sender, SKPaintSurfaceEventArgs e)
         {
-            if (exportPoints == null) return;
-
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
 
             var canvas = e.Surface.Canvas;
@@ -150,71 +163,77 @@ namespace PlotterTool
 
             DrawOrigin(canvas);
 
-            using var paint = new SKPaint
+            int v = (int)GcodeSlider.Value;
+            if (exportArrays.Count == 0 || v <= 0)
             {
-                Color = SKColors.Red,
-                Style = SKPaintStyle.Stroke,
-                StrokeWidth = 1.5f / zoom + .05f,
-                IsAntialias = true
-            };
-            using var travel = new SKPaint
-            {
-                Color = SKColors.Blue,
-                Style = SKPaintStyle.Stroke,
-                StrokeWidth = 1.15f / zoom,
-                IsAntialias = true
-            };
+                canvas.Restore();
+                return;
+            }
 
-            using var pen = new SKPaint
-            {
-                Color = SKColors.LightCyan,
-                Style = SKPaintStyle.Fill,
-                IsAntialias = true
-            };
-
-            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked && (int)GcodeSlider.Value > 0)
-                canvas.DrawLine(
-                    origin == "OriginTopLeft" ?
-                    new SKPoint(0, 0) :
-
-                    origin == "OriginTopRight" ?
-                    new SKPoint((float)BuildPlate.Width, 0) :
-
-                    origin == "OriginBottomLeft" ?
-                    new SKPoint(0, (float)BuildPlate.Height) :
-
-                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[0][0], travel);
-
-            int remaining = (int)GcodeSlider.Value;
             bool showDraw = ShowDrawPaths.IsChecked == true;
             bool showTravel = ShowTravelPaths.IsChecked == true;
-            SKPoint? penPos = null;
 
-            for (int i = 0; i < exportPoints.Count; i++)
+            drawPaint.StrokeWidth = 1.5f / zoom + .05f;
+            travelPaint.StrokeWidth = 1.15f / zoom;
+
+            int idx = Array.BinarySearch(cumulative, v);
+            if (idx < 0) idx = ~idx;
+            if (idx >= exportArrays.Count) idx = exportArrays.Count - 1;
+
+            int before = idx == 0 ? 0 : cumulative[idx - 1];
+            int take = Math.Clamp(v - before, 1, exportArrays[idx].Length);
+
+            if (donePaths > idx) 
             {
-
-                var pts = exportPoints[i];
-                if (pts == null || pts.Count < 2) continue;
-                if (remaining <= 0) break;
-
-                if (showTravel && i > 0 && exportPoints[i - 1].Count > 0)
-                    canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
-
-                int take = Math.Min(remaining, pts.Count);
-                remaining -= take;
-
-                penPos = pts[take - 1];
-
-                if (showDraw && take >= 2)
+                doneDraw.Reset();
+                doneTravel.Reset();
+                donePaths = 0;
+            }
+            while (donePaths < idx)
+            {
+                var a = exportArrays[donePaths];
+                doneDraw.AddPoly(a, false);
+                if (donePaths > 0)
                 {
-                    var arr = exportArrays[i];
-                    canvas.DrawPoints(SKPointMode.Polygon,
-                        take == arr.Length ? arr : arr[..take], paint);
+                    doneTravel.MoveTo(exportArrays[donePaths - 1][^1]);
+                    doneTravel.LineTo(a[0]);
+                }
+                donePaths++;
+            }
+
+            var cur = exportArrays[idx];
+
+            if (showTravel)
+            {
+                SKPoint originPt = origin switch
+                {
+                    "OriginTopLeft" => new SKPoint(0, 0),
+                    "OriginTopRight" => new SKPoint((float)BuildPlate.Width, 0),
+                    "OriginBottomLeft" => new SKPoint(0, (float)BuildPlate.Height),
+                    _ => new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height)
+                };
+                canvas.DrawLine(originPt, exportArrays[0][0], travelPaint);
+
+                canvas.DrawPath(doneTravel, travelPaint);
+                if (idx > 0)
+                    canvas.DrawLine(exportArrays[idx - 1][^1], cur[0], travelPaint);
+            }
+
+            if (showDraw)
+            {
+                canvas.DrawPath(doneDraw, drawPaint);
+
+                if (take >= 2)
+                {
+                    using var partial = new SKPath();
+                    partial.MoveTo(cur[0]);
+                    for (int j = 1; j < take; j++) partial.LineTo(cur[j]);
+                    canvas.DrawPath(partial, drawPaint);
                 }
             }
 
-            if (penPos is SKPoint pp && ShowPen.IsChecked != null && (bool)ShowPen.IsChecked)
-                canvas.DrawCircle(pp, 5f / zoom, pen);
+            if (ShowPen.IsChecked == true)
+                canvas.DrawCircle(cur[take - 1], 5f / zoom, penPaint);
 
             canvas.Restore();
         }
@@ -341,6 +360,15 @@ namespace PlotterTool
             GcodeTextColumn.Width = new GridLength(320);
             HighlightGcodeLine();
             CenterView();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            drawPaint.Dispose(); 
+            travelPaint.Dispose(); 
+            penPaint.Dispose();
+            doneDraw.Dispose(); 
+            doneTravel.Dispose();
         }
     }
 }

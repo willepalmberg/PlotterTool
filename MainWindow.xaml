@@ -161,15 +161,18 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
                      SelectionChanged="GcodeList_SelectionChanged">
 
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <VirtualizingStackPanel VirtualizingPanel.VirtualizationMode="Recycling"/>
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <Run Text="{Binding Cmd, Mode=OneWay}" Foreground="{Binding CmdBrush, Mode=OneWay}"/><Run Text="{Binding XPre, Mode=OneWay}" Foreground="{Binding XBrush, Mode=OneWay}"/><Run Text="{Binding XNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding YPre, Mode=OneWay}" Foreground="{Binding YBrush, Mode=OneWay}"/><Run Text="{Binding YNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding Rest, Mode=OneWay}" Foreground="{Binding FeedBrush, Mode=OneWay}"/><Run Text="{Binding Comment, Mode=OneWay}" Foreground="{Binding CommentBrush, Mode=OneWay}"/>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Height" Value="18"/>
                             <Setter Property="Padding" Value="6,0"/>
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
@@ -371,7 +374,7 @@
 
             <Button Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 
-            <Button Content="Export Gcode" Click="ExportGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
+            <Button x:Name="ExportGcodeButton" Content="Export Gcode" Click="ExportGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 
         </StackPanel>
     </Grid>

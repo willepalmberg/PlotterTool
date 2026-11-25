@@ -1,16 +1,67 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
+
 
 namespace PlotterTool
 {
+    
+
     public partial class MainWindow
     {
+        private sealed class GcodeLineItem : INotifyPropertyChanged
+        {
+            public string Text { get; init; } = "";
+            public string Cmd { get; init; } = "";
+            public string XPre { get; init; } = "";
+            public string XNum { get; init; } = "";
+            public string YPre { get; init; } = "";
+            public string YNum { get; init; } = "";
+            public string Rest { get; init; } = "";
+            public string Comment { get; init; } = "";
+
+            private bool isSelected;
+            public bool IsSelected
+            {
+                get => isSelected;
+                set
+                {
+                    if (isSelected == value) return;
+                    isSelected = value;
+                    PropertyChanged?.Invoke(this, new(nameof(IsSelected)));
+                    PropertyChanged?.Invoke(this, new(nameof(CmdBrush)));
+                    PropertyChanged?.Invoke(this, new(nameof(XBrush)));
+                    PropertyChanged?.Invoke(this, new(nameof(YBrush)));
+                    PropertyChanged?.Invoke(this, new(nameof(RestBrush)));
+                    PropertyChanged?.Invoke(this, new(nameof(CommentBrush)));
+                    PropertyChanged?.Invoke(this, new(nameof(FeedBrush)));
+                }
+            }
+
+            public Brush CmdBrush => isSelected ? Brushes.White
+                : Cmd == "M3" ? BrushPenDown
+                : Cmd == "M5" ? BrushPenUp
+                : BrushCmd;
+            
+            public Brush XBrush => isSelected ? Brushes.White : BrushX;
+            public Brush YBrush => isSelected ? Brushes.White : BrushY;
+            public Brush RestBrush => isSelected ? Brushes.White : BrushCoord;
+            public Brush CommentBrush => isSelected ? Brushes.White : BrushComment;
+            public Brush FeedBrush => isSelected ? Brushes.White : BrushFeed;
+
+
+            public event PropertyChangedEventHandler? PropertyChanged;
+            public override string ToString() => Text;
+
+        }
+
         private const string PenUpCmd = "M5 ; pen up";
         private const string PenDownCmd = "M3 S100 ; pen down";
         private const int FeedDraw = 1500;
@@ -22,16 +73,72 @@ namespace PlotterTool
         private readonly DispatcherTimer playTimer = new();
         private int playStep = 1;
 
-        private sealed class GcodeLineItem
-        {
-            public string Text { get; init; } = "";
-            public override string ToString() => Text;
-        }
         private List<GcodeLineItem> gcodeItems = new();
         private ScrollViewer? gcodeScroll;
         private bool highlightPending;
         private List<SKPoint[]> exportArrays = new();
         private bool suppressSelection;
+
+
+
+
+        private static Brush Frozen(string hex)
+        {
+            var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+            b.Freeze();
+            return b;
+        }
+
+        private static readonly Brush BrushCmd = Frozen("#FFC792EA");  // command: purple
+        private static readonly Brush BrushCoord = Frozen("#FF82AAFF");  // X / Y values: light blue
+        private static readonly Brush BrushX = Frozen("#FFFF5370");   // X: red
+        private static readonly Brush BrushY = Frozen("#FFC3E88D");
+        private static readonly Brush BrushComment = Frozen("#FF808080");  // comments: grey
+        private static readonly Brush BrushFeed = Frozen("#FF5C6370");
+        private static readonly Brush BrushPenDown = Frozen("#FF7DDB7D");
+        private static readonly Brush BrushPenUp = Frozen("#FFFFC857");
+
+        private static GcodeLineItem ParseLine(string line)
+        {
+            static string Fmt(string s) =>
+                double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)
+                    ? d.ToString("0.000", CultureInfo.InvariantCulture).PadLeft(6)
+                    : s;
+
+            string code = line, comment = "";
+            int semi = line.IndexOf(';');
+            if (semi >= 0)
+            {
+                code = line[..semi];
+                comment = " " + line[semi..];
+            }
+
+            var tokens = code.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            string cmd = tokens.Length > 0 ? tokens[0] : "";
+            string xPre = "", xNum = "", yPre = "", yNum = "", rest = "";
+
+            for (int i = 1; i < tokens.Length; i++)
+            {
+                var t = tokens[i];
+                if (t.StartsWith('X')) { xPre = " X"; xNum = Fmt(t[1..]); }
+                else if (t.StartsWith('Y')) { yPre = " Y"; yNum = Fmt(t[1..]); }
+                else rest += " " + t;
+            }
+
+
+            return new GcodeLineItem
+            {
+                Text = line,
+                Cmd = cmd,
+                XPre = xPre,
+                XNum = xNum,
+                YPre = yPre,
+                YNum = yNum,
+                Rest = rest,
+                Comment = comment
+            };
+        }
 
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
@@ -64,7 +171,7 @@ namespace PlotterTool
             }
 
             exportPoints = OptimizeTravelPaths(raw);
-            exportArrays = exportPoints.Select(p => p.ToArray()).ToList();
+            RebuildPlaybackCache();
         }
 
         public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
@@ -184,7 +291,7 @@ namespace PlotterTool
         {
             gcodeItems = BuildGcode()
                 .Split('\n')
-                .Select(l => new GcodeLineItem { Text = l.TrimEnd('\r') })
+                .Select(l => ParseLine(l.TrimEnd('\r')))
                 .ToList();
             GcodeList.ItemsSource = gcodeItems;
         }
@@ -281,6 +388,22 @@ namespace PlotterTool
             return pts;
         }
 
+        private void RebuildPlaybackCache()
+        {
+            exportArrays = exportPoints.Select(p => p.ToArray()).ToList();
+            cumulative = new int[exportArrays.Count];
+
+            int sum = 0;
+            for (int i = 0; i < exportArrays.Count; i++)
+            {
+                sum += exportArrays[i].Length;
+                cumulative[i] = sum;
+            }
+
+            doneDraw.Reset();
+            doneTravel.Reset();
+            donePaths = 0;
+        }
 
         // Sorterar och byter håll på linjer för att minimera travel distansen för pennan vilket gör utskriftstiderna mycket kortare
         private List<List<SKPoint>> OptimizeTravelPaths(List<List<SKPoint>> points)
@@ -399,6 +522,7 @@ namespace PlotterTool
             exportArrays.Clear();
             gcodeItems = new();
             GcodeList.ItemsSource = null;
+            ShapeObjectLayer.InvalidateVisual();
         }
     }
 }
