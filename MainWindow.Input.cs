@@ -675,12 +675,15 @@ namespace PlotterTool
 
         private void PauseGcode_Click(object sender, RoutedEventArgs e)
         {
-
+            playTimer.Stop();
         }
 
         private void PlayGcode_Click(object sender, RoutedEventArgs e)
         {
+            if (GcodeSlider.Value >= GcodeSlider.Maximum)
+                GcodeSlider.Value = GcodeSlider.Minimum;
 
+            playTimer.Start();
         }
     }
 }

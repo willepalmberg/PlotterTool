@@ -13,6 +13,8 @@ namespace PlotterTool
             InitializeComponent();
             const Theme windowTheme = Theme.Dark;
             DarkNet.Instance.SetWindowThemeWpf(this, windowTheme);
+
+            InitPlayback();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

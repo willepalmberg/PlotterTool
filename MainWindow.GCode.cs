@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace PlotterTool
 {
@@ -17,6 +18,8 @@ namespace PlotterTool
         private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
         private List<List<SKPoint>> points = new();
         private List<List<SKPoint>> exportPoints = new();
+        private readonly DispatcherTimer playTimer = new();
+        private int playStep = 1;
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
         // Optimiserar även ordningen av objekten
@@ -212,6 +215,23 @@ namespace PlotterTool
             }
 
             return optimized;
+        }
+
+        private void InitPlayback()
+        {
+            playTimer.Interval = TimeSpan.FromMilliseconds(16);
+            playTimer.Tick += PlayTimer_Tick;
+        }
+
+        private void PlayTimer_Tick(object? sender, EventArgs e)
+        {
+            if (GcodeSlider.Value >= GcodeSlider.Maximum)
+            {
+                playTimer.Stop();
+                return;
+            }
+
+            GcodeSlider.Value = Math.Min(GcodeSlider.Value + playStep, GcodeSlider.Maximum);
         }
     }
 }
