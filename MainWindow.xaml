@@ -10,7 +10,7 @@
         mc:Ignorable="d"
         Loaded="Window_Loaded"
         Style="{StaticResource MaterialDesignWindow}"
-        Title="MainWindow" Height="1080" Width="1920">
+        Title="PlotterTool" Height="1080" Width="1920">
 
     <Grid>
         <Grid.RowDefinitions>
