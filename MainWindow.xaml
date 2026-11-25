@@ -248,7 +248,34 @@
                         </TransformGroup>
                     </skia:SKElement.RenderTransform>
                 </skia:SKElement>
-                <Slider x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged" VerticalAlignment="Bottom" Margin="100,0,100,20"/>
+                <Grid VerticalAlignment="Bottom" Margin="100,0,100,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Margin="5">
+                        <materialIcons:MaterialIcon Kind="SkipPrevious" Width="25" Height="25"/>
+                    </Button>
+                    
+                    <Button Grid.Column="1" Margin="5">
+                        <materialIcons:MaterialIcon Kind="Pause" Width="25" Height="25"/>
+                    </Button>
+                    
+                    <Button Grid.Column="2" Margin="5">
+                        <materialIcons:MaterialIcon Kind="Play" Width="25" Height="25"/>
+                    </Button>
+                    
+                    <Button Grid.Column="3" Margin="5">
+                        <materialIcons:MaterialIcon Kind="SkipNext" Width="25" Height="25"/>
+                    </Button>
+
+                    <Slider Grid.Column="4" x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged" VerticalAlignment="Center" Margin="5"/>
+
+                </Grid>
 
             </Grid>
 
