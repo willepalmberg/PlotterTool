@@ -158,7 +158,8 @@
                      Margin="0,0,5,0"
                      Focusable="False"
                      ScrollViewer.CanContentScroll="True"
-                     ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     SelectionChanged="GcodeList_SelectionChanged">
 
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>

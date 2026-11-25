@@ -144,7 +144,7 @@ namespace PlotterTool
         {
             if (ShapeObjectLayer == null) return;
             ShapeObjectLayer.InvalidateVisual();
-            HighlightGcodeLine();
+            RequestHighlight();
         }
     }
 }

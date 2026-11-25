@@ -31,6 +31,7 @@ namespace PlotterTool
         private ScrollViewer? gcodeScroll;
         private bool highlightPending;
         private List<SKPoint[]> exportArrays = new();
+        private bool suppressSelection;
 
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
@@ -140,7 +141,9 @@ namespace PlotterTool
 
             if (line >= gcodeItems.Count) line = gcodeItems.Count - 1;
 
+            suppressSelection = true;
             GcodeList.SelectedIndex = line;
+            suppressSelection = false;
             CenterOnLine(line);
         }
 
@@ -333,6 +336,44 @@ namespace PlotterTool
             }
 
             return optimized;
+        }
+
+        private int LineToPoint(int line)
+        {
+            if (line < GcodeHeaderLines) return 0;
+
+            int cum = 0;
+            int lineStart = GcodeHeaderLines;
+
+            foreach (var path in exportPoints)
+            {
+                if (path == null || path.Count < 2) continue;
+
+                int n = path.Count;
+                int rel = line - lineStart;
+
+                if (rel < n + 3)
+                {
+                    int k;
+                    if (rel <= 1) k = 0;
+                    else if (rel <= n) k = rel - 1;
+                    else k = n - 1;
+                    return cum + k + 1;
+                }
+
+                cum += n;
+                lineStart += n + 3;
+            }
+
+            return cum;
+        }
+
+        private void GcodeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (suppressSelection || mode != "gcode" || GcodeList.SelectedIndex < 0) return;
+
+            playTimer.Stop();
+            GcodeSlider.Value = LineToPoint(GcodeList.SelectedIndex);
         }
 
         private void InitPlayback()
