@@ -41,6 +41,8 @@ namespace PlotterTool
 
         public void GenerateGcode()
         {
+            if (ShapeObjects.Count == 0) return;
+
             var raw = new List<List<SKPoint>>();
 
             foreach (var s in ShapeObjects)
@@ -51,6 +53,7 @@ namespace PlotterTool
             }
 
             exportPoints = OptimizeTravelPaths(raw);
+            ExportGcodeButton.IsEnabled = true;
         }
 
         public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
@@ -261,6 +264,7 @@ namespace PlotterTool
 
             exportPoints.Clear();
             playTimer.Stop();
+            ExportGcodeButton.IsEnabled = false;
             ShapeObjectLayer.InvalidateVisual();
         }
     }
