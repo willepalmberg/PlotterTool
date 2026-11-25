@@ -159,10 +159,8 @@
                          VerticalScrollBarVisibility="Auto"
                          HorizontalScrollBarVisibility="Auto"
                          FontFamily="Consolas"
-                         Text="Hej"
                          FontSize="13"
-                         Margin="0,0,5,0"
-                         Width="0"/>
+                         Margin="0,0,5,0"/>
 
                 <Grid Grid.Column="1">
 
@@ -344,9 +342,9 @@
 
             <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
 
-            <Button x:Name="GenerateGcodeButton" Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
+            <Button Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 
-            <Button x:Name="ExportGcodeButton" Content="Export Gcode" Click="ExportGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold" IsEnabled="False"/>
+            <Button Content="Export Gcode" Click="ExportGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
 
         </StackPanel>
     </Grid>
