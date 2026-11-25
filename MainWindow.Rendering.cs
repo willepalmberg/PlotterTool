@@ -3,6 +3,7 @@ using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Forms;
 
 namespace PlotterTool
 {
@@ -346,6 +347,7 @@ namespace PlotterTool
             PreviewGcodeCheckbox.IsChecked = false;
             ShapeObjectLayer.InvalidateVisual();
             GcodeTextColumn.Width = new GridLength(0);
+            Controls.Visibility = Visibility.Hidden;
             CenterView();
         }
 
@@ -358,6 +360,7 @@ namespace PlotterTool
             Select(null);
             FillGcodeList();
             GcodeTextColumn.Width = new GridLength(320);
+            Controls.Visibility = Visibility.Visible;
             HighlightGcodeLine();
             CenterView();
         }
