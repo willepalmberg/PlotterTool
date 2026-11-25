@@ -210,7 +210,7 @@ namespace PlotterTool
                 }
             }
 
-            if (penPos is SKPoint pp)
+            if (penPos is SKPoint pp && ShowPen.IsChecked != null && (bool)ShowPen.IsChecked)
                 canvas.DrawCircle(pp, 5f / zoom, pen);
 
             canvas.Restore();

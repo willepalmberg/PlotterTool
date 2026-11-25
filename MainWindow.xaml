@@ -331,6 +331,8 @@
             <CheckBox x:Name="ShowDrawPaths" Content="Show Draw Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
 
             <CheckBox x:Name="ShowTravelPaths" Content="Show Travel Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
+            
+            <CheckBox x:Name="ShowPen" Content="Show Pen" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
 
             <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
 
