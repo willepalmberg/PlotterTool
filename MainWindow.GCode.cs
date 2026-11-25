@@ -78,8 +78,7 @@ namespace PlotterTool
         private bool highlightPending;
         private List<SKPoint[]> exportArrays = new();
         private bool suppressSelection;
-
-
+        private int generatedSignature;
 
 
         private static Brush Frozen(string hex)
@@ -148,6 +147,8 @@ namespace PlotterTool
             try
             {
                 GenerateGcode();
+                generatedSignature = ComputeShapeSignature();
+                UpdateExportButton();
                 GcodeMode();
 
                 ShapeObjectLayer.InvalidateVisual();
@@ -461,6 +462,36 @@ namespace PlotterTool
             return optimized;
         }
 
+        private int ComputeShapeSignature()
+        {
+            var h = new HashCode();
+            h.Add(ShapeObjects.Count);
+
+            foreach (var s in ShapeObjects)
+            {
+                h.Add(s.Shape);
+                h.Add(s.isPath);
+                h.Add(s.Center.X); h.Add(s.Center.Y);
+                h.Add(s.Width); h.Add(s.Height);
+                h.Add(s.Scale); h.Add(s.Rotation);
+                h.Add(s.Radius);
+
+                if (s.isPath)
+                    foreach (var p in s.ToSKPoints())
+                    {
+                        h.Add(p.X);
+                        h.Add(p.Y);
+                    }
+            }
+            return h.ToHashCode();
+        }
+
+        private void UpdateExportButton()
+        {
+            ExportGcodeButton.IsEnabled =
+                exportPoints.Count > 0 && ComputeShapeSignature() == generatedSignature;
+        }
+
         private int LineToPoint(int line)
         {
             if (line < GcodeHeaderLines) return 0;
@@ -522,6 +553,7 @@ namespace PlotterTool
             exportArrays.Clear();
             gcodeItems = new();
             GcodeList.ItemsSource = null;
+            UpdateExportButton();
             ShapeObjectLayer.InvalidateVisual();
         }
     }

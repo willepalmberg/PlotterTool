@@ -416,6 +416,7 @@ namespace PlotterTool
             isDraggingSelected = false;
             ShapeObjectLayer.ReleaseMouseCapture();
             UpdatePropertiesPanel();
+            UpdateExportButton();
         }
 
         // Testar om en position är inom en handle, används för att se om musen överlappar en handle
@@ -643,6 +644,7 @@ namespace PlotterTool
             selectedSet.Clear();
             Select(null);
             ClearGcodePreview();
+            UpdateExportButton();
             EditorMode();
             ShapeObjectLayer.InvalidateVisual();
         }

@@ -24,6 +24,7 @@ namespace PlotterTool
 
             ShapeObjects.Add(r);
             Select(r);
+            UpdateExportButton();
         }
 
         private void AddRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("rect");
@@ -52,6 +53,7 @@ namespace PlotterTool
             }
 
             SelectMany(paths);
+            UpdateExportButton();
         }
 
         private void CopySelected(object sender, RoutedEventArgs e)
@@ -72,6 +74,7 @@ namespace PlotterTool
             }
 
             SelectMany(copies);
+            UpdateExportButton();
         }
 
         private void DeleteSelected(object sender, RoutedEventArgs e)
@@ -82,6 +85,7 @@ namespace PlotterTool
                 selectionHistory.Remove(s);
             }
             Select(null);
+            UpdateExportButton();
         }
 
         private void SnappingToggle(object sender, RoutedEventArgs e)
@@ -129,8 +133,17 @@ namespace PlotterTool
             }
         }
 
-        private void Union(object sender, RoutedEventArgs e) { } // TODO
-        private void Difference(object sender, RoutedEventArgs e) { } // TODO
-        private void Intersection(object sender, RoutedEventArgs e) { } // TODO
+        private void Union(object sender, RoutedEventArgs e)
+        {
+            UpdateExportButton();
+        } // TODO
+        private void Difference(object sender, RoutedEventArgs e)
+        {
+            UpdateExportButton();
+        } // TODO
+        private void Intersection(object sender, RoutedEventArgs e)
+        {
+            UpdateExportButton();
+        } // TODO
     }
 }

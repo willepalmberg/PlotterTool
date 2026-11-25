@@ -56,6 +56,7 @@ namespace PlotterTool
         private void Field_Commit(object sender, RoutedEventArgs e)
         {
             if (sender is TextBox box) CommitField(box);
+            UpdateExportButton();
         }
 
         private void Field_KeyDown(object sender, KeyEventArgs e)
