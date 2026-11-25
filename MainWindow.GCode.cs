@@ -58,31 +58,51 @@ namespace PlotterTool
             ExportGcode();
         }
 
-
         // Omvandlar kordinaterna till GCode format samt skriver allt till en GCode fil
-        public void ExportGcode() 
+        public void ExportGcode()
         {
-            if (points == null) return;
+            if (exportPoints == null || exportPoints.Count == 0) return;
 
             using var writer = new StreamWriter(@"C:\Users\wille.palmberg\Downloads\out.gcode", append: false);
 
-            // Start GCode
             writer.WriteLine("G21 ; Set units to mm");
             writer.WriteLine("G90 ; Set Absolute positioning");
             writer.WriteLine("G28 ; Auto Home");
             writer.WriteLine();
 
-            foreach (var pts in exportPoints)
+            foreach (var path in exportPoints)
             {
-                writer.WriteLine($"G0 X{F(pts[0].X)} Y{F(pts[0].Y)} F{FeedTravel}");
+                if (path == null || path.Count < 2) continue;
+
+                var start = ToMachine(path[0]);
+                writer.WriteLine($"G0 X{F(start.X)} Y{F(start.Y)} F{FeedTravel}");
                 writer.WriteLine(PenDownCmd);
 
-                for (int i = 1; i < pts.Count; i++)
-                    writer.WriteLine($"G1 X{F(pts[i].X)} Y{F(pts[i].Y)} F{FeedDraw}");
+                for (int i = 1; i < path.Count; i++)
+                {
+                    var p = ToMachine(path[i]);
+                    writer.WriteLine($"G1 X{F(p.X)} Y{F(p.Y)} F{FeedDraw}");
+                }
 
                 writer.WriteLine(PenUpCmd);
                 writer.WriteLine();
             }
+        }
+
+        // Konverterar en punkt till en punkt på maskinen baserat på origin punkten
+        // Mpnga maskiner har X och Y åt olika håll så denna funktion anpassar
+        // gcode baserat på inställningen
+        private SKPoint ToMachine(SKPoint p)
+        {
+            float w = (float)BuildPlate.Width;
+            float h = (float)BuildPlate.Height;
+
+            bool right = origin == "OriginTopRight" || origin == "OriginBottomRight";
+            bool bottom = origin == "OriginBottomLeft" || origin == "OriginBottomRight";
+
+            return new SKPoint(
+                right ? w - p.X : p.X,
+                bottom ? h - p.Y : p.Y);
         }
 
         // Används för att konvertera ShapeObjects outlines till punkter och linjer
@@ -232,6 +252,16 @@ namespace PlotterTool
             }
 
             GcodeSlider.Value = Math.Min(GcodeSlider.Value + playStep, GcodeSlider.Maximum);
+        }
+
+        private void ClearGcodePreview()
+        {
+            GcodeSlider.Value = 0;
+            GcodeSlider.Maximum = 0;
+
+            exportPoints.Clear();
+            playTimer.Stop();
+            ShapeObjectLayer.InvalidateVisual();
         }
     }
 }

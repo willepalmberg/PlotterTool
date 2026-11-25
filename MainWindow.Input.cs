@@ -642,6 +642,7 @@ namespace PlotterTool
             selectionHistory.Clear();
             selectedSet.Clear();
             Select(null);
+            ClearGcodePreview();
             EditorMode();
             ShapeObjectLayer.InvalidateVisual();
         }
@@ -658,7 +659,7 @@ namespace PlotterTool
         private void OriginChange_Click(object sender, RoutedEventArgs e)
         {
             origin = (sender as RadioButton).Name.ToString();
-            ShapeObjectLayer.InvalidateVisual();
+            ClearGcodePreview();
         }
 
         private void PreviousPoint_Click(object sender, RoutedEventArgs e)
