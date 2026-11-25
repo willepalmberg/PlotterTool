@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PlotterTool
 {
@@ -47,6 +48,7 @@ namespace PlotterTool
             }
 
             exportPoints = OptimizeTravelPaths(raw);
+            UpdateGcodeSlider();
         }
 
         public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
@@ -211,6 +213,23 @@ namespace PlotterTool
             }
 
             return optimized;
+        }
+
+        private void UpdateGcodeSlider()
+        {
+            if (exportPoints.Count == 0) return;
+
+            GcodeSlider.Minimum = 0;
+            int max = 0;
+            foreach (var point in exportPoints)
+            {
+                foreach( SKPoint point2 in point)
+                {
+                    max += 1;
+                }
+            }
+            GcodeSlider.Maximum = max;
+            GcodeSlider.Value = GcodeSlider.Maximum;
         }
     }
 }

@@ -164,20 +164,28 @@ namespace PlotterTool
                 IsAntialias = true
             };
 
+            int remaining = (int)GcodeSlider.Value;
+            bool showDraw = ShowDrawPaths.IsChecked == true;
+            bool showTravel = ShowTravelPaths.IsChecked == true;
+
             for (int i = 0; i < exportPoints.Count; i++)
             {
+
                 var pts = exportPoints[i];
                 if (pts == null || pts.Count < 2) continue;
+                if (remaining <= 0) break;
 
-                if (ShowDrawPaths.IsChecked != null && (bool)ShowDrawPaths.IsChecked)
-                    canvas.DrawPoints(SKPointMode.Polygon, pts.ToArray(), paint);
+                if (showTravel && i > 0 && exportPoints[i - 1].Count > 0)
+                    canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
 
-                if (i > 0 && exportPoints[i - 1].Count > 0)
-                    if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked)
-                        canvas.DrawLine(exportPoints[i - 1][^1], pts[0], travel);
+                int take = Math.Min(remaining, pts.Count);
+                remaining -= take;
+
+                if (showDraw && take >= 2)
+                    canvas.DrawPoints(SKPointMode.Polygon, pts.Take(take).ToArray(), paint);
             }
 
-            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked)
+            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked && (int)GcodeSlider.Value > 0)
                 canvas.DrawLine(
                     origin == "OriginTopLeft" ? 
                     new SKPoint(0, 0) : 
@@ -188,7 +196,7 @@ namespace PlotterTool
                     origin == "OriginBottomLeft" ? 
                     new SKPoint(0, (float)BuildPlate.Height) : 
 
-                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[^1][0], travel);
+                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[0][0], travel);
 
             canvas.Restore();
         }

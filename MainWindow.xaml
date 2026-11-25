@@ -248,6 +248,8 @@
                         </TransformGroup>
                     </skia:SKElement.RenderTransform>
                 </skia:SKElement>
+                <Slider x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged" VerticalAlignment="Bottom" Margin="100,0,100,20"/>
+
             </Grid>
 
         </Grid>

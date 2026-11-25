@@ -1,6 +1,8 @@
 ﻿using Material.Icons;
 using PlotterTool.Models;
+using SkiaSharp;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PlotterTool
 {
@@ -88,6 +90,44 @@ namespace PlotterTool
             ToggledIcon.Kind = snappingEnabled ? MaterialIconKind.MagnetOn : MaterialIconKind.Magnet;
         }
 
+        private void ApplyGroup(TextBox box, float v)
+        {
+            GetSelectionFrame(out var r, out _);
+
+            if (box == XText || box == YText)
+            {
+                float dx = box == XText ? v - r.Left : 0f;
+                float dy = box == YText ? v - r.Top : 0f;
+                foreach (var s in selectedSet) { s.X += dx; s.Y += dy; }
+            }
+            else if ((box == WidthText || box == HeightText) && v > 0 && r.Width > 0 && r.Height > 0)
+            {
+                float sx = box == WidthText ? v / r.Width : 1f;
+                float sy = box == HeightText ? v / r.Height : 1f;
+                ScaleGroup(r, sx, sy);
+            }
+        }
+
+        private void ScaleGroup(SKRect f, float sx, float sy)
+        {
+            foreach (var s in selectedSet)
+            {
+                float ow = s.Width * s.Scale, oh = s.Height * s.Scale;
+                float ncx = f.Left + (s.X + ow / 2f - f.Left) * sx;
+                float ncy = f.Top + (s.Y + oh / 2f - f.Top) * sy;
+
+                float rot = ((s.Rotation % 180f) + 180f) % 180f;
+                float nw, nh;
+                if (rot < 1f || rot > 179f) { nw = ow * sx; nh = oh * sy; }
+                else if (Math.Abs(rot - 90f) < 1f) { nw = ow * sy; nh = oh * sx; }
+                else { float k = MathF.Sqrt(sx * sy); nw = ow * k; nh = oh * k; }
+
+                s.Width = nw / s.Scale;
+                s.Height = nh / s.Scale;
+                s.X = ncx - nw / 2f;
+                s.Y = ncy - nh / 2f;
+            }
+        }
 
         private void Union(object sender, RoutedEventArgs e) { } // TODO
         private void Difference(object sender, RoutedEventArgs e) { } // TODO
