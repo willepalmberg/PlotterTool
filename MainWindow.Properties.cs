@@ -144,27 +144,5 @@ namespace PlotterTool
         {
             ShapeObjectLayer.InvalidateVisual();
         }
-
-        private void PreviousPoint_Click(object sender, RoutedEventArgs e)
-        {
-            if (GcodeSlider.Value > 0)
-                GcodeSlider.Value --;
-        }
-
-        private void NextPoint_Click(object sender, RoutedEventArgs e)
-        {
-            if (GcodeSlider.Value < exportPoints.Count)
-                GcodeSlider.Value ++;
-        }
-
-        private void PauseGcode_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void PlayGcode_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
     }
 }

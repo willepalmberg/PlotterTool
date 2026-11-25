@@ -641,7 +641,8 @@ namespace PlotterTool
             ShapeObjects.Clear();
             selectionHistory.Clear();
             selectedSet.Clear();
-            selected = null;
+            Select(null);
+            EditorMode();
             ShapeObjectLayer.InvalidateVisual();
         }
 
@@ -658,6 +659,28 @@ namespace PlotterTool
         {
             origin = (sender as RadioButton).Name.ToString();
             ShapeObjectLayer.InvalidateVisual();
+        }
+
+        private void PreviousPoint_Click(object sender, RoutedEventArgs e)
+        {
+            if (GcodeSlider.Value > 0)
+                GcodeSlider.Value--;
+        }
+
+        private void NextPoint_Click(object sender, RoutedEventArgs e)
+        {
+            if (GcodeSlider.Value < GcodeSlider.Maximum)
+                GcodeSlider.Value++;
+        }
+
+        private void PauseGcode_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void PlayGcode_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }
