@@ -142,7 +142,9 @@ namespace PlotterTool
 
         private void GcodeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
+            if (ShapeObjectLayer == null) return;
             ShapeObjectLayer.InvalidateVisual();
+            HighlightGcodeLine();
         }
     }
 }

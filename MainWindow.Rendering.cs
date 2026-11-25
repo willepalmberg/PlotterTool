@@ -1,6 +1,7 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace PlotterTool
@@ -206,7 +207,9 @@ namespace PlotterTool
 
                 if (showDraw && take >= 2)
                 {
-                    canvas.DrawPoints(SKPointMode.Polygon, pts.Take(take).ToArray(), paint);
+                    var arr = exportArrays[i];
+                    canvas.DrawPoints(SKPointMode.Polygon,
+                        take == arr.Length ? arr : arr[..take], paint);
                 }
             }
 
@@ -323,6 +326,8 @@ namespace PlotterTool
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
             ShapeObjectLayer.InvalidateVisual();
+            GcodeTextColumn.Width = new GridLength(0);
+            CenterView();
         }
 
         private void GcodeMode()
@@ -332,7 +337,10 @@ namespace PlotterTool
             GcodeSlider.Maximum = exportPoints.Sum(p => p?.Count ?? 0);
             GcodeSlider.Value = GcodeSlider.Maximum;
             Select(null);
-            ShapeObjectLayer.InvalidateVisual();
+            FillGcodeList();
+            GcodeTextColumn.Width = new GridLength(320);
+            HighlightGcodeLine();
+            CenterView();
         }
     }
 }

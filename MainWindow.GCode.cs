@@ -15,11 +15,23 @@ namespace PlotterTool
         private const string PenDownCmd = "M3 S100 ; pen down";
         private const int FeedDraw = 1500;
         private const int FeedTravel = 5000;
+        private const int GcodeHeaderLines = 4;
         private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
         private List<List<SKPoint>> points = new();
         private List<List<SKPoint>> exportPoints = new();
         private readonly DispatcherTimer playTimer = new();
         private int playStep = 1;
+
+        private sealed class GcodeLineItem
+        {
+            public string Text { get; init; } = "";
+            public override string ToString() => Text;
+        }
+        private List<GcodeLineItem> gcodeItems = new();
+        private ScrollViewer? gcodeScroll;
+        private bool highlightPending;
+        private List<SKPoint[]> exportArrays = new();
+
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
         // Optimiserar även ordningen av objekten
@@ -51,6 +63,7 @@ namespace PlotterTool
             }
 
             exportPoints = OptimizeTravelPaths(raw);
+            exportArrays = exportPoints.Select(p => p.ToArray()).ToList();
         }
 
         public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
@@ -62,31 +75,115 @@ namespace PlotterTool
         public void ExportGcode()
         {
             if (exportPoints == null || exportPoints.Count == 0) return;
+            File.WriteAllText(@"C:\Users\wille.palmberg\Downloads\out.gcode", BuildGcode());
+        }
 
-            using var writer = new StreamWriter(@"C:\Users\wille.palmberg\Downloads\out.gcode", append: false);
-
-            writer.WriteLine("G21 ; Set units to mm");
-            writer.WriteLine("G90 ; Set Absolute positioning");
-            writer.WriteLine("G28 ; Auto Home");
-            writer.WriteLine();
+        private string BuildGcode()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("G21 ; Set units to mm");
+            sb.AppendLine("G90 ; Set Absolute positioning");
+            sb.AppendLine("G28 ; Auto Home");
+            sb.AppendLine();
 
             foreach (var path in exportPoints)
             {
                 if (path == null || path.Count < 2) continue;
 
                 var start = ToMachine(path[0]);
-                writer.WriteLine($"G0 X{F(start.X)} Y{F(start.Y)} F{FeedTravel}");
-                writer.WriteLine(PenDownCmd);
+                sb.AppendLine($"G0 X{F(start.X)} Y{F(start.Y)} F{FeedTravel}");
+                sb.AppendLine(PenDownCmd);
 
                 for (int i = 1; i < path.Count; i++)
                 {
                     var p = ToMachine(path[i]);
-                    writer.WriteLine($"G1 X{F(p.X)} Y{F(p.Y)} F{FeedDraw}");
+                    sb.AppendLine($"G1 X{F(p.X)} Y{F(p.Y)} F{FeedDraw}");
                 }
 
-                writer.WriteLine(PenUpCmd);
-                writer.WriteLine();
+                sb.AppendLine(PenUpCmd);
+                sb.AppendLine();
             }
+            return sb.ToString();
+        }
+
+        // Hittar vilken Gcode rad som representerar punkten
+        private void HighlightGcodeLine()
+        {
+            if (mode != "gcode" || GcodeList == null || gcodeItems.Count == 0) return;
+
+            int v = (int)GcodeSlider.Value;
+            if(v <= 0)
+            {   
+                GcodeList.SelectedIndex = -1;
+                gcodeScroll ??= FindScrollViewer(GcodeList);
+                gcodeScroll?.ScrollToTop();
+                return;
+            }
+
+            int line = GcodeHeaderLines;
+            int remaining = v;
+
+            foreach (var path in exportPoints)
+            {
+                if (path == null || path.Count < 2) continue;
+
+                if (remaining <= path.Count)
+                {
+                    int k = remaining - 1;
+                    line += k == 0 ? 0 : k + 1;
+                    break;
+                }
+
+                remaining -= path.Count;
+                line += path.Count + 3;
+            }
+
+            if (line >= gcodeItems.Count) line = gcodeItems.Count - 1;
+
+            GcodeList.SelectedIndex = line;
+            CenterOnLine(line);
+        }
+
+        private static ScrollViewer? FindScrollViewer(DependencyObject root)
+        {
+            if (root is ScrollViewer sv) return sv;
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var found = FindScrollViewer(System.Windows.Media.VisualTreeHelper.GetChild(root, i));
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void CenterOnLine(int line)
+        {
+            gcodeScroll ??= FindScrollViewer(GcodeList);
+            if (gcodeScroll == null) return;
+
+            // With virtualization the offset is in rows, so this puts the row in the middle
+            double target = line - gcodeScroll.ViewportHeight / 2 + 0.5;
+            gcodeScroll.ScrollToVerticalOffset(Math.Max(0, target));
+        }
+
+        // Many slider ticks can arrive between two renders, so only the last one is applied
+        private void RequestHighlight()
+        {
+            if (highlightPending) return;
+            highlightPending = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                highlightPending = false;
+                HighlightGcodeLine();
+            });
+        }
+
+        private void FillGcodeList()
+        {
+            gcodeItems = BuildGcode()
+                .Split('\n')
+                .Select(l => new GcodeLineItem { Text = l.TrimEnd('\r') })
+                .ToList();
+            GcodeList.ItemsSource = gcodeItems;
         }
 
         // Konverterar en punkt till en punkt på maskinen baserat på origin punkten
@@ -104,6 +201,7 @@ namespace PlotterTool
                 right ? w - p.X : p.X,
                 bottom ? h - p.Y : p.Y);
         }
+
 
         // Används för att konvertera ShapeObjects outlines till punkter och linjer
         // Dessa används sedan för att konvertera till GCode
@@ -256,12 +354,10 @@ namespace PlotterTool
 
         private void ClearGcodePreview()
         {
-            GcodeSlider.Value = 0;
-            GcodeSlider.Maximum = 0;
-
             exportPoints.Clear();
-            playTimer.Stop();
-            ShapeObjectLayer.InvalidateVisual();
+            exportArrays.Clear();
+            gcodeItems = new();
+            GcodeList.ItemsSource = null;
         }
     }
 }
