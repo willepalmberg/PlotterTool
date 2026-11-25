@@ -164,9 +164,30 @@ namespace PlotterTool
                 IsAntialias = true
             };
 
+            using var pen = new SKPaint
+            {
+                Color = SKColors.LightCyan,
+                Style = SKPaintStyle.Fill,
+                IsAntialias = true
+            };
+
+            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked && (int)GcodeSlider.Value > 0)
+                canvas.DrawLine(
+                    origin == "OriginTopLeft" ?
+                    new SKPoint(0, 0) :
+
+                    origin == "OriginTopRight" ?
+                    new SKPoint((float)BuildPlate.Width, 0) :
+
+                    origin == "OriginBottomLeft" ?
+                    new SKPoint(0, (float)BuildPlate.Height) :
+
+                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[0][0], travel);
+
             int remaining = (int)GcodeSlider.Value;
             bool showDraw = ShowDrawPaths.IsChecked == true;
             bool showTravel = ShowTravelPaths.IsChecked == true;
+            SKPoint? penPos = null;
 
             for (int i = 0; i < exportPoints.Count; i++)
             {
@@ -181,22 +202,16 @@ namespace PlotterTool
                 int take = Math.Min(remaining, pts.Count);
                 remaining -= take;
 
+                penPos = pts[take - 1];
+
                 if (showDraw && take >= 2)
+                {
                     canvas.DrawPoints(SKPointMode.Polygon, pts.Take(take).ToArray(), paint);
+                }
             }
 
-            if (ShowTravelPaths.IsChecked != null && (bool)ShowTravelPaths.IsChecked && (int)GcodeSlider.Value > 0)
-                canvas.DrawLine(
-                    origin == "OriginTopLeft" ? 
-                    new SKPoint(0, 0) : 
-
-                    origin == "OriginTopRight" ? 
-                    new SKPoint((float)BuildPlate.Width, 0) : 
-
-                    origin == "OriginBottomLeft" ? 
-                    new SKPoint(0, (float)BuildPlate.Height) : 
-
-                    new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height), exportPoints[0][0], travel);
+            if (penPos is SKPoint pp)
+                canvas.DrawCircle(pp, 5f / zoom, pen);
 
             canvas.Restore();
         }
