@@ -314,6 +314,8 @@ namespace PlotterTool
         {
             mode = "gcode";
             PreviewGcodeCheckbox.IsChecked = true;
+            GcodeSlider.Maximum = exportPoints.Sum(p => p?.Count ?? 0);
+            GcodeSlider.Value = GcodeSlider.Maximum;
             Select(null);
             ShapeObjectLayer.InvalidateVisual();
         }
