@@ -1,4 +1,3 @@
 <Solution>
-  <Project Path="../PlotterTool Setup/PlotterTool Setup.vdproj" Type="Installer" />
   <Project Path="PlotterTool.csproj" />
 </Solution>
