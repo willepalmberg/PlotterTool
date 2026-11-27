@@ -145,6 +145,7 @@ namespace PlotterTool
             }
             catch (OperationCanceledException)
             {
+
             }
             catch (Exception ex)
             {
