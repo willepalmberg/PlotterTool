@@ -29,6 +29,7 @@ namespace PlotterTool
         private List<SKPoint[]> exportArrays = new();
         private bool suppressSelection;
         private int generatedSignature;
+        private string _lastExportDir;
 
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
@@ -75,7 +76,24 @@ namespace PlotterTool
         public void ExportGcode()
         {
             if (exportPoints == null || exportPoints.Count == 0) return;
-            File.WriteAllText(@"C:\Users\wille.palmberg\Downloads\out.gcode", BuildGcode());
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export G-code",
+                Filter = "G-code files (*.gcode)|*.gcode|NC files (*.nc)|*.nc|All files (*.*)|*.*",
+                DefaultExt = ".gcode",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = $"out_{DateTime.Now:yyyyMMdd_HHmmss}.gcode",
+                InitialDirectory = !string.IsNullOrEmpty(_lastExportDir) && Directory.Exists(_lastExportDir)
+                    ? _lastExportDir
+                    : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            File.WriteAllText(dialog.FileName, BuildGcode());
+            _lastExportDir = Path.GetDirectoryName(dialog.FileName);
         }
 
         private string BuildGcode()
