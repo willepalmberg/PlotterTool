@@ -60,7 +60,8 @@ namespace PlotterTool
                     new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1))
                     {
                         RepeatBehavior = RepeatBehavior.Forever
-                    });
+                    }
+                );
             }
             else
             {
