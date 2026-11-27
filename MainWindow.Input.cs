@@ -1,6 +1,5 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
-using System.Diagnostics.Eventing.Reader;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -96,7 +95,7 @@ namespace PlotterTool
                     return;
                 }
 
-                if (handle == 9) 
+                if (handle == 9)
                 {
                     isRotating = true;
                     ShapeObjectLayer.CaptureMouse();
@@ -431,7 +430,7 @@ namespace PlotterTool
 
             for (int i = 0; i < pts.Length; i++)
             {
-                if (multi && i == 9) continue;  
+                if (multi && i == 9) continue;
                 if (Math.Abs(x - pts[i].X) <= h && Math.Abs(y - pts[i].Y) <= h)
                     return i;
             }

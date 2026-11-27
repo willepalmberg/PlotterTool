@@ -2,7 +2,6 @@
 using Microsoft.Win32;
 using OpenCvSharp.WpfExtensions;
 using PlotterTool.Models;
-using System.Configuration;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -369,7 +368,7 @@ namespace PlotterTool
             double ratioX = width > 0 ? availW / width : double.PositiveInfinity;
             double ratioY = height > 0 ? availH / height : double.PositiveInfinity;
             double ratio = Math.Min(ratioX, ratioY);
-            if (double.IsInfinity(ratio)) ratio = 1; 
+            if (double.IsInfinity(ratio)) ratio = 1;
 
             double offsetX = (targetW - width * ratio) / 2;
             double offsetY = (targetH - height * ratio) / 2;

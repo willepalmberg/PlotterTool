@@ -1,12 +1,10 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Threading;
 using static PlotterTool.Models.MainWindow;
 
@@ -114,8 +112,8 @@ namespace PlotterTool
             if (mode != "gcode" || GcodeList == null || gcodeItems.Count == 0) return;
 
             int v = (int)GcodeSlider.Value;
-            if(v <= 0)
-            {   
+            if (v <= 0)
+            {
                 GcodeList.SelectedIndex = -1;
                 gcodeScroll ??= FindScrollViewer(GcodeList);
                 gcodeScroll?.ScrollToTop();

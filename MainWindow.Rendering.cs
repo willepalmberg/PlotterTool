@@ -1,9 +1,6 @@
-﻿using PlotterTool.Models;
-using SkiaSharp;
+﻿using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Forms;
 
 namespace PlotterTool
 {
@@ -184,7 +181,7 @@ namespace PlotterTool
             int before = idx == 0 ? 0 : cumulative[idx - 1];
             int take = Math.Clamp(v - before, 1, exportArrays[idx].Length);
 
-            if (donePaths > idx) 
+            if (donePaths > idx)
             {
                 doneDraw.Reset();
                 doneTravel.Reset();
@@ -367,10 +364,10 @@ namespace PlotterTool
 
         protected override void OnClosed(EventArgs e)
         {
-            drawPaint.Dispose(); 
-            travelPaint.Dispose(); 
+            drawPaint.Dispose();
+            travelPaint.Dispose();
             penPaint.Dispose();
-            doneDraw.Dispose(); 
+            doneDraw.Dispose();
             doneTravel.Dispose();
         }
     }

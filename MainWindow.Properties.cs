@@ -1,5 +1,4 @@
 ﻿using PlotterTool.Models;
-using SkiaSharp;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -72,7 +71,7 @@ namespace PlotterTool
             }
             else if (e.Key == Key.Escape)
             {
-                UpdatePropertiesPanel(); 
+                UpdatePropertiesPanel();
                 ShapeObjectLayer.Focus();
                 e.Handled = true;
             }
