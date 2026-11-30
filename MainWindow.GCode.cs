@@ -310,9 +310,14 @@ namespace PlotterTool
                 cumulative[i] = sum;
             }
 
-            doneDraw.Reset();
-            doneTravel.Reset();
+            doneDrawBuilder.Reset();
+            doneTravelBuilder.Reset();
+            doneDraw?.Dispose();
+            doneTravel?.Dispose();
+            doneDraw = null;
+            doneTravel = null;
             donePaths = 0;
+            doneDirty = true;
         }
 
         // Sorterar och byter håll på linjer för att minimera travel distansen för pennan vilket gör utskriftstiderna mycket kortare
