@@ -3,6 +3,7 @@ using PlotterTool.Models;
 using SkiaSharp;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace PlotterTool
 {
@@ -133,32 +134,165 @@ namespace PlotterTool
             }
         }
 
-        private void FlipHorizontal(object sender, RoutedEventArgs e)
-        {
+        private void FlipHorizontal(object sender, RoutedEventArgs e) => FlipSelected(horizontal: true);
+        private void FlipVertical(object sender, RoutedEventArgs e) => FlipSelected(horizontal: false);
 
+        private void FlipSelected(bool horizontal)
+        {
+            if (selectedSet.Count == 0) return;
+
+            GetSelectionFrame(out var f, out _);
+
+            foreach (var s in selectedSet)
+            {
+                var c = s.Center;
+
+                if (horizontal)
+                {
+                    s.FlipHorizontal();
+                    s.X = (2f * f.MidX - c.X) - s.Width * s.Scale / 2f;
+                }
+                else
+                {
+                    s.FlipVertical();
+                    s.Y = (2f * f.MidY - c.Y) - s.Height * s.Scale / 2f;
+                }
+            }
+
+            ShapeObjectLayer.InvalidateVisual();
         }
 
-        private void FlipVertical(object sender, RoutedEventArgs e)
-        {
+        private void Union(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Union);
+        private void Difference(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Difference);
+        private void Intersection(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Intersect);
 
-        }
-
-        private void Union(object sender, RoutedEventArgs e)
+        private void BooleanOperation(SKPathOp op)
         {
-            // TODO: Implementera Union operation
+            var items = ShapeObjects.Where(selectedSet.Contains).ToList();
+            if (items.Count < 2) return;
+
+            SKPath? result = items[0].ToSKPath();
+            for (int i = 1; i < items.Count && result != null; i++)
+            {
+                using var next = items[i].ToSKPath();
+                var combined = result.Op(next, op); 
+                result.Dispose();
+                result = combined;
+            }
+
+            if (result == null || result.IsEmpty)
+            {
+                result?.Dispose();
+                MessageBox.Show("The operation produced no geometry (the shapes may not overlap).");
+                return;
+            }
+
+            var created = new List<ShapeObject>();
+            foreach (var contour in Flatten(result))
+            {
+                if (contour.Count < 3) continue;
+                created.Add(ShapeObject.FromPoints(contour));
+            }
+            result.Dispose();
+
+            if (created.Count == 0) return;
+
+            foreach (var s in items)
+            {
+                ShapeObjects.Remove(s);
+                selectionHistory.Remove(s);
+            }
+            ShapeObjects.AddRange(created);
+
+            SelectMany(created);
             UpdateExportButton();
         }
 
-        private void Difference(object sender, RoutedEventArgs e)
+        // Konverterar shapeobjects till punkter och linjer
+        private static List<List<PathPoint>> Flatten(SKPath path)
         {
-            // TODO: Implementera Difference operation
-            UpdateExportButton();
-        }
+            const int CurveSteps = 16;
+            var contours = new List<List<PathPoint>>();
+            List<SKPoint>? cur = null;
 
-        private void Intersection(object sender, RoutedEventArgs e)
-        {
-            // TODO: Implementera Intersection operation
-            UpdateExportButton();
+            void Add(SKPoint p)
+            {
+                if (cur == null) return;
+                if (cur.Count > 0 && SKPoint.Distance(cur[^1], p) < 1e-4f) return;
+                cur.Add(p);
+            }
+
+            void Finish()
+            {
+                if (cur != null && cur.Count > 1)
+                {
+                    if (SKPoint.Distance(cur[0], cur[^1]) > 1e-4f) cur.Add(cur[0]);
+                    contours.Add(cur.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList());
+                }
+                cur = null;
+            }
+
+            using var it = path.CreateRawIterator();
+            var pts = new SKPoint[4];
+            SKPathVerb verb;
+
+            while ((verb = it.Next(pts)) != SKPathVerb.Done)
+            {
+                switch (verb)
+                {
+                    case SKPathVerb.Move:
+                        Finish();
+                        cur = new List<SKPoint>();
+                        Add(pts[0]);
+                        break;
+
+                    case SKPathVerb.Line:
+                        Add(pts[1]);
+                        break;
+
+                    case SKPathVerb.Quad:
+                        for (int i = 1; i <= CurveSteps; i++)
+                        {
+                            float t = i / (float)CurveSteps, u = 1 - t;
+                            Add(new SKPoint(
+                                u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
+                                u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
+                        }
+                        break;
+
+                    case SKPathVerb.Conic:
+                        {
+                            float w = it.ConicWeight();
+                            for (int i = 1; i <= CurveSteps; i++)
+                            {
+                                float t = i / (float)CurveSteps, u = 1 - t;
+                                float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+                                Add(new SKPoint(
+                                    (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
+                                    (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
+                            }
+                            break;
+                        }
+
+                    case SKPathVerb.Cubic:
+                        for (int i = 1; i <= CurveSteps; i++)
+                        {
+                            float t = i / (float)CurveSteps, u = 1 - t;
+                            float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                            Add(new SKPoint(
+                                a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
+                                a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
+                        }
+                        break;
+
+                    case SKPathVerb.Close:
+                        Finish();
+                        break;
+                }
+            }
+            Finish();
+
+            return contours;
         }
     }
 }

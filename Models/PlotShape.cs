@@ -18,6 +18,8 @@ namespace PlotterTool.Models
         public SKRect ToSKRect() =>
             new SKRect(X, Y, X + Width * Scale, Y + Height * Scale);
 
+        static float NormalizeAngle(float a) => ((a % 360f) + 360f) % 360f;
+
 
         // Skapar ett ShapeObject från en linjemed flera punkter och
         // hittar totala brädden och höjden
@@ -46,6 +48,46 @@ namespace PlotterTool.Models
             float sy = Height * Scale / baseH;
             return points.Select(p => new SKPoint(X + p.X * sx, Y + p.Y * sy)).ToArray();
         }
+
+        public SKPath ToSKPath()
+        {
+            using var builder = new SKPathBuilder();
+            var r = ToSKRect();
+
+            if (isPath)
+            {
+                builder.AddPoly(ToSKPoints(), true);
+            }
+            else
+            {
+                switch (Shape)
+                {
+                    case "rect":
+                        builder.AddRect(r);
+                        break;
+                    case "roundrect":
+                        builder.AddRoundRect(r, Radius, Radius);
+                        break;
+                    case "circle":
+                        builder.AddOval(r);
+                        break;
+                    case "triangle":
+                        builder.MoveTo(r.Left, r.Bottom);
+                        builder.LineTo(r.Right, r.Bottom);
+                        builder.LineTo(r.MidX, r.Top);
+                        builder.Close();
+                        break;
+                }
+            }
+
+            var path = builder.Detach();
+
+            if (Rotation != 0f)
+                path.Transform(SKMatrix.CreateRotationDegrees(Rotation, r.MidX, r.MidY));
+
+            return path;
+        }
+
         public SKPoint Center
         {
             get { var r = ToSKRect(); return new SKPoint(r.MidX, r.MidY); }
@@ -91,5 +133,33 @@ namespace PlotterTool.Models
                 PenDown = p.PenDown
             }).ToList()
         };
+
+        public void FlipHorizontal()
+        {
+            if (isPath)
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var p = points[i];
+                    points[i] = new PathPoint { X = baseW - p.X, Y = p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+                }
+            Rotation = NormalizeAngle(-Rotation);
+        }
+
+        public void FlipVertical()
+        {
+            if (isPath)
+            {
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var p = points[i];
+                    points[i] = new PathPoint { X = p.X, Y = baseH - p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+                }
+                Rotation = NormalizeAngle(-Rotation);
+            }
+            else
+            {
+                Rotation = NormalizeAngle(-Rotation - 180f);
+            }
+        }
     }
 }
