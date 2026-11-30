@@ -57,11 +57,8 @@ namespace PlotterTool
             var raw = new List<List<SKPoint>>();
 
             foreach (var s in ShapeObjects)
-            {
-                var pts = GetOutline(s);
-                if (pts.Count < 2) continue;
-                raw.Add(pts);
-            }
+                foreach (var pts in GetOutlines(s))
+                    if (pts.Count >= 2) raw.Add(pts);
 
             exportPoints = OptimizeTravelPaths(raw);
             RebuildPlaybackCache();
@@ -296,6 +293,17 @@ namespace PlotterTool
                 pts[i] = m.MapPoint(pts[i]);
 
             return pts;
+        }
+
+        // Får alla outlines för ett shape object, även hål i objektet
+        private static List<List<SKPoint>> GetOutlines(ShapeObject s)
+        {
+            if (!s.isPath || s.Holes.Count == 0) return new() { GetOutline(s) };
+
+            var m = SKMatrix.CreateRotationDegrees(s.Rotation, s.Center.X, s.Center.Y);
+            return s.ToSKContours()
+                .Select(c => c.Select(p => m.MapPoint(p)).ToList())
+                .ToList();
         }
 
         private void RebuildPlaybackCache()

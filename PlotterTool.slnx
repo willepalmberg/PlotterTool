@@ -6,8 +6,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="../PlotterToolSetup/PlotterToolSetup.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5" Id="c35960c3-974a-49c6-a490-382456978221">
-    <Deploy />
-  </Project>
   <Project Path="PlotterTool.csproj" />
 </Solution>
