@@ -99,6 +99,7 @@ namespace PlotterTool
 
             UpdatePropertiesPanel();
             ShapeObjectLayer.InvalidateVisual();
+            CommitState();
         }
 
         private void CommitBedSize()

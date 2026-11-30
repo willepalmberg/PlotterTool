@@ -26,6 +26,7 @@ namespace PlotterTool
             ShapeObjects.Add(r);
             Select(r);
             UpdateExportButton();
+            CommitState();
         }
 
         private void AddRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("rect");
@@ -55,6 +56,7 @@ namespace PlotterTool
 
             SelectMany(paths);
             UpdateExportButton();
+            CommitState();
         }
 
         private void CopySelected(object sender, RoutedEventArgs e)
@@ -76,6 +78,7 @@ namespace PlotterTool
 
             SelectMany(copies);
             UpdateExportButton();
+            CommitState();
         }
 
         private void DeleteSelected(object sender, RoutedEventArgs e)
@@ -87,6 +90,7 @@ namespace PlotterTool
             }
             Select(null);
             UpdateExportButton();
+            CommitState();
         }
 
         private void SnappingToggle(object sender, RoutedEventArgs e)
@@ -206,6 +210,7 @@ namespace PlotterTool
 
             SelectMany(created);
             UpdateExportButton();
+            CommitState();
         }
 
         // Konverterar shapeobjects till punkter och linjer

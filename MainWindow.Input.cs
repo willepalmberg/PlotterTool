@@ -71,6 +71,7 @@ namespace PlotterTool
         {
             if (e.ChangedButton != MouseButton.Left) return;
             if (mode == "gcode") return;
+            Keyboard.Focus(ShapeObjectLayer);
 
             Point pos = e.GetPosition(ShapeObjectLayer);
             float x = ((float)pos.X - pan.X) / zoom;
@@ -374,6 +375,12 @@ namespace PlotterTool
         // Avsluta skalning, rotation och förflyttning om musen släpps 
         private void ShapeObjectLayer_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            MouseLeftButtonUpCore(sender, e);
+            CommitState();
+        }
+
+        private void MouseLeftButtonUpCore(object sender, MouseButtonEventArgs e)
+        {
             if (isMarquee)
             {
                 isMarquee = false;
@@ -418,6 +425,7 @@ namespace PlotterTool
             ShapeObjectLayer.ReleaseMouseCapture();
             UpdatePropertiesPanel();
             UpdateExportButton();
+            CommitState();
         }
 
         // Testar om en position är inom en handle, används för att se om musen överlappar en handle
@@ -656,6 +664,7 @@ namespace PlotterTool
             ClearGcodePreview();
             UpdateExportButton();
             EditorMode();
+            CommitState();
             ShapeObjectLayer.InvalidateVisual();
         }
 
