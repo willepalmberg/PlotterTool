@@ -107,10 +107,6 @@
                             <materialIcons:MaterialIcon Kind="ContentCopy" Width="25" Height="25"/>
                         </Button>
 
-                        <Button Grid.Row="0" Grid.Column="9" Click="SnappingToggle" Margin="2">
-                            <materialIcons:MaterialIcon x:Name="ToggledIcon" Kind="MagnetOn" Width="25" Height="25"/>
-                        </Button>
-
                         <TextBlock Margin="5" Grid.Row="1" Grid.Column="0" Text="Width" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
                         <TextBox x:Name="WidthText" Margin="5" Grid.Row="1" Grid.Column="1" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="w" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
 
@@ -129,18 +125,31 @@
                         <ColumnDefinition/>
                         <ColumnDefinition/>
                         <ColumnDefinition/>
+                        <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Row="0" Grid.Column="0" Click="Union" Margin="2">
+                    <Button Grid.Row="0" Grid.Column="0" Click="SnappingToggle" Margin="2">
+                        <materialIcons:MaterialIcon x:Name="ToggledIcon" Kind="MagnetOn" Width="25" Height="25"/>
+                    </Button>
+
+                    <Button Grid.Row="0" Grid.Column="1" Click="Union" Margin="2">
                         <materialIcons:MaterialIcon Kind="VectorUnion" Width="25" Height="25"/>
                     </Button>
 
-                    <Button Grid.Row="0" Grid.Column="1" Click="Difference" Margin="2">
+                    <Button Grid.Row="0" Grid.Column="2" Click="Difference" Margin="2">
                         <materialIcons:MaterialIcon Kind="VectorDifference" Width="25" Height="25"/>
                     </Button>
 
-                    <Button Grid.Row="0" Grid.Column="2" Click="Intersection" Margin="2">
+                    <Button Grid.Row="0" Grid.Column="3" Click="Intersection" Margin="2">
                         <materialIcons:MaterialIcon Kind="VectorIntersection" Width="25" Height="25"/>
+                    </Button>
+
+                    <Button Grid.Row="1" Grid.Column="0" Click="FlipHorizontal" Margin="2">
+                        <materialIcons:MaterialIcon Kind="FlipHorizontal" Width="25" Height="25"/>
+                    </Button>
+
+                    <Button Grid.Row="1" Grid.Column="1" Click="FlipVertical" Margin="2">
+                        <materialIcons:MaterialIcon Kind="FlipVertical" Width="25" Height="25"/>
                     </Button>
                 </Grid>
             </StackPanel>
