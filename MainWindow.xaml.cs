@@ -15,10 +15,10 @@ namespace PlotterTool
         // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
         // TODO: Text verktyg som kan skriva text på plottern.
         // TODO: Scanline fill för att fylla in former med linjer.
-        // TODO: Lägg till en bar längst ner som visar vilka keybindings och knappar man kan använda just nu och vad de gör
-        // TODO: Gör Gihub sidan för applikationen
-        // TODO: Gör så att man kan ändra tema och stil i appen
-
+        // TODO: Lägg till en bar längst ner som visar vilka keybindings och knappar man kan använda just nu och vad de gör.
+        // TODO: Gör Gihub sidan för applikationen.
+        // TODO: Gör så att man kan ändra tema och stil i appen.
+        // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
 
         public MainWindow()
         {
