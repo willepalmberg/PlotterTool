@@ -659,7 +659,8 @@ namespace PlotterTool
 
         private void OriginChange_Click(object sender, RoutedEventArgs e)
         {
-            origin = (sender as RadioButton).Name.ToString();
+            if (sender is not RadioButton rb) return;
+            origin = rb.Name;
             ClearGcodePreview();
         }
 
