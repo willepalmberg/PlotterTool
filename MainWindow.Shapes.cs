@@ -133,17 +133,27 @@ namespace PlotterTool
             }
         }
 
+        private void FlipHorizontal(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void FlipVertical(object sender, RoutedEventArgs e)
+        {
+
+        }
+
         private void Union(object sender, RoutedEventArgs e)
         {
             UpdateExportButton();
-        } // TODO
+        } // TODO: Implementera Union operation
         private void Difference(object sender, RoutedEventArgs e)
         {
             UpdateExportButton();
-        } // TODO
+        } // TODO: Implementera Difference operation
         private void Intersection(object sender, RoutedEventArgs e)
         {
             UpdateExportButton();
-        } // TODO
+        } // TODO: Implementera Intersection operation
     }
 }
