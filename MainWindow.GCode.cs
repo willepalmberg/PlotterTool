@@ -93,7 +93,7 @@ namespace PlotterTool
             if (dialog.ShowDialog() != true) return;
 
             File.WriteAllText(dialog.FileName, BuildGcode());
-            _lastExportDir = Path.GetDirectoryName(dialog.FileName);
+            _lastExportDir = Path.GetDirectoryName(dialog.FileName) ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         }
 
         private string BuildGcode()
