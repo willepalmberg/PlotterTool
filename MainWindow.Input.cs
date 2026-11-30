@@ -31,6 +31,8 @@ namespace PlotterTool
         private SKRect resizeFrame;
         private float resizeFrameRot;
         private Dictionary<ShapeObject, (float X, float Y, float W, float H)> resizeStart = new();
+        private readonly List<ShapeObject> selectionOrder = new();
+
 
         // Configurera keybindings
         private static bool AdditiveKeyDown =>
@@ -515,6 +517,15 @@ namespace PlotterTool
             UpdatePropertiesPanel();
             ShapeObjectLayer.InvalidateVisual();
         }
+
+        // Uppdaterar ordningen på valda ShapeObjects, används för att veta vilken som är "bottom-most" vid boolean operations
+        private void SyncSelectionOrder()
+        {
+            selectionOrder.RemoveAll(s => !selectedSet.Contains(s));
+            foreach (var s in selectedSet)
+                if (!selectionOrder.Contains(s)) selectionOrder.Add(s);
+        }
+
 
         // Gör en rektangel runt alla valda ShapeObjects för skalning, rotation och förflyttning
         private void GetSelectionFrame(out SKRect rect, out float rotation)

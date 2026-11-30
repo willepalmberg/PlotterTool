@@ -168,7 +168,7 @@ namespace PlotterTool
 
         private void BooleanOperation(SKPathOp op)
         {
-            var items = ShapeObjects.Where(selectedSet.Contains).ToList();
+            var items = selectionOrder.Where(selectedSet.Contains).ToList();
             if (items.Count < 2) return;
 
             SKPath? result = items[0].ToSKPath();
