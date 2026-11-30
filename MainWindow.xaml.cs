@@ -27,6 +27,7 @@ namespace PlotterTool
             DarkNet.Instance.SetWindowThemeWpf(this, windowTheme);
 
             InitPlayback();
+            InitUndoRedo();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

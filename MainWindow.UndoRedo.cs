@@ -35,13 +35,13 @@ namespace PlotterTool
         private bool InteractionActive =>
             isDraggingSelected || isDraggingGroup || isResizing || isRotating || isMarquee;
 
-        private void InitUndo()
+        private void InitUndoRedo()
         {
             currentState = CaptureState();
             UpdateUndoButtons();
         }
 
-        private UndoState CaptureState()
+        private UndoState CaptureState()UndoRe
         {
             var st = new UndoState
             {
