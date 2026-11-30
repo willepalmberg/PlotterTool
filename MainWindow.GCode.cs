@@ -45,6 +45,8 @@ namespace PlotterTool
 
                 ShapeObjectLayer.InvalidateVisual();
                 PreviewGcodeCheckbox.IsChecked = true;
+
+                CenterView();
             }
             catch (Exception ex)
             {
