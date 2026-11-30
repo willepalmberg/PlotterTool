@@ -29,7 +29,7 @@ namespace PlotterTool
         private List<SKPoint[]> exportArrays = new();
         private bool suppressSelection;
         private int generatedSignature;
-        private string _lastExportDir;
+        public string? _lastExportDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
 
         // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
@@ -87,13 +87,13 @@ namespace PlotterTool
                 FileName = $"out_{DateTime.Now:yyyyMMdd_HHmmss}.gcode",
                 InitialDirectory = !string.IsNullOrEmpty(_lastExportDir) && Directory.Exists(_lastExportDir)
                     ? _lastExportDir
-                    : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
             };
 
             if (dialog.ShowDialog() != true) return;
 
             File.WriteAllText(dialog.FileName, BuildGcode());
-            _lastExportDir = Path.GetDirectoryName(dialog.FileName) ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            _lastExportDir = Path.GetDirectoryName(dialog.FileName) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         }
 
         private string BuildGcode()
