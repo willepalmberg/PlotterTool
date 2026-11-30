@@ -8,6 +8,14 @@ namespace PlotterTool
     {
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
 
+        // TODO: Save/load Projekt med JSON så man kan spara och ladda projekt.
+        // TODO: Spara maskin inställningar mellan sessioner.
+        // TODO: SVG Import/export.
+        // TODO: Lägg till shortcuts som CTRL+S för att spara projekt, CTRL+O för att öppna projekt, CTRL+Z för att ångra senaste ändringen, CTRL+Y för att göra om senaste ändringen, mm.
+        // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
+        // TODO: Text verktyg som kan skriva text på plottern.
+        // TODO: Scanline fill för att fylla in former med linjer.
+
         public MainWindow()
         {
             InitializeComponent();
