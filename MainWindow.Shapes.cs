@@ -3,7 +3,6 @@ using PlotterTool.Models;
 using SkiaSharp;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Imaging;
 
 namespace PlotterTool
 {
@@ -172,8 +171,9 @@ namespace PlotterTool
 
         private void BooleanOperation(SKPathOp op)
         {
-            var items = selectionOrder.Where(selectedSet.Contains).ToList();
-            if (items.Count < 2) return;
+            var items = selectionHistory.Where(selectedSet.Contains)
+                .Concat(ShapeObjects.Where(s => selectedSet.Contains(s) && !selectionHistory.Contains(s)))
+                .ToList(); if (items.Count < 2) return;
 
             SKPath? result = items[0].ToSKPath();
             for (int i = 1; i < items.Count && result != null; i++)
