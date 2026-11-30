@@ -221,7 +221,6 @@ namespace PlotterTool
             }
 
             var created = ShapeObject.FromContours(contours);
-            MessageBox.Show($"konturer: {contours.Count}, former: {created.Count}, hål: {created.Sum(s => s.Holes.Count)}");
 
             if (created.Count == 0)
             {
