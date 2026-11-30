@@ -21,9 +21,12 @@ namespace PlotterTool
         private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true };
         private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true };
 
-        private int[] cumulative = Array.Empty<int>();   // cumulative[i] = points in paths 0..i
-        private readonly SKPath doneDraw = new();        // all finished draw paths
-        private readonly SKPath doneTravel = new();      // all finished travel lines
+        private int[] cumulative = Array.Empty<int>();
+        private readonly SKPathBuilder doneDrawBuilder = new();
+        private readonly SKPathBuilder doneTravelBuilder = new();
+        private SKPath? doneDraw;
+        private SKPath? doneTravel;
+        private bool doneDirty = true;
         private int donePaths;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
@@ -183,20 +186,32 @@ namespace PlotterTool
 
             if (donePaths > idx)
             {
-                doneDraw.Reset();
-                doneTravel.Reset();
+                doneDrawBuilder.Reset();
+                doneTravelBuilder.Reset();
                 donePaths = 0;
+                doneDirty = true;
             }
             while (donePaths < idx)
             {
                 var a = exportArrays[donePaths];
-                doneDraw.AddPoly(a, false);
+                doneDrawBuilder.AddPoly(a, false);
                 if (donePaths > 0)
                 {
-                    doneTravel.MoveTo(exportArrays[donePaths - 1][^1]);
-                    doneTravel.LineTo(a[0]);
+                    doneTravelBuilder.MoveTo(exportArrays[donePaths - 1][^1]);
+                    doneTravelBuilder.LineTo(a[0]);
                 }
                 donePaths++;
+                doneDirty = true;
+
+            }
+
+            if (doneDirty)
+            {
+                doneDraw?.Dispose();
+                doneTravel?.Dispose();
+                doneDraw = doneDrawBuilder.Snapshot();     // copy, builder keeps its data
+                doneTravel = doneTravelBuilder.Snapshot();
+                doneDirty = false;
             }
 
             var cur = exportArrays[idx];
@@ -212,20 +227,21 @@ namespace PlotterTool
                 };
                 canvas.DrawLine(originPt, exportArrays[0][0], travelPaint);
 
-                canvas.DrawPath(doneTravel, travelPaint);
+                if (doneTravel != null) canvas.DrawPath(doneTravel, travelPaint);
+
                 if (idx > 0)
                     canvas.DrawLine(exportArrays[idx - 1][^1], cur[0], travelPaint);
             }
 
-            if (showDraw)
-            {
-                canvas.DrawPath(doneDraw, drawPaint);
+            if (showDraw) {
+                if (doneDraw != null) canvas.DrawPath(doneDraw, drawPaint);
 
                 if (take >= 2)
                 {
-                    using var partial = new SKPath();
-                    partial.MoveTo(cur[0]);
-                    for (int j = 1; j < take; j++) partial.LineTo(cur[j]);
+                    var pb = new SKPathBuilder();
+                    pb.MoveTo(cur[0]);
+                    for (int j = 1; j < take; j++) pb.LineTo(cur[j]);
+                    using var partial = pb.Detach();
                     canvas.DrawPath(partial, drawPaint);
                 }
             }
@@ -364,11 +380,14 @@ namespace PlotterTool
 
         protected override void OnClosed(EventArgs e)
         {
+            base.OnClosed(e);
             drawPaint.Dispose();
             travelPaint.Dispose();
             penPaint.Dispose();
-            doneDraw.Dispose();
-            doneTravel.Dispose();
+            doneDrawBuilder.Dispose();
+            doneTravelBuilder.Dispose();
+            doneDraw?.Dispose();
+            doneTravel?.Dispose();
         }
     }
 }
