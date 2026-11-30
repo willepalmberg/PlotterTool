@@ -75,7 +75,8 @@ namespace PlotterTool
 
                 if (r.isPath)
                 {
-                    canvas.DrawPoints(SKPointMode.Polygon, r.ToSKPoints(), paint);
+                    foreach (var c in r.ToSKContours())
+                        canvas.DrawPoints(SKPointMode.Polygon, c, paint);
                 }
                 else if (r.Shape == "rect")
                 {
