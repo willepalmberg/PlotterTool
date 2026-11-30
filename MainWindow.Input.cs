@@ -45,7 +45,7 @@ namespace PlotterTool
 
         string origin = "OriginTopLeft";
 
-        private bool ShouldSnap(ShapeObject? s) => snappingEnabled && s is { isPath: false };
+        private bool ShouldSnap(ShapeObject? s) => snappingEnabled && s != null;
 
         private static int OppositeHandle(int h) => h < 4 ? (h + 2) % 4 : 5 + (h - 5 + 2) % 4;
 
