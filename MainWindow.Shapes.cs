@@ -325,13 +325,45 @@ namespace PlotterTool
 
             return contours;
         }
+
+        // Union / Intersect: Alla former slås ihop till en form, eller bara den gemensamma delen behålls.
+        private static SKPath? ReduceBalanced(List<SKPath> input, SKPathOp op)
+        {
+            var cur = input.ToList();
+            while (cur.Count > 1)
+            {
+                var next = new List<SKPath>((cur.Count + 1) / 2);
+                for (int i = 0; i < cur.Count; i += 2)
+                {
+                    if (i + 1 == cur.Count) { next.Add(cur[i]); break; }
+
+                    var merged = cur[i].Op(cur[i + 1], op);
+                    if (merged == null) return null;
+                    next.Add(merged);
+                }
+                cur = next;
+            }
+            return cur[0];
+        }
+
+        // Difference: Första formen minus alla andra former. Alla former måste överlappa för att det ska ge något resultat.
+        private static SKPath? SubtractAll(List<SKPath> input)
+        {
+            if (input.Count == 1) return input[0];
+
+            var rest = ReduceBalanced(input.Skip(1).ToList(), SKPathOp.Union);
+            if (rest == null) return null;
+
+            return input[0].Op(rest, SKPathOp.Difference);
+        }
+
         private static SKPath BuildOpPath(ShapeObject s, float tolerance)
         {
             if (!s.isPath) return s.ToSKPath();
 
-            var pts = SimplifyPolyline(s.ToSKPoints(), tolerance);
             using var b = new SKPathBuilder();
-            b.AddPoly(pts, true);
+            foreach (var c in s.ToSKContours())
+                b.AddPoly(SimplifyPolyline(c, tolerance), true);
             var path = b.Detach();
 
             if (s.Rotation != 0f)
