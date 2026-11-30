@@ -41,7 +41,7 @@ namespace PlotterTool
             UpdateUndoButtons();
         }
 
-        private UndoState CaptureState()UndoRe
+        private UndoState CaptureState()
         {
             var st = new UndoState
             {
