@@ -145,15 +145,20 @@ namespace PlotterTool
 
         private void Union(object sender, RoutedEventArgs e)
         {
+            // TODO: Implementera Union operation
             UpdateExportButton();
-        } // TODO: Implementera Union operation
+        }
+
         private void Difference(object sender, RoutedEventArgs e)
         {
+            // TODO: Implementera Difference operation
             UpdateExportButton();
-        } // TODO: Implementera Difference operation
+        }
+
         private void Intersection(object sender, RoutedEventArgs e)
         {
+            // TODO: Implementera Intersection operation
             UpdateExportButton();
-        } // TODO: Implementera Intersection operation
+        }
     }
 }
