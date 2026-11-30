@@ -400,11 +400,8 @@ namespace PlotterTool
                 h.Add(s.Radius);
 
                 if (s.isPath)
-                    foreach (var p in s.ToSKPoints())
-                    {
-                        h.Add(p.X);
-                        h.Add(p.Y);
-                    }
+                    foreach (var c in s.ToSKContours())
+                        foreach (var p in c) { h.Add(p.X); h.Add(p.Y); }
             }
             return h.ToHashCode();
         }
