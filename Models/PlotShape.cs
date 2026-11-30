@@ -12,6 +12,7 @@ namespace PlotterTool.Models
         public bool isPath = false;
         public List<PathPoint> points = new List<PathPoint>();
         private float baseW = 1, baseH = 1;
+        public List<List<PathPoint>> Holes = new();
 
 
         // Skapar en rektangel runt objectet för handles
@@ -40,6 +41,18 @@ namespace PlotterTool.Models
             s.baseW = s.Width;
             s.baseH = s.Height;
             return s;
+        }
+
+        public List<SKPoint[]> ToSKContours()
+        {
+            float sx = Width * Scale / baseW;
+            float sy = Height * Scale / baseH;
+            SKPoint[] Map(List<PathPoint> l) =>
+                l.Select(p => new SKPoint(X + p.X * sx, Y + p.Y * sy)).ToArray();
+
+            var res = new List<SKPoint[]> { Map(points) };
+            foreach (var h in Holes) res.Add(Map(h));
+            return res;
         }
 
         public SKPoint[] ToSKPoints()
@@ -131,17 +144,38 @@ namespace PlotterTool.Models
                 Y = p.Y,
                 PenChanged = p.PenChanged,
                 PenDown = p.PenDown
-            }).ToList()
+            }
+            ).ToList(),
+            Holes = Holes.Select(h => h.Select(p => new PathPoint
+            {
+                X = p.X,
+                Y = p.Y,
+                PenChanged = p.PenChanged,
+                PenDown = p.PenDown
+            }).ToList()).ToList(),
         };
+
+        private void MirrorX(List<PathPoint> l)
+        {
+            for (int i = 0; i < l.Count; i++)
+            {
+                var p = l[i];
+                l[i] = new PathPoint { X = baseW - p.X, Y = p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+            }
+        }
+
+        private void MirrorY(List<PathPoint> l)
+        {
+            for (int i = 0; i < l.Count; i++)
+            {
+                var p = l[i];
+                l[i] = new PathPoint { X = p.X, Y = baseH - p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+            }
+        }
 
         public void FlipHorizontal()
         {
-            if (isPath)
-                for (int i = 0; i < points.Count; i++)
-                {
-                    var p = points[i];
-                    points[i] = new PathPoint { X = baseW - p.X, Y = p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
-                }
+            if (isPath) { MirrorX(points); foreach (var h in Holes) MirrorX(h); }
             Rotation = NormalizeAngle(-Rotation);
         }
 
@@ -149,11 +183,7 @@ namespace PlotterTool.Models
         {
             if (isPath)
             {
-                for (int i = 0; i < points.Count; i++)
-                {
-                    var p = points[i];
-                    points[i] = new PathPoint { X = p.X, Y = baseH - p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
-                }
+                MirrorY(points); foreach (var h in Holes) MirrorY(h);
                 Rotation = NormalizeAngle(-Rotation);
             }
             else
@@ -161,5 +191,141 @@ namespace PlotterTool.Models
                 Rotation = NormalizeAngle(-Rotation - 180f);
             }
         }
+
+        public static List<ShapeObject> FromContours(List<List<PathPoint>> input)
+        {
+            var cs = input.Where(c => c.Count >= 3).Select(c => new List<PathPoint>(c)).ToList();
+            int n = cs.Count;
+            var result = new List<ShapeObject>();
+            if (n == 0) return result;
+
+            var area = new float[n];
+            var bmin = new SKPoint[n];
+            var bmax = new SKPoint[n];
+            for (int i = 0; i < n; i++)
+            {
+                area[i] = SignedArea(cs[i]);
+                bmin[i] = new SKPoint(cs[i].Min(p => p.X), cs[i].Min(p => p.Y));
+                bmax[i] = new SKPoint(cs[i].Max(p => p.X), cs[i].Max(p => p.Y));
+            }
+
+            var parent = new int[n];
+            var depth = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                parent[i] = -1;
+                for (int j = 0; j < n; j++)
+                {
+                    if (j == i || MathF.Abs(area[j]) <= MathF.Abs(area[i])) continue;
+                    if (bmin[j].X > bmin[i].X || bmin[j].Y > bmin[i].Y ||
+                        bmax[j].X < bmax[i].X || bmax[j].Y < bmax[i].Y) continue;
+                    if (!MostlyInside(cs[i], cs[j])) continue;
+
+                    depth[i]++;
+                    if (parent[i] < 0 || MathF.Abs(area[j]) < MathF.Abs(area[parent[i]]))
+                        parent[i] = j;
+                }
+            }
+
+            for (int i = 0; i < n; i++)
+                if ((area[i] > 0) != (depth[i] % 2 == 0))
+                    cs[i].Reverse();
+
+            for (int i = 0; i < n; i++)
+            {
+                if (depth[i] % 2 != 0) continue;
+
+                float minX = bmin[i].X, minY = bmin[i].Y;
+                float w = Math.Max(bmax[i].X - minX, 0.01f);
+                float h = Math.Max(bmax[i].Y - minY, 0.01f);
+
+                List<PathPoint> Shift(List<PathPoint> l) =>
+                    l.Select(p => new PathPoint { X = p.X - minX, Y = p.Y - minY }).ToList();
+
+                var s = new ShapeObject
+                {
+                    isPath = true,
+                    X = minX,
+                    Y = minY,
+                    Width = w,
+                    Height = h,
+                    points = Shift(cs[i]),
+                    Holes = Enumerable.Range(0, n)
+                        .Where(k => depth[k] % 2 == 1 && parent[k] == i)
+                        .Select(k => Shift(cs[k]))
+                        .ToList()
+                };
+                s.baseW = w;
+                s.baseH = h;
+                result.Add(s);
+            }
+            return result;
+        }
+
+        private static float SignedArea(List<PathPoint> c)
+        {
+            float a = 0;
+            for (int i = 0; i < c.Count; i++)
+            {
+                var p = c[i];
+                var q = c[(i + 1) % c.Count];
+                a += p.X * q.Y - q.X * p.Y;
+            }
+            return a / 2f;
+        }
+
+
+        // Union / Intersect: Alla former slås ihop till en form, eller bara den gemensamma delen behålls.
+        private static SKPath? ReduceBalanced(List<SKPath> input, SKPathOp op)
+        {
+            var cur = input.ToList();
+            while (cur.Count > 1)
+            {
+                var next = new List<SKPath>((cur.Count + 1) / 2);
+                for (int i = 0; i < cur.Count; i += 2)
+                {
+                    if (i + 1 == cur.Count) { next.Add(cur[i]); break; }
+
+                    var merged = cur[i].Op(cur[i + 1], op);
+                    if (merged == null) return null;
+                    next.Add(merged);
+                }
+                cur = next;
+            }
+            return cur[0];
+        }
+
+        // Difference: Första formen minus alla andra former. Alla former måste överlappa för att det ska ge något resultat.
+        private static SKPath? SubtractAll(List<SKPath> input)
+        {
+            if (input.Count == 1) return input[0];
+
+            var rest = ReduceBalanced(input.Skip(1).ToList(), SKPathOp.Union);
+            if (rest == null) return null;
+
+            return input[0].Op(rest, SKPathOp.Difference);
+        }
+        private static bool MostlyInside(List<PathPoint> inner, List<PathPoint> outer)
+        {
+            int samples = Math.Min(5, inner.Count), hits = 0;
+            for (int k = 0; k < samples; k++)
+            {
+                var p = inner[k * (inner.Count - 1) / Math.Max(samples - 1, 1)];
+                if (PointInPoly(outer, p.X, p.Y)) hits++;
+            }
+            return hits * 2 > samples;
+        }
+        private static bool PointInPoly(List<PathPoint> poly, float x, float y)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            {
+                if ((poly[i].Y > y) != (poly[j].Y > y) &&
+                    x < (poly[j].X - poly[i].X) * (y - poly[i].Y) / (poly[j].Y - poly[i].Y) + poly[i].X)
+                    inside = !inside;
+            }
+            return inside;
+        }
+
     }
 }

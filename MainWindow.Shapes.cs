@@ -3,12 +3,15 @@ using PlotterTool.Models;
 using SkiaSharp;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using static SkiaSharp.SKPath;
 
 namespace PlotterTool
 {
     public partial class MainWindow
     {
         private List<ShapeObject> ShapeObjects = new List<ShapeObject>();
+        private bool booleanBusy;
 
         private void AddShapeObject(string ShapeObject, float radius = 0f)
         {
@@ -169,49 +172,72 @@ namespace PlotterTool
         private void Difference(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Difference);
         private void Intersection(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Intersect);
 
-        private void BooleanOperation(SKPathOp op)
+        private async void BooleanOperation(SKPathOp op)
         {
-            var items = selectionHistory.Where(selectedSet.Contains)
-                .Concat(ShapeObjects.Where(s => selectedSet.Contains(s) && !selectionHistory.Contains(s)))
-                .ToList(); if (items.Count < 2) return;
+            if (booleanBusy) return;
 
-            SKPath? result = items[0].ToSKPath();
-            for (int i = 1; i < items.Count && result != null; i++)
+            var hist = new HashSet<ShapeObject>(selectionHistory);
+            var items = selectionHistory.Where(selectedSet.Contains)
+                .Concat(ShapeObjects.Where(s => selectedSet.Contains(s) && !hist.Contains(s)))
+                .ToList();
+            if (items.Count < 2) return;
+
+            booleanBusy = true;
+            Mouse.OverrideCursor = Cursors.Wait;
+            List<List<PathPoint>> contours;
+
+            try
             {
-                using var next = items[i].ToSKPath();
-                var combined = result.Op(next, op); 
-                result.Dispose();
-                result = combined;
+                var paths = items.Select(s => BuildOpPath(s, 0.05f)).ToList();
+
+                contours = await Task.Run(() =>
+                {
+                    try
+                    {
+                        using var result = op == SKPathOp.Difference
+                            ? SubtractAll(paths)
+                            : ReduceBalanced(paths, op);
+
+                        if (result == null || result.IsEmpty)
+                            return new List<List<PathPoint>>();
+
+                        return Flatten(result);
+                    }
+                    finally
+                    {
+                        foreach (var p in paths) p.Dispose();
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Boolean operation failed: " + ex.Message);
+                return;
+            }
+            finally
+            {
+                booleanBusy = false;
+                Mouse.OverrideCursor = null;
             }
 
-            if (result == null || result.IsEmpty)
+            var created = ShapeObject.FromContours(contours);
+
+            if (created.Count == 0)
             {
-                result?.Dispose();
                 MessageBox.Show("The operation produced no geometry (the shapes may not overlap).");
                 return;
             }
 
-            var created = new List<ShapeObject>();
-            foreach (var contour in Flatten(result))
-            {
-                if (contour.Count < 3) continue;
-                created.Add(ShapeObject.FromPoints(contour));
-            }
-            result.Dispose();
-
-            if (created.Count == 0) return;
-
-            foreach (var s in items)
-            {
-                ShapeObjects.Remove(s);
-                selectionHistory.Remove(s);
-            }
+            var remove = items.ToHashSet();
+            ShapeObjects.RemoveAll(remove.Contains);
+            selectionHistory.RemoveAll(remove.Contains);
             ShapeObjects.AddRange(created);
 
             SelectMany(created);
             UpdateExportButton();
             CommitState();
         }
+        
 
         // Konverterar shapeobjects till punkter och linjer
         private static List<List<PathPoint>> Flatten(SKPath path)
@@ -298,6 +324,61 @@ namespace PlotterTool
             Finish();
 
             return contours;
+        }
+        private static SKPath BuildOpPath(ShapeObject s, float tolerance)
+        {
+            if (!s.isPath) return s.ToSKPath();
+
+            var pts = SimplifyPolyline(s.ToSKPoints(), tolerance);
+            using var b = new SKPathBuilder();
+            b.AddPoly(pts, true);
+            var path = b.Detach();
+
+            if (s.Rotation != 0f)
+            {
+                var r = s.ToSKRect();
+                path.Transform(SKMatrix.CreateRotationDegrees(s.Rotation, r.MidX, r.MidY));
+            }
+            return path;
+        }
+
+        private static SKPoint[] SimplifyPolyline(SKPoint[] pts, float tol)
+        {
+            int n = pts.Length;
+            if (n < 3) return pts;
+
+            var keep = new bool[n];
+            keep[0] = keep[n - 1] = true;
+            var stack = new Stack<(int a, int b)>();
+            stack.Push((0, n - 1));
+
+            while (stack.Count > 0)
+            {
+                var (a, b) = stack.Pop();
+                var A = pts[a];
+                float dx = pts[b].X - A.X, dy = pts[b].Y - A.Y;
+                float len2 = dx * dx + dy * dy;
+
+                float maxD = 0f;
+                int idx = -1;
+                for (int i = a + 1; i < b; i++)
+                {
+                    float px = pts[i].X - A.X, py = pts[i].Y - A.Y;
+                    float t = len2 < 1e-12f ? 0f : Math.Clamp((px * dx + py * dy) / len2, 0f, 1f);
+                    float ex = px - t * dx, ey = py - t * dy;
+                    float d = MathF.Sqrt(ex * ex + ey * ey);
+                    if (d > maxD) { maxD = d; idx = i; }
+                }
+
+                if (idx >= 0 && maxD > tol)
+                {
+                    keep[idx] = true;
+                    stack.Push((a, idx));
+                    stack.Push((idx, b));
+                }
+            }
+
+            return pts.Where((_, i) => keep[i]).ToArray();
         }
     }
 }
