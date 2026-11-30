@@ -8,7 +8,7 @@
         xmlns:md="clr-namespace:MaterialDesignThemes.Wpf;assembly=MaterialDesignThemes.Wpf"
         xmlns:local="clr-namespace:PlotterTool"
         mc:Ignorable="d"
-        Loaded="Window_Loaded"
+        Loaded="Window_Loaded" KeyDown="Window_KeyDown"
         Style="{StaticResource MaterialDesignWindow}"
         Title="PlotterTool" Height="1080" Width="1920">
 
@@ -126,6 +126,8 @@
                         <ColumnDefinition/>
                         <ColumnDefinition/>
                         <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
 
                     <Button Grid.Row="0" Grid.Column="0" Click="SnappingToggle" Margin="2">
@@ -150,6 +152,13 @@
 
                     <Button Grid.Row="1" Grid.Column="1" Click="FlipVertical" Margin="2">
                         <materialIcons:MaterialIcon Kind="FlipVertical" Width="25" Height="25"/>
+                    </Button>
+
+                    <Button x:Name="UndoButton" Grid.Row="0" Grid.Column="4" Click="UndoClick" Margin="2" ToolTip="Undo (Ctrl+Z)" IsEnabled="False">
+                        <materialIcons:MaterialIcon Kind="Undo" Width="25" Height="25"/>
+                    </Button>
+                    <Button x:Name="RedoButton" Grid.Row="0" Grid.Column="5" Click="RedoClick" Margin="2" ToolTip="Redo (Ctrl+Y)" IsEnabled="False">
+                        <materialIcons:MaterialIcon Kind="Redo" Width="25" Height="25"/>
                     </Button>
                 </Grid>
             </StackPanel>
