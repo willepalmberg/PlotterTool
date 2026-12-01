@@ -10,7 +10,10 @@
         mc:Ignorable="d"
         Loaded="Window_Loaded" KeyDown="Window_KeyDown"
         Style="{StaticResource MaterialDesignWindow}"
-        Title="PlotterTool" Height="1080" Width="1920">
+        Title="PlotterTool"
+        Width="1920" Height="1080" MinWidth="1100" MinHeight="650"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="#323232">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -145,13 +148,13 @@
                 </Button>
             </Grid>
 
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="GcodeTextColumn" Width="0"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <Grid Grid.Row="1" Grid.Column="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="GcodeTextColumn" Width="0"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-                <ListBox x:Name="GcodeList"
+            <ListBox x:Name="GcodeList"
                      Grid.Column="0"
                      FontFamily="Consolas"
                      FontSize="13"
@@ -161,221 +164,303 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
                      SelectionChanged="GcodeList_SelectionChanged">
 
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock>
-                                <Run Text="{Binding Cmd, Mode=OneWay}" Foreground="{Binding CmdBrush, Mode=OneWay}"/><Run Text="{Binding XPre, Mode=OneWay}" Foreground="{Binding XBrush, Mode=OneWay}"/><Run Text="{Binding XNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding YPre, Mode=OneWay}" Foreground="{Binding YBrush, Mode=OneWay}"/><Run Text="{Binding YNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding Rest, Mode=OneWay}" Foreground="{Binding FeedBrush, Mode=OneWay}"/><Run Text="{Binding Comment, Mode=OneWay}" Foreground="{Binding CommentBrush, Mode=OneWay}"/>
-                            </TextBlock>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Height" Value="18"/>
-                            <Setter Property="Padding" Value="6,0"/>
-                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#FFFF5722"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                </ListBox>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding Cmd, Mode=OneWay}" Foreground="{Binding CmdBrush, Mode=OneWay}"/><Run Text="{Binding XPre, Mode=OneWay}" Foreground="{Binding XBrush, Mode=OneWay}"/><Run Text="{Binding XNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding YPre, Mode=OneWay}" Foreground="{Binding YBrush, Mode=OneWay}"/><Run Text="{Binding YNum, Mode=OneWay}" Foreground="{Binding RestBrush, Mode=OneWay}"/><Run Text="{Binding Rest, Mode=OneWay}" Foreground="{Binding FeedBrush, Mode=OneWay}"/><Run Text="{Binding Comment, Mode=OneWay}" Foreground="{Binding CommentBrush, Mode=OneWay}"/>
+                        </TextBlock>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Height" Value="18"/>
+                        <Setter Property="Padding" Value="6,0"/>
+                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#FFFF5722"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
 
-                <Grid Grid.Column="1">
+            <Grid Grid.Column="1">
 
-                    <Canvas x:Name="Workspace" Background="#FF191919" ClipToBounds="True">
+                <Canvas x:Name="Workspace" Background="#FF191919" ClipToBounds="True">
 
-                        <Canvas x:Name="BuildPlate" Width="200" Height="200" Panel.ZIndex="-8" Canvas.Left="0" Canvas.Top="0" Opacity="1">
-                            <Canvas.RenderTransform>
-                                <TransformGroup>
-                                    <ScaleTransform x:Name="scale"/>
-                                    <TranslateTransform x:Name="translate"/>
-                                </TransformGroup>
-                            </Canvas.RenderTransform>
-                            <Canvas.Background>
-                                <DrawingBrush TileMode="Tile"
-                                              Viewport="0,0,10,10"
-                                              ViewportUnits="Absolute">
+                    <Canvas x:Name="BuildPlate" Width="200" Height="200" Panel.ZIndex="-8" Canvas.Left="0" Canvas.Top="0" Opacity="1">
+                        <Canvas.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="scale"/>
+                                <TranslateTransform x:Name="translate"/>
+                            </TransformGroup>
+                        </Canvas.RenderTransform>
+                        <Canvas.Background>
+                            <DrawingBrush TileMode="Tile"
+                                          Viewport="0,0,10,10"
+                                          ViewportUnits="Absolute">
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
 
-                                    <DrawingBrush.Drawing>
-                                        <DrawingGroup>
+                                        <GeometryDrawing>
+                                            <GeometryDrawing.Geometry>
+                                                <GeometryGroup>
+                                                    <LineGeometry StartPoint="1,0" EndPoint="1,10"/>
+                                                    <LineGeometry StartPoint="2,0" EndPoint="2,10"/>
+                                                    <LineGeometry StartPoint="3,0" EndPoint="3,10"/>
+                                                    <LineGeometry StartPoint="4,0" EndPoint="4,10"/>
+                                                    <LineGeometry StartPoint="5,0" EndPoint="5,10"/>
+                                                    <LineGeometry StartPoint="6,0" EndPoint="6,10"/>
+                                                    <LineGeometry StartPoint="7,0" EndPoint="7,10"/>
+                                                    <LineGeometry StartPoint="8,0" EndPoint="8,10"/>
+                                                    <LineGeometry StartPoint="9,0" EndPoint="9,10"/>
 
-                                            <GeometryDrawing>
-                                                <GeometryDrawing.Geometry>
-                                                    <GeometryGroup>
-                                                        <LineGeometry StartPoint="1,0" EndPoint="1,10"/>
-                                                        <LineGeometry StartPoint="2,0" EndPoint="2,10"/>
-                                                        <LineGeometry StartPoint="3,0" EndPoint="3,10"/>
-                                                        <LineGeometry StartPoint="4,0" EndPoint="4,10"/>
-                                                        <LineGeometry StartPoint="5,0" EndPoint="5,10"/>
-                                                        <LineGeometry StartPoint="6,0" EndPoint="6,10"/>
-                                                        <LineGeometry StartPoint="7,0" EndPoint="7,10"/>
-                                                        <LineGeometry StartPoint="8,0" EndPoint="8,10"/>
-                                                        <LineGeometry StartPoint="9,0" EndPoint="9,10"/>
+                                                    <LineGeometry StartPoint="0,1" EndPoint="10,1"/>
+                                                    <LineGeometry StartPoint="0,2" EndPoint="10,2"/>
+                                                    <LineGeometry StartPoint="0,3" EndPoint="10,3"/>
+                                                    <LineGeometry StartPoint="0,4" EndPoint="10,4"/>
+                                                    <LineGeometry StartPoint="0,5" EndPoint="10,5"/>
+                                                    <LineGeometry StartPoint="0,6" EndPoint="10,6"/>
+                                                    <LineGeometry StartPoint="0,7" EndPoint="10,7"/>
+                                                    <LineGeometry StartPoint="0,8" EndPoint="10,8"/>
+                                                    <LineGeometry StartPoint="0,9" EndPoint="10,9"/>
+                                                </GeometryGroup>
+                                            </GeometryDrawing.Geometry>
+                                            <GeometryDrawing.Pen>
+                                                <Pen Brush="#FF5A5A5A" Thickness="0.2"/>
+                                            </GeometryDrawing.Pen>
+                                        </GeometryDrawing>
 
-                                                        <LineGeometry StartPoint="0,1" EndPoint="10,1"/>
-                                                        <LineGeometry StartPoint="0,2" EndPoint="10,2"/>
-                                                        <LineGeometry StartPoint="0,3" EndPoint="10,3"/>
-                                                        <LineGeometry StartPoint="0,4" EndPoint="10,4"/>
-                                                        <LineGeometry StartPoint="0,5" EndPoint="10,5"/>
-                                                        <LineGeometry StartPoint="0,6" EndPoint="10,6"/>
-                                                        <LineGeometry StartPoint="0,7" EndPoint="10,7"/>
-                                                        <LineGeometry StartPoint="0,8" EndPoint="10,8"/>
-                                                        <LineGeometry StartPoint="0,9" EndPoint="10,9"/>
-                                                    </GeometryGroup>
-                                                </GeometryDrawing.Geometry>
-                                                <GeometryDrawing.Pen>
-                                                    <Pen Brush="#FF5A5A5A" Thickness="0.2"/>
-                                                </GeometryDrawing.Pen>
-                                            </GeometryDrawing>
+                                        <GeometryDrawing>
+                                            <GeometryDrawing.Geometry>
+                                                <GeometryGroup>
+                                                    <LineGeometry StartPoint="0,0" EndPoint="10,0"/>
+                                                    <LineGeometry StartPoint="0,0" EndPoint="0,10"/>
+                                                </GeometryGroup>
+                                            </GeometryDrawing.Geometry>
+                                            <GeometryDrawing.Pen>
+                                                <Pen Brush="#FFBFBFBF" Thickness=".1"/>
+                                            </GeometryDrawing.Pen>
+                                        </GeometryDrawing>
 
-                                            <GeometryDrawing>
-                                                <GeometryDrawing.Geometry>
-                                                    <GeometryGroup>
-                                                        <LineGeometry StartPoint="0,0" EndPoint="10,0"/>
-                                                        <LineGeometry StartPoint="0,0" EndPoint="0,10"/>
-                                                    </GeometryGroup>
-                                                </GeometryDrawing.Geometry>
-                                                <GeometryDrawing.Pen>
-                                                    <Pen Brush="#FFBFBFBF" Thickness=".1"/>
-                                                </GeometryDrawing.Pen>
-                                            </GeometryDrawing>
-
-                                        </DrawingGroup>
-                                    </DrawingBrush.Drawing>
-                                </DrawingBrush>
-                            </Canvas.Background>
-                        </Canvas>
-
-                        <Border x:Name="WorkspaceBorder" BorderBrush="#FF505050" BorderThickness="1" Width="200" Height="200" Canvas.Left="0" Canvas.Top="0" Panel.ZIndex="-1">
-                            <Border.RenderTransform>
-                                <TransformGroup>
-                                    <ScaleTransform x:Name="borderScale"/>
-                                    <TranslateTransform x:Name="borderTranslate"/>
-                                </TransformGroup>
-                            </Border.RenderTransform>
-                        </Border>
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Canvas.Background>
                     </Canvas>
 
-                    <skia:SKElement x:Name="ShapeObjectLayer"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Stretch"
-                                    Focusable="True"
-                                    IsHitTestVisible="True"
-                                    PaintSurface="ShapeObjectLayer_PaintSurface"
-                                    MouseDown="ShapeObjectLayer_MouseDown"
-                                    MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
-                                    MouseRightButtonDown="Workspace_MouseDown"
-                                    MouseRightButtonUp="Workspace_MouseUp"
-                                    MouseMove="Workspace_MouseMove"
-                                    MouseWheel="Workspace_MouseWheel"/>
+                    <Border x:Name="WorkspaceBorder" BorderBrush="#FF505050" BorderThickness="1" Width="202" Height="202" Canvas.Left="-1" Canvas.Top="-1" Panel.ZIndex="-1">
+                        <Border.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="borderScale" CenterX="1" CenterY="1"/>
+                                <TranslateTransform x:Name="borderTranslate"/>
+                            </TransformGroup>
+                        </Border.RenderTransform>
+                    </Border>
+                </Canvas>
 
-                    <Grid x:Name="Controls"
-                          VerticalAlignment="Bottom"
-                          HorizontalAlignment="Stretch"
-                          Margin="100,0,100,20"
-                          Panel.ZIndex="100" Height="auto" Visibility="Hidden">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                <skia:SKElement x:Name="ShapeObjectLayer"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Focusable="True"
+                                IsHitTestVisible="True"
+                                PaintSurface="ShapeObjectLayer_PaintSurface"
+                                MouseDown="ShapeObjectLayer_MouseDown"
+                                MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
+                                MouseRightButtonDown="Workspace_MouseDown"
+                                MouseRightButtonUp="Workspace_MouseUp"
+                                MouseMove="Workspace_MouseMove"
+                                MouseWheel="Workspace_MouseWheel"/>
 
-                        <Button Grid.Column="0" Margin="5" x:Name="PreviousPoint" Click="PreviousPoint_Click">
-                            <materialIcons:MaterialIcon Kind="SkipPrevious" Width="25" Height="25"/>
-                        </Button>
+                <Grid x:Name="Controls"
+                      VerticalAlignment="Bottom"
+                      HorizontalAlignment="Stretch"
+                      Margin="60,0,60,16"
+                      Panel.ZIndex="100" Visibility="Hidden">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="1" Margin="5" x:Name="PauseGcode" Click="PauseGcode_Click">
-                            <materialIcons:MaterialIcon Kind="Pause" Width="25" Height="25"/>
-                        </Button>
+                    <Button Grid.Column="0" x:Name="PreviousPoint" Style="{StaticResource ToolButton}" Click="PreviousPoint_Click" ToolTip="Previous point">
+                        <materialIcons:MaterialIcon Kind="SkipPrevious"/>
+                    </Button>
+                    <Button Grid.Column="1" x:Name="PauseGcode" Style="{StaticResource ToolButton}" Click="PauseGcode_Click" ToolTip="Pause">
+                        <materialIcons:MaterialIcon Kind="Pause"/>
+                    </Button>
+                    <Button Grid.Column="2" x:Name="PlayGcode" Style="{StaticResource ToolButton}" Click="PlayGcode_Click" ToolTip="Play">
+                        <materialIcons:MaterialIcon Kind="Play"/>
+                    </Button>
+                    <Button Grid.Column="3" x:Name="NextPoint" Style="{StaticResource ToolButton}" Click="NextPoint_Click" ToolTip="Next point">
+                        <materialIcons:MaterialIcon Kind="SkipNext"/>
+                    </Button>
 
-                        <Button Grid.Column="2" Margin="5" x:Name="PlayGcode" Click="PlayGcode_Click">
-                            <materialIcons:MaterialIcon Kind="Play" Width="25" Height="25"/>
-                        </Button>
-
-                        <Button Grid.Column="3" Margin="5" x:Name="NextPoint" Click="NextPoint_Click">
-                            <materialIcons:MaterialIcon Kind="SkipNext" Width="25" Height="25"/>
-                        </Button>
-
-                        <Border Grid.Column="4" Margin="5" Background="#7F000000" CornerRadius="3,3,3,3">
-                            <Slider x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="5"/>
-                        </Border>
-                    </Grid>
-
+                    <Border Grid.Column="4" Margin="5,2" Background="#7F000000" CornerRadius="3">
+                        <Slider x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged"
+                                IsSnapToTickEnabled="True" TickFrequency="1"
+                                VerticalAlignment="Center" Margin="8,5"/>
+                    </Border>
                 </Grid>
+
             </Grid>
         </Grid>
+        <Border Grid.Row="1" Grid.Column="1"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1,0,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="10,6,10,10">
 
-        <StackPanel Grid.Column="1" Orientation="Vertical" Grid.RowSpan="2">
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="Properties" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
 
-            <TextBlock Text="Machine settings" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
+                        <StackPanel x:Name="RectPanel" IsEnabled="False" Margin="0,4,0,0">
+                            <UniformGrid Columns="2">
+                                <TextBox x:Name="XText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="X" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                <TextBox x:Name="YText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="Y" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock FontSize="24" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left" FontFamily="Roboto Black"><Run Text="Bed"/><Run Language="sv-se" Text=" Width"/></TextBlock>
-                <TextBox x:Name="BedWidth" Text="200" Width="100" FontSize="24" Margin="5" md:HintAssist.Hint="y" md:TextFieldAssist.SuffixText="mm" LostFocus="Commit_BedSize" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
+                                <TextBox x:Name="WidthText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="Width" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                <TextBox x:Name="HeightText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="Height" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+
+                                <TextBox x:Name="RotationText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="Rotation" md:TextFieldAssist.SuffixText="°"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                <TextBox x:Name="RadiusText" Style="{StaticResource PropBox}" Text="0"
+                                         md:HintAssist.Hint="Corner radius" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                            </UniformGrid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ToggleButton x:Name="LockAspectToggle" Style="{StaticResource ToolToggle}"
+                                              ToolTip="Lock aspect ratio">
+                                    <materialIcons:MaterialIcon Kind="Link"/>
+                                </ToggleButton>
+                                <Button Style="{StaticResource ToolButton}" Click="CopySelected" ToolTip="Duplicate selected">
+                                    <materialIcons:MaterialIcon Kind="ContentCopy"/>
+                                </Button>
+                                <Button Style="{StaticResource ToolButton}" Click="DeleteSelected" ToolTip="Delete selected">
+                                    <materialIcons:MaterialIcon Kind="Trash"/>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="Machine" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="0,4,0,0">
+                            <UniformGrid Columns="2">
+                                <TextBox x:Name="BedWidth" Style="{StaticResource PropBox}" Text="200"
+                                         md:HintAssist.Hint="Bed width" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Commit_BedSize" KeyDown="Field_KeyDown"/>
+                                <TextBox x:Name="BedHeight" Style="{StaticResource PropBox}" Text="200"
+                                         md:HintAssist.Hint="Bed height" md:TextFieldAssist.SuffixText="mm"
+                                         LostFocus="Commit_BedSize" KeyDown="Field_KeyDown"/>
+                            </UniformGrid>
+
+                            <Grid Margin="3,8,3,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock x:Name="OriginText" Text="Origin" FontSize="14" VerticalAlignment="Center" Style="{StaticResource SectionHeader}"/>
+
+                                <Border Grid.Column="1" Width="64" Height="64"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="3">
+                                    <Grid>
+                                        <RadioButton x:Name="OriginTopLeft" GroupName="Origin" Click="OriginChange_Click"
+                                                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4"
+                                                     IsChecked="True" ToolTip="Origin: top left"/>
+                                        <RadioButton x:Name="OriginTopRight" GroupName="Origin" Click="OriginChange_Click"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"
+                                                     ToolTip="Origin: top right"/>
+                                        <RadioButton x:Name="OriginBottomLeft" GroupName="Origin" Click="OriginChange_Click"
+                                                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4"
+                                                     ToolTip="Origin: bottom left"/>
+                                        <RadioButton x:Name="OriginBottomRight" GroupName="Origin" Click="OriginChange_Click"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4"
+                                                     ToolTip="Origin: bottom right"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="Viewport" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="3,4,3,0">
+                            <Button Content="Center view" Style="{StaticResource SidebarButton}" Click="CenterViewPressed"/>
+
+                            <CheckBox x:Name="ShowGridCheckbox" Content="Show grid" Style="{StaticResource SidebarCheck}"
+                                      Click="ShowGridCheckbox_Click" IsChecked="True"/>
+                            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview G-code" Style="{StaticResource SidebarCheck}"
+                                      Click="PreviewGcodeCheckbox_Click"/>
+                            <CheckBox x:Name="ShowDrawPaths" Content="Show draw paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowTravelPaths" Content="Show travel paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowPen" Content="Show pen" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="G-code" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="3,4,3,0">
+                            <Button Content="Generate G-code" Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"/>
+                            <Button x:Name="ExportGcodeButton" Content="Export G-code" Style="{StaticResource SidebarButton}"
+                                    Click="ExportGcode_Clicked" IsEnabled="False"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
+                            Margin="3,14,3,0"/>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="0,4"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="StatusCursor" Text="X: –   Y: –  mm" Style="{StaticResource StatusText}"/>
+                <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>
+                <TextBlock x:Name="StatusZoom" Text="Zoom 100%" Style="{StaticResource StatusText}"/>
+                <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>
+                <TextBlock x:Name="StatusSelection" Text="Nothing selected" Style="{StaticResource StatusText}"/>
             </StackPanel>
+        </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock FontSize="24" Margin="5" VerticalAlignment="Center" FontFamily="Roboto Black"><Run Language="sv-se" Text="Bed Height"/></TextBlock>
-                <TextBox x:Name="BedHeight" Text="200" Width="100" FontSize="24" Margin="5" md:HintAssist.Hint="y" md:TextFieldAssist.SuffixText="mm" LostFocus="Commit_BedSize" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-            </StackPanel>
-
-            <Grid Margin="5">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"/>
-                    <RowDefinition Height="auto"/>
-                </Grid.RowDefinitions>
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="auto"/>
-                    <ColumnDefinition Width="auto"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock x:Name="OriginText" Text="Origin" Grid.Row="0" Grid.Column="0" FontSize="24" VerticalAlignment="Center" FontFamily="Roboto Black" Margin="10,0,0,0"/>
-
-                <RadioButton x:Name="OriginTopLeft" Click="OriginChange_Click" Grid.Row="0" Grid.Column="1" IsChecked="true"/>
-                <RadioButton x:Name="OriginTopRight" Click="OriginChange_Click" Grid.Row="0" Grid.Column="2"/>
-
-                <RadioButton x:Name="OriginBottomLeft" Click="OriginChange_Click" Grid.Row="1" Grid.Column="1"/>
-                <RadioButton x:Name="OriginBottomRight" Click="OriginChange_Click" Grid.Row="1" Grid.Column="2"/>
-            </Grid>
-
-            <TextBlock Text="Viewport" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
-
-            <Button Content="Center View" FontSize="20" Margin="5" Click="CenterViewPressed" FontFamily="Roboto Black" FontWeight="Bold"/>
-
-            <Button Content="Clear Workspace" FontSize="20" Margin="5" Click="ClearWorkspace" FontFamily="Roboto Black" FontWeight="Bold"/>
-
-            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="PreviewGcodeCheckbox_Click"/>
-
-            <CheckBox x:Name="ShowGridCheckbox" Content="Show Grid" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="ShowGridCheckbox_Click" IsChecked="true"/>
-
-            <CheckBox x:Name="ShowDrawPaths" Content="Show Draw Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
-
-            <CheckBox x:Name="ShowTravelPaths" Content="Show Travel Paths" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
-
-            <CheckBox x:Name="ShowPen" Content="Show Pen" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black" Click="UpdateGcodeVisualSetting_Click" IsChecked="true"/>
-
-            <TextBlock Text="Gcode" FontSize="18" Margin="5,5,5,5" FontFamily="Roboto Black"/>
-
-            <Button Content="Generate Gcode" Click="GenerateGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold"/>
-
-            <Button x:Name="ExportGcodeButton" Content="Export Gcode" Click="ExportGcode_Clicked" FontSize="20" Margin="5" FontFamily="Roboto Black" FontWeight="Bold" IsEnabled="False"/>
-
-        </StackPanel>
     </Grid>
 </Window>

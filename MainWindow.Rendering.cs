@@ -1,6 +1,7 @@
 ﻿using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Windows;
+using System.Windows.Input;
 
 namespace PlotterTool
 {
@@ -308,7 +309,7 @@ namespace PlotterTool
             {
                 Color = SKColors.Red,
                 Style = SKPaintStyle.Stroke,
-                StrokeWidth = .5f,
+                StrokeWidth = 2.5f / zoom,
                 IsAntialias = true
             };
 
@@ -316,7 +317,7 @@ namespace PlotterTool
             {
                 Color = SKColors.Green,
                 Style = SKPaintStyle.Stroke,
-                StrokeWidth = .5f,
+                StrokeWidth = 2.5f / zoom,
                 IsAntialias = true
             };
 
@@ -350,7 +351,7 @@ namespace PlotterTool
             canvas.DrawLine(startX, endX, OriginPaintX);
             canvas.DrawLine(startY, endY, OriginPaintY);
 
-            canvas.DrawCircle(centerC, 1f, OriginPaintC);
+            canvas.DrawCircle(centerC, 5f / zoom, OriginPaintC);
 
             canvas.Restore();
         }

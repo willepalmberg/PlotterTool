@@ -102,6 +102,7 @@ namespace PlotterTool
             CommitState();
         }
 
+        private const double BorderT = 1;
         private void CommitBedSize()
         {
             if (!IsLoaded || BuildPlate == null) return;
@@ -110,16 +111,20 @@ namespace PlotterTool
             {
                 BuildPlate.Width = width;
                 WorkspaceBorder.Width = width;
-                UpdatePropertiesPanel();
+                WorkspaceBorder.Width  = BuildPlate.Width  + 2 * BorderT;
+                Canvas.SetLeft(WorkspaceBorder, -BorderT);
 
+                UpdatePropertiesPanel();
             }
 
             if (double.TryParse(BedHeight.Text, out double height) && height > 0)
             {
                 BuildPlate.Height = height;
                 WorkspaceBorder.Height = height;
-                UpdatePropertiesPanel();
+                WorkspaceBorder.Height = BuildPlate.Height + 2 * BorderT;
+                Canvas.SetTop(WorkspaceBorder, -BorderT);
 
+                UpdatePropertiesPanel();
             }
 
             CenterView();
