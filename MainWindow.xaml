@@ -12,13 +12,15 @@
         Style="{StaticResource MaterialDesignWindow}"
         Title="PlotterTool"
         Width="1920" Height="1080" MinWidth="1100" MinHeight="650"
-        WindowStartupLocation="CenterScreen" WindowState="Maximized">
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="#323232">
 
     <Window.Resources>
 
         <Style TargetType="materialIcons:MaterialIcon">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
+            
         </Style>
 
         <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -39,11 +41,14 @@
             <Setter Property="Margin" Value="3"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="Foreground" Value="White"/>
+
         </Style>
 
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -70,6 +75,7 @@
         <Style x:Key="SidebarCheck" TargetType="CheckBox" BasedOn="{StaticResource MaterialDesignCheckBox}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <Style x:Key="StatusText" TargetType="TextBlock">
@@ -77,12 +83,15 @@
             <Setter Property="Margin" Value="12,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Opacity" Value="0.8"/>
+            <Setter Property="Foreground" Value="White"/>
+
         </Style>
 
         <Style x:Key="ToolbarDivider" TargetType="Border">
             <Setter Property="Width" Value="1"/>
             <Setter Property="Margin" Value="8,6"/>
             <Setter Property="Background" Value="{DynamicResource MaterialDesignDivider}"/>
+            <Setter Property="Background" Value="White"/>
         </Style>
 
     </Window.Resources>
@@ -399,7 +408,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock x:Name="OriginText" Text="Origin" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="OriginText" Text="Origin" FontSize="14" VerticalAlignment="Center" Style="{StaticResource SectionHeader}"/>
 
                                 <Border Grid.Column="1" Width="64" Height="64"
                                         BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="3">
