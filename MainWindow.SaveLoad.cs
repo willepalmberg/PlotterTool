@@ -10,6 +10,8 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
+        public string? savePath = null;
+
         public class SaveFile
         {
             public float BedWidth { get; set; } = 200;
@@ -27,13 +29,22 @@ namespace PlotterTool
 
         public void SaveProject(object sender, RoutedEventArgs e)
         {
-            var dlg = new Microsoft.Win32.SaveFileDialog
+            string? savepath = null;
+
+            if (savePath == null)
             {
-                FileName = "project",
-                DefaultExt = ".json",
-                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
-            };
-            if (dlg.ShowDialog() != true) return;
+                var dlg = new Microsoft.Win32.SaveFileDialog
+                {
+                    FileName = "project",
+                    DefaultExt = ".json",
+                    Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
+                };
+                if (dlg.ShowDialog() != true) return;
+
+                savepath = dlg.FileName;
+            }
+            else
+                savepath = savePath;
 
             try
             {
@@ -44,7 +55,9 @@ namespace PlotterTool
                     Origin = origin,
                     Shapes = ShapeObjects
                 };
-                System.IO.File.WriteAllText(dlg.FileName, JsonSerializer.Serialize(saveFile, SaveOptions));
+                System.IO.File.WriteAllText(savepath, JsonSerializer.Serialize(saveFile, SaveOptions));
+
+                savePath = savepath;
             }
             catch (Exception ex)
             {
