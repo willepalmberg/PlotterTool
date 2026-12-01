@@ -10,17 +10,12 @@
         mc:Ignorable="d"
         Loaded="Window_Loaded" KeyDown="Window_KeyDown"
         Style="{StaticResource MaterialDesignWindow}"
-        Title="PlotterTool" Height="1080" Width="1920">
+        Title="PlotterTool"
+        Width="1920" Height="1080" MinWidth="1100" MinHeight="650"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="#323232">
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="85*"/>
-            <RowDefinition Height="699*"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="auto"/>
-        </Grid.ColumnDefinitions>
+    <Window.Resources>
 
         <Style TargetType="materialIcons:MaterialIcon">
             <Setter Property="Width" Value="22"/>
@@ -376,10 +371,20 @@
                                          LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
                             </UniformGrid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock FontSize="24" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left" FontFamily="Roboto Black"><Run Text="Bed"/><Run Language="sv-se" Text=" Width"/></TextBlock>
-                <TextBox x:Name="BedWidth" Text="200" Width="100" FontSize="24" Margin="5" md:HintAssist.Hint="y" md:TextFieldAssist.SuffixText="mm" LostFocus="Commit_BedSize" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ToggleButton x:Name="LockAspectToggle" Style="{StaticResource ToolToggle}"
+                                              ToolTip="Lock aspect ratio">
+                                    <materialIcons:MaterialIcon Kind="Link"/>
+                                </ToggleButton>
+                                <Button Style="{StaticResource ToolButton}" Click="CopySelected" ToolTip="Duplicate selected">
+                                    <materialIcons:MaterialIcon Kind="ContentCopy"/>
+                                </Button>
+                                <Button Style="{StaticResource ToolButton}" Click="DeleteSelected" ToolTip="Delete selected">
+                                    <materialIcons:MaterialIcon Kind="Trash"/>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
 
                     <Expander IsExpanded="True" Margin="0,0,0,4">
                         <Expander.Header>
