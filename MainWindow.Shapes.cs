@@ -4,7 +4,6 @@ using SkiaSharp;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using static SkiaSharp.SKPath;
 
 namespace PlotterTool
 {
@@ -15,7 +14,7 @@ namespace PlotterTool
 
         private void AddShapeObject(string ShapeObject, float radius = 0f)
         {
-            EditorMode();
+            EditorMode(false);
             float offset = selected == null ? 0 : 10;
             var r = new ShapeObject
             {
