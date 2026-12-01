@@ -11,7 +11,7 @@ namespace PlotterTool.Models
         public float Rotation = 0f;
         public bool isPath = false;
         public List<PathPoint> points = new List<PathPoint>();
-        private float baseW = 1, baseH = 1;
+        public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();
 
 

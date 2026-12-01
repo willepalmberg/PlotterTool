@@ -1,7 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using PlotterTool.Models;
+﻿using PlotterTool.Models;
+using SkiaSharp;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows;
+using System.Windows.Controls;
+
 
 namespace PlotterTool
 {
@@ -15,50 +18,84 @@ namespace PlotterTool
             public List<ShapeObject> Shapes { get; set; } = new();
         }
 
-        public void SaveProject(object sender, System.Windows.RoutedEventArgs e)
+
+        private static readonly JsonSerializerOptions SaveOptions = new()
         {
-            var saveFile = new SaveFile
-            {
-                BedWidth = (float)BuildPlate.Width,
-                BedHeight = (float)BuildPlate.Height,
-                Origin = origin,
-                Shapes = ShapeObjects
-            };
+            WriteIndented = true,
+            IncludeFields = true,
+            IgnoreReadOnlyProperties = false,
+            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+        };
+
+        public void SaveProject(object sender, RoutedEventArgs e)
+        {
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
                 FileName = "project",
                 DefaultExt = ".json",
-                Filter = "JSON files (.json)|*.json|All files (*.*)|*.*"
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
             };
-            if (dlg.ShowDialog() == true)
+            if (dlg.ShowDialog() != true) return;
+
+            try
             {
-                string json = System.Text.Json.JsonSerializer.Serialize(saveFile, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-                System.IO.File.WriteAllText(dlg.FileName, json);
+                var saveFile = new SaveFile
+                {
+                    BedWidth = (float)BuildPlate.Width,
+                    BedHeight = (float)BuildPlate.Height,
+                    Origin = origin,
+                    Shapes = ShapeObjects
+                };
+                System.IO.File.WriteAllText(dlg.FileName, JsonSerializer.Serialize(saveFile, SaveOptions));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not save project:\n{ex.Message}", "Save failed",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        public void LoadProject(object sender, System.Windows.RoutedEventArgs e)
+        public void LoadProject(object sender, RoutedEventArgs e)
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 DefaultExt = ".json",
-                Filter = "JSON files (.json)|*.json|All files (*.*)|*.*"
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
             };
-            if (dlg.ShowDialog() == true)
+            if (dlg.ShowDialog() != true) return;
+
+            try
             {
-                string json = System.IO.File.ReadAllText(dlg.FileName);
-                var saveFile = System.Text.Json.JsonSerializer.Deserialize<SaveFile>(json);
-                if (saveFile != null)
-                {
-                    BuildPlate.Width = saveFile.BedWidth;
-                    BuildPlate.Height = saveFile.BedHeight;
-                    origin = saveFile.Origin;
-                    ShapeObjects.Clear();
-                    ShapeObjects.AddRange(saveFile.Shapes);
-                    CommitState();
-                    UpdatePropertiesPanel();
-                    ApplyView();
-                }
+                var saveFile = JsonSerializer.Deserialize<SaveFile>(
+                    System.IO.File.ReadAllText(dlg.FileName), SaveOptions);
+                if (saveFile == null) return;
+
+                Select(null);
+                selectionHistory.Clear();
+                ClearGcodePreview();
+
+                BuildPlate.Width = saveFile.BedWidth;
+                BuildPlate.Height = saveFile.BedHeight;
+                WorkspaceBorder.Width = saveFile.BedWidth + 2;
+                WorkspaceBorder.Height = saveFile.BedHeight + 2;
+                BedWidth.Text = saveFile.BedWidth.ToString();
+                BedHeight.Text = saveFile.BedHeight.ToString();
+
+                origin = saveFile.Origin;
+                if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
+
+                ShapeObjects.Clear();
+                ShapeObjects.AddRange(saveFile.Shapes);
+
+                EditorMode();
+                UpdateExportButton();
+                CommitState();
+                ShapeObjectLayer.InvalidateVisual();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not load project:\n{ex.Message}", "Load failed",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
