@@ -11,8 +11,8 @@
         Loaded="Window_Loaded" KeyDown="Window_KeyDown"
         Style="{StaticResource MaterialDesignWindow}"
         Title="PlotterTool"
-        Width="1600" Height="900" MinWidth="1100" MinHeight="650"
-        WindowStartupLocation="CenterScreen">
+        Width="1920" Height="1080" MinWidth="1100" MinHeight="650"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized">
 
     <Window.Resources>
 
@@ -28,7 +28,7 @@
             <Setter Property="Height" Value="36"/>
         </Style>
 
-        <Style x:Key="ToolToggle" TargetType="ToggleButton" BasedOn="{StaticResource MaterialDesignFlatToggleButton}">
+        <Style x:Key="ToolToggle" TargetType="ToggleButton" BasedOn="{StaticResource MaterialDesignFloatingActionButton}">
             <Setter Property="Margin" Value="2"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Width" Value="38"/>
@@ -46,7 +46,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
-        <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+        <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
             <Setter Property="Margin" Value="0,3"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Height" Value="36"/>
@@ -58,9 +58,13 @@
             <Setter Property="Height" Value="38"/>
         </Style>
 
-        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SidebarButton}">
-            <Setter Property="Foreground" Value="#FFEF5350"/>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+            <Setter Property="Background" Value="#FFEF5350"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#FFEF5350"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="38"/>
         </Style>
 
         <Style x:Key="SidebarCheck" TargetType="CheckBox" BasedOn="{StaticResource MaterialDesignCheckBox}">
