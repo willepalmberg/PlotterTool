@@ -37,12 +37,12 @@
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
 
-        <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatMidBgButton}">
+        <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatLightBgButton}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Height" Value="36"/>
         </Style>
 
-        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatMidBgButton}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="MinWidth" Value="96"/>
@@ -70,8 +70,8 @@
                 BorderBrush="#33FFFFFF" BorderThickness="0,0,1,0">
             <DockPanel>
 
-                <Button DockPanel.Dock="Top" Style="{StaticResource SidebarButton}"
-                        Click="LoadImage_Click" Margin="10,10,10,6">
+                <Button DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}"
+                    Click="LoadImage_Click" Margin="10,10,10,6">
                     <StackPanel Orientation="Horizontal">
                         <materialIcons:MaterialIcon Kind="ImageAdd"/>
                         <TextBlock Text="Load image…" Margin="8,0,0,0" VerticalAlignment="Center"/>
@@ -79,7 +79,7 @@
                 </Button>
 
                 <Button DockPanel.Dock="Bottom" Content="Reset settings"
-                        Style="{StaticResource MaterialDesignFlatButton}"
+                        Style="{StaticResource PrimaryButton}"
                         Click="Reset_Click" Margin="10,4,10,8"/>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -169,6 +169,15 @@
                                             Minimum="0" Maximum="10" Value="2"
                                             IsSnapToTickEnabled="True" TickFrequency="1"
                                             ValueChanged="Setting_Changed"/>
+
+                                    <DockPanel ToolTip="Connects line ends that are closer together than this.">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=JoinSlider, StringFormat='{}{0:0.0} px'}"/>
+                                        <TextBlock Text="Join distance" Style="{StaticResource SettingLabel}"/>
+                                    </DockPanel>
+                                    <Slider x:Name="JoinSlider" Style="{StaticResource SettingSlider}"
+                                        Minimum="0" Maximum="5" Value="1.5"
+                                        ValueChanged="Setting_Changed"/>
                                 </StackPanel>
 
                             </StackPanel>
@@ -179,15 +188,6 @@
                                 <TextBlock Text="Cleanup" Style="{StaticResource SectionHeader}"/>
                             </Expander.Header>
                             <StackPanel Margin="2,6,2,0">
-
-                                <DockPanel ToolTip="Connects line ends that are closer together than this.">
-                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource SettingValue}"
-                                               Text="{Binding Value, ElementName=JoinSlider, StringFormat='{}{0:0.0} px'}"/>
-                                    <TextBlock Text="Join distance" Style="{StaticResource SettingLabel}"/>
-                                </DockPanel>
-                                <Slider x:Name="JoinSlider" Style="{StaticResource SettingSlider}"
-                                        Minimum="0" Maximum="5" Value="1.5"
-                                        ValueChanged="Setting_Changed"/>
 
                                 <DockPanel ToolTip="Evens out jagged lines.">
                                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource SettingValue}"
@@ -285,7 +285,7 @@
                            FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                 <Button Grid.Column="1" Content="Cancel" IsCancel="True"
-                        Style="{StaticResource MaterialDesignFlatButton}" Height="36" MinWidth="80"
+                        Style="{StaticResource PrimaryButton}" Height="36" MinWidth="80"
                         Margin="0,0,8,0"/>
 
                 <Button x:Name="ImportButton" Grid.Column="2" Content="Import" IsDefault="True"
