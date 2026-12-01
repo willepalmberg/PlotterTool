@@ -109,6 +109,16 @@
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="6,4"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
+                <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" Click="SaveProject"
+                    ToolTip="Save project (Ctrl+S)" IsEnabled="true">
+                    <materialIcons:MaterialIcon Kind="ContentSave"/>
+                </Button>
+                <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" Click="LoadProject"
+                    ToolTip="Open project (Ctrl+O)" IsEnabled="true">
+                    <materialIcons:MaterialIcon Kind="Folder"/>
+                </Button>
+
+                <Border Style="{StaticResource ToolbarDivider}"/>
 
                 <Button x:Name="UndoButton" Style="{StaticResource ToolButton}" Click="UndoClick"
                         ToolTip="Undo (Ctrl+Z)" IsEnabled="False">
