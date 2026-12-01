@@ -22,31 +22,31 @@ namespace PlotterTool
             public List<ShapeObject> Shapes { get; set; } = new();
         }
 
-
         private static readonly JsonSerializerOptions SaveOptions = new()
         {
             IncludeFields = true,
             WriteIndented = false
         };
 
-        public void SaveProject(object sender, RoutedEventArgs e)
-        {
-            string? savepath = null;
+        public void SaveProject(object sender, RoutedEventArgs e) => Save(saveAs: false);
+        public void SaveProjectAs(object sender, RoutedEventArgs e) => Save(saveAs: true);
 
-            if (savePath == null)
+        private void Save(bool saveAs)
+        {
+            string? path = currentFile;
+
+            if (saveAs || path == null)
             {
                 var dlg = new Microsoft.Win32.SaveFileDialog
                 {
-                    FileName = "Untitled",
+                    FileName = currentFile != null ? System.IO.Path.GetFileNameWithoutExtension(currentFile) : "Untitled",
                     DefaultExt = ".ptproject",
+                    AddExtension = true,
                     Filter = "PlotterTool project (*.ptproject)|*.ptproject"
                 };
                 if (dlg.ShowDialog() != true) return;
-
-                savepath = dlg.FileName;
+                path = dlg.FileName;
             }
-            else
-                savepath = savePath;
 
             try
             {
@@ -57,10 +57,9 @@ namespace PlotterTool
                     Origin = origin,
                     Shapes = ShapeObjects
                 };
-                System.IO.File.WriteAllText(savepath, JsonSerializer.Serialize(saveFile, SaveOptions));
+                System.IO.File.WriteAllText(path, JsonSerializer.Serialize(saveFile, SaveOptions));
 
-                savePath = savepath;
-                currentFile = savePath;
+                currentFile = path;
                 SetDirty(false);
             }
             catch (Exception ex)
@@ -77,7 +76,9 @@ namespace PlotterTool
                 DefaultExt = ".json",
                 Filter = "PlotterTool project (*.ptproject)|*.ptproject"
             };
+
             if (dlg.ShowDialog() != true) return;
+            if (!ConfirmDiscardChanges()) return;
 
             try
             {
@@ -115,6 +116,29 @@ namespace PlotterTool
             {
                 MessageBox.Show($"Could not load project:\n{ex.Message}", "Load failed",
                     MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private bool ConfirmDiscardChanges()
+        {
+            if (!isDirty) return true;
+
+            string name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            var result = MessageBox.Show(
+                $"Do you want to save changes to {name}?",
+                "PlotterTool",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Warning);
+
+            switch (result)
+            {
+                case MessageBoxResult.Yes:
+                    Save(saveAs: false);
+                    return !isDirty; 
+                case MessageBoxResult.No:
+                    return true;
+                default:
+                    return false; 
             }
         }
 
