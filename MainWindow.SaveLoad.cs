@@ -37,9 +37,9 @@ namespace PlotterTool
             {
                 var dlg = new Microsoft.Win32.SaveFileDialog
                 {
-                    FileName = "project",
-                    DefaultExt = ".json",
-                    Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
+                    FileName = "Untitled",
+                    DefaultExt = ".ptproject",
+                    Filter = "PlotterTool project (*.ptproject)|*.ptproject"
                 };
                 if (dlg.ShowDialog() != true) return;
 
@@ -75,7 +75,7 @@ namespace PlotterTool
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 DefaultExt = ".json",
-                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
+                Filter = "PlotterTool project (*.ptproject)|*.ptproject"
             };
             if (dlg.ShowDialog() != true) return;
 
