@@ -3,6 +3,7 @@ using Microsoft.Win32;
 using OpenCvSharp.WpfExtensions;
 using PlotterTool.Models;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Cv = OpenCvSharp;
@@ -388,6 +389,21 @@ namespace PlotterTool
             }
 
             return result;
+        }
+
+        private void Method_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+
+            int method = MethodCombo.SelectedIndex;
+
+            CannyPanel.Visibility = method == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            BlockPanel.Visibility = (method == 2 || method == 3)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            Run();
         }
     }
 }
