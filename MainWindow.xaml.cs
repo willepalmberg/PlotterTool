@@ -37,5 +37,22 @@ namespace PlotterTool
         {
             CenterView();
         }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            if (isDirty)
+            {
+                var result = MessageBox.Show("You have unsaved changes. Save before closing?",
+                    "PlotterTool", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+
+                if (result == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+                if (result == MessageBoxResult.Yes)
+                {
+                    SaveProject(this, new RoutedEventArgs());
+                    if (isDirty) { e.Cancel = true; return; }
+                }
+            }
+            base.OnClosing(e);
+        }
     }
 }

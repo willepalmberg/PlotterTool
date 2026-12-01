@@ -10,7 +10,9 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        public string? savePath = null;
+        public string? savePath;
+        private string? currentFile;
+        private bool isDirty;
 
         public class SaveFile
         {
@@ -58,6 +60,8 @@ namespace PlotterTool
                 System.IO.File.WriteAllText(savepath, JsonSerializer.Serialize(saveFile, SaveOptions));
 
                 savePath = savepath;
+                currentFile = savePath;
+                SetDirty(false);
             }
             catch (Exception ex)
             {
@@ -102,12 +106,28 @@ namespace PlotterTool
                 UpdateExportButton();
                 CommitState();
                 ShapeObjectLayer.InvalidateVisual();
+
+                savePath = dlg.FileName;
+                currentFile = dlg.FileName;
+                SetDirty(false);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Could not load project:\n{ex.Message}", "Load failed",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void SetDirty(bool value)
+        {
+            isDirty = value;
+            UpdateTitle();
+        }
+
+        private void UpdateTitle()
+        {
+            string name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            Title = $"{(isDirty ? "● " : "")}{name} - PlotterTool";
         }
     }
 }

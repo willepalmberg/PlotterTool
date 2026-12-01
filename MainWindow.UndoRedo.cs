@@ -97,6 +97,7 @@ namespace PlotterTool
             redoStack.Clear();
             currentState = now;
             UpdateUndoButtons();
+            SetDirty(true);
         }
 
         private void Undo()
