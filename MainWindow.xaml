@@ -17,7 +17,7 @@
             <RowDefinition Height="85*"/>
             <RowDefinition Height="699*"/>
         </Grid.RowDefinitions>
-        
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="300"/>
@@ -30,75 +30,28 @@
             </Grid.RowDefinitions>
 
 
-                    <Button Click="AddRectangle_Click" Margin="2">
-                        <materialIcons:MaterialIcon Kind="SquareOutline" Width="25" Height="25"/>
-                    </Button>
+            <Button Click="AddRectangle_Click" Margin="2">
+                <materialIcons:MaterialIcon Kind="SquareOutline" Width="25" Height="25"/>
+            </Button>
 
-                    <Button  Click="AddRoundedRectangle_Click" Margin="2">
-                        <materialIcons:MaterialIcon Kind="SquareRoundedOutline" Width="25" Height="25"/>
-                    </Button>
+            <Button  Click="AddRoundedRectangle_Click" Margin="2">
+                <materialIcons:MaterialIcon Kind="SquareRoundedOutline" Width="25" Height="25"/>
+            </Button>
 
-                    <Button Grid.Row="0" Grid.Column="2" Click="AddCircle_Click" Margin="2">
-                        <materialIcons:MaterialIcon Kind="CircleOutline" Width="25" Height="25"/>
-                    </Button>
+            <Button Grid.Row="0" Grid.Column="2" Click="AddCircle_Click" Margin="2">
+                <materialIcons:MaterialIcon Kind="CircleOutline" Width="25" Height="25"/>
+            </Button>
 
-                    <Button Grid.Row="0" Grid.Column="3" Click="AddTriangle_Click" Margin="2">
-                        <materialIcons:MaterialIcon Kind="TriangleOutline" Width="25" Height="25"/>
-                    </Button>
+            <Button Grid.Row="0" Grid.Column="3" Click="AddTriangle_Click" Margin="2">
+                <materialIcons:MaterialIcon Kind="TriangleOutline" Width="25" Height="25"/>
+            </Button>
 
             <Button Grid.Row="1" Grid.Column="0" Click="ImportImage_Click" Margin="2">
                 <materialIcons:MaterialIcon Kind="ImageAdd" Width="25" Height="25"/>
             </Button>
 
             <Border BorderBrush="DimGray" BorderThickness="3,0,3,0">
-                    <Grid x:Name="RectPanel" Margin="0,0,3,0" IsEnabled="False">
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                        </Grid.RowDefinitions>
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Margin="5" Grid.Row="0" Grid.Column="0" Text="X" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="XText" Margin="5" Grid.Row="0" Grid.Column="1" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="x" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-
-                        <TextBlock Margin="5" Grid.Row="0" Grid.Column="2" Text="y" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="YText" Margin="5" Grid.Row="0" Grid.Column="3" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="y" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-
-                        <TextBlock Margin="5" Grid.Row="0" Grid.Column="4" Text="Rotation" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="RotationText" Margin="5" Grid.Row="0" Grid.Column="6" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="Degrees" md:TextFieldAssist.SuffixText="°" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-
-                        <TextBlock Margin="5" Grid.Row="1" Grid.Column="4" Text="Corner Radius" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="RadiusText" Margin="5" Grid.Row="1" Grid.Column="6" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="r" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-
-                        <Button Grid.Row="0" Grid.Column="8" Click="DeleteSelected" Margin="2">
-                            <materialIcons:MaterialIcon Kind="Trash" Width="25" Height="25"/>
-                        </Button>
-
-                        <Button Grid.Row="1" Grid.Column="8" Click="CopySelected" Margin="2">
-                            <materialIcons:MaterialIcon Kind="ContentCopy" Width="25" Height="25"/>
-                        </Button>
-
-                        <TextBlock Margin="5" Grid.Row="1" Grid.Column="0" Text="Width" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="WidthText" Margin="5" Grid.Row="1" Grid.Column="1" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="w" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-
-                        <TextBlock Margin="5" Grid.Row="1" Grid.Column="2" Text="Height" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
-                        <TextBox x:Name="HeightText" Margin="5" Grid.Row="1" Grid.Column="3" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="h" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
-                    </Grid>
-                </Border>
-
-                <Grid x:Name="Operations" Margin="3,0,0,0">
+                <Grid x:Name="RectPanel" Margin="0,0,3,0" IsEnabled="False">
                     <Grid.RowDefinitions>
                         <RowDefinition/>
                         <RowDefinition/>
@@ -111,40 +64,86 @@
                         <ColumnDefinition/>
                         <ColumnDefinition/>
                         <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Row="0" Grid.Column="0" Click="SnappingToggle" Margin="2">
-                        <materialIcons:MaterialIcon x:Name="ToggledIcon" Kind="MagnetOn" Width="25" Height="25"/>
+                    <TextBlock Margin="5" Grid.Row="0" Grid.Column="0" Text="X" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="XText" Margin="5" Grid.Row="0" Grid.Column="1" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="x" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
+
+                    <TextBlock Margin="5" Grid.Row="0" Grid.Column="2" Text="y" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="YText" Margin="5" Grid.Row="0" Grid.Column="3" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="y" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
+
+                    <TextBlock Margin="5" Grid.Row="0" Grid.Column="4" Text="Rotation" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="RotationText" Margin="5" Grid.Row="0" Grid.Column="6" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="Degrees" md:TextFieldAssist.SuffixText="°" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
+
+                    <TextBlock Margin="5" Grid.Row="1" Grid.Column="4" Text="Corner Radius" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="RadiusText" Margin="5" Grid.Row="1" Grid.Column="6" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="r" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
+
+                    <Button Grid.Row="0" Grid.Column="8" Click="DeleteSelected" Margin="2">
+                        <materialIcons:MaterialIcon Kind="Trash" Width="25" Height="25"/>
                     </Button>
 
-                    <Button Grid.Row="0" Grid.Column="1" Click="Union" Margin="2">
-                        <materialIcons:MaterialIcon Kind="VectorUnion" Width="25" Height="25"/>
+                    <Button Grid.Row="1" Grid.Column="8" Click="CopySelected" Margin="2">
+                        <materialIcons:MaterialIcon Kind="ContentCopy" Width="25" Height="25"/>
                     </Button>
 
-                    <Button Grid.Row="0" Grid.Column="2" Click="Difference" Margin="2">
-                        <materialIcons:MaterialIcon Kind="VectorDifference" Width="25" Height="25"/>
-                    </Button>
+                    <TextBlock Margin="5" Grid.Row="1" Grid.Column="0" Text="Width" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="WidthText" Margin="5" Grid.Row="1" Grid.Column="1" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="w" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
 
-                    <Button Grid.Row="0" Grid.Column="3" Click="Intersection" Margin="2">
-                        <materialIcons:MaterialIcon Kind="VectorIntersection" Width="25" Height="25"/>
-                    </Button>
-
-                    <Button Grid.Row="1" Grid.Column="0" Click="FlipHorizontal" Margin="2">
-                        <materialIcons:MaterialIcon Kind="FlipHorizontal" Width="25" Height="25"/>
-                    </Button>
-
-                    <Button Grid.Row="1" Grid.Column="1" Click="FlipVertical" Margin="2">
-                        <materialIcons:MaterialIcon Kind="FlipVertical" Width="25" Height="25"/>
-                    </Button>
-
-                    <Button x:Name="UndoButton" Grid.Row="0" Grid.Column="4" Click="UndoClick" Margin="2" ToolTip="Undo (Ctrl+Z)" IsEnabled="False">
-                        <materialIcons:MaterialIcon Kind="Undo" Width="25" Height="25"/>
-                    </Button>
-                    <Button x:Name="RedoButton" Grid.Row="0" Grid.Column="5" Click="RedoClick" Margin="2" ToolTip="Redo (Ctrl+Y)" IsEnabled="False">
-                        <materialIcons:MaterialIcon Kind="Redo" Width="25" Height="25"/>
-                    </Button>
+                    <TextBlock Margin="5" Grid.Row="1" Grid.Column="2" Text="Height" FontSize="14" VerticalAlignment="Center" FontFamily="Roboto Black"/>
+                    <TextBox x:Name="HeightText" Margin="5" Grid.Row="1" Grid.Column="3" Text="0" FontSize="14" Width="60" md:HintAssist.Hint="h" md:TextFieldAssist.SuffixText="mm" LostFocus="Field_Commit" KeyDown="Field_KeyDown" FontFamily="Roboto Black"/>
                 </Grid>
-            </StackPanel>
+            </Border>
+
+            <Grid x:Name="Operations" Margin="3,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Row="0" Grid.Column="0" Click="SnappingToggle" Margin="2">
+                    <materialIcons:MaterialIcon x:Name="ToggledIcon" Kind="MagnetOn" Width="25" Height="25"/>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="1" Click="Union" Margin="2">
+                    <materialIcons:MaterialIcon Kind="VectorUnion" Width="25" Height="25"/>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="2" Click="Difference" Margin="2">
+                    <materialIcons:MaterialIcon Kind="VectorDifference" Width="25" Height="25"/>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="3" Click="Intersection" Margin="2">
+                    <materialIcons:MaterialIcon Kind="VectorIntersection" Width="25" Height="25"/>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="0" Click="FlipHorizontal" Margin="2">
+                    <materialIcons:MaterialIcon Kind="FlipHorizontal" Width="25" Height="25"/>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="1" Click="FlipVertical" Margin="2">
+                    <materialIcons:MaterialIcon Kind="FlipVertical" Width="25" Height="25"/>
+                </Button>
+
+                <Button x:Name="UndoButton" Grid.Row="0" Grid.Column="4" Click="UndoClick" Margin="2" ToolTip="Undo (Ctrl+Z)" IsEnabled="False">
+                    <materialIcons:MaterialIcon Kind="Undo" Width="25" Height="25"/>
+                </Button>
+                <Button x:Name="RedoButton" Grid.Row="0" Grid.Column="5" Click="RedoClick" Margin="2" ToolTip="Redo (Ctrl+Y)" IsEnabled="False">
+                    <materialIcons:MaterialIcon Kind="Redo" Width="25" Height="25"/>
+                </Button>
+            </Grid>
 
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
