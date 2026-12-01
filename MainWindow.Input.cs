@@ -488,6 +488,16 @@ namespace PlotterTool
             }
 
             ShapeObjectLayer.Cursor = Cursors.Arrow;
+
+
+            float bw = (float)BuildPlate.Width;
+            float bh = (float)BuildPlate.Height;
+
+            float nx = origin is "OriginTopLeft" or "OriginBottomLeft" ? y : bw - x;
+            float ny = origin is "OriginTopLeft" or "OriginTopRight" ? y : bh - x;
+
+            StatusCursor.Text = $"X: {nx:0.0}   Y: {ny:0.0}  mm";
+
         }
 
         // Väljer det shape object refereras

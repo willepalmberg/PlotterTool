@@ -271,10 +271,10 @@
                         </Canvas.Background>
                     </Canvas>
 
-                    <Border x:Name="WorkspaceBorder" BorderBrush="#FF505050" BorderThickness="1" Width="200" Height="200" Canvas.Left="0" Canvas.Top="0" Panel.ZIndex="-1">
+                    <Border x:Name="WorkspaceBorder" BorderBrush="#FF505050" BorderThickness="1" Width="202" Height="202" Canvas.Left="-1" Canvas.Top="-1" Panel.ZIndex="-1">
                         <Border.RenderTransform>
                             <TransformGroup>
-                                <ScaleTransform x:Name="borderScale"/>
+                                <ScaleTransform x:Name="borderScale" CenterX="1" CenterY="1"/>
                                 <TranslateTransform x:Name="borderTranslate"/>
                             </TransformGroup>
                         </Border.RenderTransform>
