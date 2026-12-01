@@ -163,77 +163,7 @@ namespace PlotterTool
         private void UndoClick(object sender, RoutedEventArgs e) => Undo();
         private void RedoClick(object sender, RoutedEventArgs e) => Redo();
 
-        private void Window_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (Keyboard.FocusedElement is TextBox) return;
-
-            bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
-            bool shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
-            bool editor = mode == "editor";
-
-            switch (e.Key)
-            {
-                case Key.Z when ctrl:
-                    if (shift) Redo(); else Undo();
-                    break;
-
-                case Key.Y when ctrl:
-                    Redo();
-                    break;
-
-                case Key.D0 when ctrl:
-                case Key.NumPad0 when ctrl:
-                    CenterView();
-                    break;
-
-                case Key.A when ctrl && editor:
-                    if (InteractionActive) return;
-                    SelectMany(ShapeObjects.ToList());
-                    break;
-
-                case Key.D when ctrl && editor:
-                    CopySelected(this, e);
-                    break;
-
-                case Key.H when ctrl && shift && editor:
-                    FlipSelected(horizontal: true);
-                    CommitState();
-                    break;
-
-                case Key.V when ctrl && shift && editor:
-                    FlipSelected(horizontal: false);
-                    CommitState();
-                    break;
-
-                case Key.Delete when editor:
-                case Key.Back when editor:
-                    if (InteractionActive || selectedSet.Count == 0) return;
-                    DeleteSelected(this, e);
-                    break;
-
-                case Key.Escape when editor:
-                    if (InteractionActive) return;
-                    Select(null);
-                    break;
-
-                case Key.Left when editor:
-                case Key.Right when editor:
-                case Key.Up when editor:
-                case Key.Down when editor:
-                    if (InteractionActive || selectedSet.Count == 0) return;
-                    float step = shift ? 10f : ctrl ? 0.1f : 1f;
-                    float dx = e.Key == Key.Left ? -step : e.Key == Key.Right ? step : 0f;
-                    float dy = e.Key == Key.Up ? -step : e.Key == Key.Down ? step : 0f;
-                    NudgeSelected(dx, dy);
-                    break;
-
-                default:
-                    return;
-            }
-
-            e.Handled = true;
-        }
-
+        
         private void NudgeSelected(float dx, float dy)
         {
             foreach (var s in selectedSet)
