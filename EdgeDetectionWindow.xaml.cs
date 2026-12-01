@@ -18,6 +18,8 @@ namespace PlotterTool
         public double TargetHeight { get; set; } = 200;
         public double TargetMargin { get; set; } = 5;
 
+        private bool isResetting;
+
 
         public List<List<PathPoint>> Result { get; private set; } = new();
 
@@ -69,15 +71,17 @@ namespace PlotterTool
             }
         }
 
-        private void Setting_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        private void Setting_Changed(
+            object sender,
+            RoutedPropertyChangedEventArgs<double> e)
         {
-            if (!IsLoaded) return;
+            if (!IsLoaded || isResetting) return;
             Run();
         }
 
         private void Option_Changed(object sender, RoutedEventArgs e)
         {
-            if (!IsLoaded) return;
+            if (!IsLoaded || isResetting) return;
             Run();
         }
 
@@ -108,16 +112,11 @@ namespace PlotterTool
                 (int)BlurSlider.Value, LowSlider.Value, HighSlider.Value,
                 SimplifySlider.Value, (int)MinLenSlider.Value, (float)JoinSlider.Value,
                 SkeletonCheck.IsChecked == true, (int)MergeSlider.Value,
-                ShowPointsCheck.IsChecked == true, (float)SmoothSlider.Value, (int)MethodSlider.Value,
-                (int)BlockSizeSlider.Value);
+                ShowPointsCheck.IsChecked == true,
+                (float)SmoothSlider.Value,
+                MethodCombo.SelectedIndex,
+                (int)BlockSizeSlider.Value); ;
 
-
-            MethodText.Text = "Detection Method (" +
-                (s.Method == 0 ? "Canny" :
-                s.Method == 1 ? "Sobel" :
-                s.Method == 2 ? "Adaptive Mean" :
-                s.Method == 3 ? "Adaptive Gaussian" :
-                "Otsu") + ")";
 
             var src = source.Clone();
 
@@ -188,6 +187,98 @@ namespace PlotterTool
                 result.Add(new PathPoint { X = result[0].X, Y = result[0].Y });
 
             return (p.Count, result);
+        }
+
+        // Körs när användaren byter detection-metod
+        private void Method_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+
+            int method = MethodCombo.SelectedIndex;
+
+            CannyPanel.Visibility = method == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            BlockPanel.Visibility = (method == 2 || method == 3)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            Run();
+        }
+
+
+        // Återställer alla inställningar
+        private void Reset_Click(object sender, RoutedEventArgs e)
+        {
+            isResetting = true;
+
+            MethodCombo.SelectedIndex = 0;
+
+            BlurSlider.Value = 2;
+            LowSlider.Value = 50;
+            HighSlider.Value = 150;
+            BlockSizeSlider.Value = 3;
+
+            SkeletonCheck.IsChecked = false;
+            MergeSlider.Value = 2;
+
+            JoinSlider.Value = 1.5;
+            SmoothSlider.Value = 1.5;
+            SimplifySlider.Value = 1;
+            MinLenSlider.Value = 20;
+
+            ShowPointsCheck.IsChecked = true;
+
+            isResetting = false;
+
+            Run();
+        }
+
+
+        // Hanterar bilder som dras in i fönstret
+        private void Window_Drop(object sender, DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+                return;
+
+            var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+
+            if (files.Length == 0)
+                return;
+
+            string file = files[0];
+
+            string[] extensions =
+            {
+                ".png", ".jpg", ".jpeg", ".bmp", ".webp"
+            };
+
+            if (!extensions.Contains(
+                System.IO.Path.GetExtension(file).ToLowerInvariant()))
+                return;
+
+            source?.Dispose();
+
+            using var original = Cv.Cv2.ImRead(file, Cv.ImreadModes.Grayscale);
+
+            if (original.Empty())
+                return;
+
+            source = new Cv.Mat();
+
+            Cv.Cv2.Resize(
+                original,
+                source,
+                new Cv.Size(),
+                2,
+                2,
+                Cv.InterpolationFlags.Cubic
+            );
+
+            ImageWidth = source.Width;
+
+            Run();
         }
 
         // Huvud processing funktionen som sköter preprocessing av input bilden och edge detection
@@ -389,21 +480,6 @@ namespace PlotterTool
             }
 
             return result;
-        }
-
-        private void Method_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (!IsLoaded) return;
-
-            int method = MethodCombo.SelectedIndex;
-
-            CannyPanel.Visibility = method == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            BlockPanel.Visibility = (method == 2 || method == 3)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
-
-            Run();
         }
     }
 }
