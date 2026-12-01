@@ -21,10 +21,8 @@ namespace PlotterTool
 
         private static readonly JsonSerializerOptions SaveOptions = new()
         {
-            WriteIndented = true,
             IncludeFields = true,
-            IgnoreReadOnlyProperties = false,
-            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+            WriteIndented = false
         };
 
         public void SaveProject(object sender, RoutedEventArgs e)
