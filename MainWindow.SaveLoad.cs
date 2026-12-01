@@ -1,7 +1,5 @@
 ﻿using PlotterTool.Models;
-using SkiaSharp;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 
