@@ -5,7 +5,5 @@
     {
         public float X { get; set; }
         public float Y { get; set; }
-        public bool PenChanged { get; set; }
-        public bool PenDown { get; set; }
     }
 }
