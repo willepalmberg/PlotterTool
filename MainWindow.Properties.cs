@@ -15,6 +15,8 @@ namespace PlotterTool
             updatingUi = true;
             try
             {
+                UpdateSelectedText();
+
                 int n = selectedSet.Count;
                 RectPanel.IsEnabled = n > 0;
 
@@ -152,5 +154,11 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
             RequestHighlight();
         }
+
+        private void UpdateSelectedText() =>
+            StatusSelection.Text = selectedSet.Count == 0 
+            ?   "No selection" 
+            :   selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}") 
+            :   $"Selected: {selectedSet.Count} objects";
     }
 }
