@@ -43,7 +43,7 @@ namespace PlotterTool
                 UpdateExportButton();
                 GcodeMode();
 
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 PreviewGcodeCheckbox.IsChecked = true;
 
                 CenterView();
@@ -477,7 +477,7 @@ namespace PlotterTool
             gcodeItems = new();
             GcodeList.ItemsSource = null;
             UpdateExportButton();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
     }
 }

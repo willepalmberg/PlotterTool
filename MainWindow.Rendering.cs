@@ -3,6 +3,7 @@ using SkiaSharp.Views.Desktop;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace PlotterTool
 {
@@ -12,9 +13,7 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
-
-        private int paintCount;
-        private readonly System.Diagnostics.Stopwatch fpsClock = System.Diagnostics.Stopwatch.StartNew();
+        
 
         private readonly SKPaint drawPaint = new()
         {
@@ -74,13 +73,6 @@ namespace PlotterTool
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("PAINT ERROR: " + ex);
-            }
-
-            paintCount++;
-            if (fpsClock.ElapsedMilliseconds >= 1000)
-            {
-                System.Diagnostics.Debug.WriteLine($"{paintCount} paints/s");
-                paintCount = 0; fpsClock.Restart();
             }
         }
 
@@ -450,7 +442,7 @@ namespace PlotterTool
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
             GcodeTextColumn.Width = new GridLength(0);
             Controls.Visibility = Visibility.Hidden;
             if (c)
@@ -487,5 +479,12 @@ namespace PlotterTool
             gridMinorPath?.Dispose();
             gridMajorPath?.Dispose();
         }
+        private void RequestRedraw()
+        {
+            ShapeObjectLayer.RenderContinuously = true;
+            idleTimer.Stop();
+            idleTimer.Start();
+        }
+
     }
 }

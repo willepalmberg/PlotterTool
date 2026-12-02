@@ -249,6 +249,7 @@
                 <skia:SKGLElement x:Name="ShapeObjectLayer"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch"
+                                RenderContinuously="True" 
                                 Focusable="True"
                                 IsHitTestVisible="True"
                                 PaintSurface="ShapeObjectLayer_PaintSurface"

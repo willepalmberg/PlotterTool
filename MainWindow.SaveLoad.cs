@@ -104,7 +104,7 @@ namespace PlotterTool
                 EditorMode();
                 UpdateExportButton();
                 CommitState();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
 
                 savePath = dlg.FileName;
                 currentFile = dlg.FileName;

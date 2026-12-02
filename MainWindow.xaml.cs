@@ -1,12 +1,15 @@
 ﻿using Dark.Net;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Threading;
 namespace PlotterTool
 {
 
     public partial class MainWindow : Window
     {
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
+        private readonly DispatcherTimer idleTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+
 
         // TODO: Save/load Projekt med JSON så man kan spara och ladda projekt.
         // TODO: Spara maskin inställningar mellan sessioner.
@@ -30,9 +33,12 @@ namespace PlotterTool
             const Theme windowTheme = Theme.Dark;
             DarkNet.Instance.SetWindowThemeWpf(this, windowTheme);
 
+            idleTimer.Tick += (_, _) => { idleTimer.Stop(); ShapeObjectLayer.RenderContinuously = false; };
+
             InitPlayback();
             InitUndoRedo();
             InitHotKeys();
+
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

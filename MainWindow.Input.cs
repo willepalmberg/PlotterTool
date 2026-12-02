@@ -62,7 +62,7 @@ namespace PlotterTool
             else
                 EditorMode();
 
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         // När man klickar inom byggytan kollar vi om musen klickar/håller in en handle, objekt eller själva ytan
@@ -177,13 +177,15 @@ namespace PlotterTool
         // hanterar även dragging för att flytta hela plattan på skärmen och markerings fältet.
         private void Workspace_MouseMove(object sender, MouseEventArgs e)
         {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
             // Skapa markeringfält
             if (isMarquee)
             {
                 Point p = e.GetPosition(ShapeObjectLayer);
                 marqueeEnd = new SKPoint(((float)p.X - pan.X) / zoom, ((float)p.Y - pan.Y) / zoom);
                 UpdateMarqueeSelection();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -206,7 +208,7 @@ namespace PlotterTool
                 }
 
                 UpdatePropertiesPanel();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -229,7 +231,7 @@ namespace PlotterTool
                 selected.Rotation = ShouldSnap(selected) ? MathF.Round((float)deg) : (float)deg;
 
                 UpdatePropertiesPanel();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -333,7 +335,7 @@ namespace PlotterTool
                 }
 
                 UpdatePropertiesPanel();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -354,7 +356,7 @@ namespace PlotterTool
                 }
 
                 UpdatePropertiesPanel();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -371,6 +373,8 @@ namespace PlotterTool
             }
 
             UpdateSelectedText();
+            System.Diagnostics.Debug.WriteLine($"mousemove {sw.Elapsed.TotalMilliseconds:F2} ms");
+
         }
 
         // Avsluta skalning, rotation och förflyttning om musen släpps 
@@ -387,7 +391,7 @@ namespace PlotterTool
                 isMarquee = false;
                 ShapeObjectLayer.ReleaseMouseCapture();
                 UpdatePropertiesPanel();
-                ShapeObjectLayer.InvalidateVisual();
+                RequestRedraw();
                 return;
             }
 
@@ -516,7 +520,7 @@ namespace PlotterTool
             }
 
             UpdatePropertiesPanel();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         // Väljer en grupp ShapeObjects som refererats
@@ -534,7 +538,7 @@ namespace PlotterTool
             }
 
             UpdatePropertiesPanel();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         // Uppdaterar ordningen på valda ShapeObjects, används för att veta vilken som är "bottom-most" vid boolean operations
@@ -604,7 +608,7 @@ namespace PlotterTool
             }
 
             UpdatePropertiesPanel();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         // Skapar en rektangel runt input ShapeObject
@@ -676,16 +680,16 @@ namespace PlotterTool
             UpdateExportButton();
             EditorMode();
             CommitState();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         private void ShowGridCheckbox_Click(object sender, EventArgs e)
         {
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         private void UpdateGcodeVisualSetting_Click(object sender, EventArgs e) =>
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
 
         private void OriginChange_Click(object sender, RoutedEventArgs e)
         {

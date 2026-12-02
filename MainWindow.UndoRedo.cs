@@ -150,7 +150,7 @@ namespace PlotterTool
             UpdatePropertiesPanel();
             UpdateExportButton();
             UpdateUndoButtons();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         private void UpdateUndoButtons()
@@ -174,7 +174,7 @@ namespace PlotterTool
 
             UpdatePropertiesPanel();
             UpdateExportButton();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
             CommitState();
         }
     }

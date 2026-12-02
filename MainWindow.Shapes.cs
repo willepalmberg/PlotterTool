@@ -164,7 +164,7 @@ namespace PlotterTool
                 }
             }
 
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
         }
 
         private void Union(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Union);

@@ -100,7 +100,7 @@ namespace PlotterTool
 
 
             UpdatePropertiesPanel();
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
             CommitState();
         }
 
@@ -151,7 +151,7 @@ namespace PlotterTool
         private void GcodeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (ShapeObjectLayer == null) return;
-            ShapeObjectLayer.InvalidateVisual();
+            RequestRedraw();
             RequestHighlight();
         }
 
