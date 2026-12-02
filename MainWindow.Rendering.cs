@@ -19,6 +19,29 @@ namespace PlotterTool
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
+        private readonly SKPaint gridMinorPaint = new()
+        {
+            Color = new SKColor(0x5A, 0x5A, 0x5A),
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = false
+        };
+        private readonly SKPaint gridMajorPaint = new()
+        {
+            Color = new SKColor(0xBF, 0xBF, 0xBF),
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = false
+        };
+        private readonly SKPaint bedBorderPaint = new()
+        {
+            Color = new SKColor(0x50, 0x50, 0x50),
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true
+        };
+
+        private SKPath? gridMinorPath;
+        private SKPath? gridMajorPath;
+        private float gridCachedW = -1, gridCachedH = -1;
+
         private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true };
         private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true };
 
@@ -56,6 +79,7 @@ namespace PlotterTool
             canvas.Scale(zoom);
 
 
+            DrawGrid(canvas);
             DrawOrigin(canvas);
 
             foreach (var r in ShapeObjects)
@@ -164,6 +188,7 @@ namespace PlotterTool
             canvas.Translate(pan.X, pan.Y);
             canvas.Scale(zoom);
 
+            DrawGrid(canvas);
             DrawOrigin(canvas);
 
             int v = (int)GcodeSlider.Value;
@@ -301,6 +326,57 @@ namespace PlotterTool
             }
         }
 
+        private void EnsureGridPaths(float w, float h)
+        {
+            if (gridMinorPath != null && gridCachedW == w && gridCachedH == h) return;
+
+            gridMinorPath?.Dispose();
+            gridMajorPath?.Dispose();
+
+            using var minor = new SKPathBuilder();
+            using var major = new SKPathBuilder();
+
+            for (int x = 0; x <= (int)w; x++)
+            {
+                var b = x % 10 == 0 ? major : minor;
+                b.MoveTo(x, 0);
+                b.LineTo(x, h);
+            }
+            for (int y = 0; y <= (int)h; y++)
+            {
+                var b = y % 10 == 0 ? major : minor;
+                b.MoveTo(0, y);
+                b.LineTo(w, y);
+            }
+
+            gridMinorPath = minor.Detach();
+            gridMajorPath = major.Detach();
+            gridCachedW = w;
+            gridCachedH = h;
+        }
+
+        private void DrawGrid(SKCanvas canvas)
+        {
+            float w = (float)BuildPlate.Width;
+            float h = (float)BuildPlate.Height;
+            if (w <= 0 || h <= 0) return;
+
+            bedBorderPaint.StrokeWidth = 1.5f / zoom;
+            canvas.DrawRect(-0.5f / zoom, -0.5f / zoom, w + 1f / zoom, h + 1f / zoom, bedBorderPaint);
+
+            if (ShowGridCheckbox.IsChecked != true) return;
+
+            EnsureGridPaths(w, h);
+
+            gridMinorPaint.StrokeWidth = Math.Max(0.2f, 1f / zoom);
+            gridMajorPaint.StrokeWidth = Math.Max(0.1f, 1f / zoom);
+
+            if (zoom >= 3f)
+                canvas.DrawPath(gridMinorPath!, gridMinorPaint);
+
+            canvas.DrawPath(gridMajorPath!, gridMajorPaint);
+        }
+
         private void DrawOrigin(SKCanvas canvas)
         {
             canvas.Save();
@@ -391,6 +467,11 @@ namespace PlotterTool
             doneTravelBuilder.Dispose();
             doneDraw?.Dispose();
             doneTravel?.Dispose();
+            gridMinorPaint.Dispose();
+            gridMajorPaint.Dispose();
+            bedBorderPaint.Dispose();
+            gridMinorPath?.Dispose();
+            gridMajorPath?.Dispose();
         }
     }
 }
