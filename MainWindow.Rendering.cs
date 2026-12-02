@@ -211,7 +211,7 @@ namespace PlotterTool
             {
                 doneDraw?.Dispose();
                 doneTravel?.Dispose();
-                doneDraw = doneDrawBuilder.Snapshot();     // copy, builder keeps its data
+                doneDraw = doneDrawBuilder.Snapshot();
                 doneTravel = doneTravelBuilder.Snapshot();
                 doneDirty = false;
             }

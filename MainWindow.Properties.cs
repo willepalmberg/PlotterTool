@@ -160,6 +160,6 @@ namespace PlotterTool
             ?   "No selection" 
             :   selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}") 
             :   $"Selected: {selectedSet.Count} objects";
-        
+
     }
 }

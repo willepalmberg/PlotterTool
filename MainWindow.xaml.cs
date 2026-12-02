@@ -22,6 +22,7 @@ namespace PlotterTool
         // TODO: Gör så att man kan skala GUI element
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
         // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punnkter, liknande edge detetction
+        // TODO: Fixa zoom text
 
         public MainWindow()
         {

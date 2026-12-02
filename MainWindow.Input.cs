@@ -497,7 +497,7 @@ namespace PlotterTool
             float nx = origin is "OriginTopLeft" or "OriginBottomLeft" ? y : bw - x;
             float ny = origin is "OriginTopLeft" or "OriginTopRight" ? y : bh - x;
 
-            StatusCursor.Text = $"X: {nx:0.0}   Y: {ny:0.0}  mm";
+            StatusCursor.Text = $"X: {nx:0.0}  mm   Y: {ny:0.0}  mm";
 
         }
 
