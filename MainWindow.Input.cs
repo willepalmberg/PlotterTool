@@ -369,6 +369,8 @@ namespace PlotterTool
 
                 ApplyView();
             }
+
+            UpdateSelectedText();
         }
 
         // Avsluta skalning, rotation och förflyttning om musen släpps 
