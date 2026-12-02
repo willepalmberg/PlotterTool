@@ -488,6 +488,37 @@
                 <TextBlock x:Name="StatusZoom" Text="Zoom 100%" Style="{StaticResource StatusText}"/>
                 <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>
                 <TextBlock x:Name="StatusSelection" Text="Nothing selected" Style="{StaticResource StatusText}"/>
+                <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>
+
+                <ItemsControl x:Name="HintBar">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="Chip" Background="Black" CornerRadius="3" BorderBrush="White" Margin="4,4,0,4">
+                                    <TextBlock x:Name="KeyText" Text="{Binding Key}"
+                               Style="{StaticResource StatusText}" Margin="8,0"/>
+                                </Border>
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource StatusText}" Margin="5,0,10,0"/>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter TargetName="Chip" Property="Background" Value="DodgerBlue"/>
+                                    <Setter TargetName="KeyText" Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsModifier}" Value="False">
+                                    <Setter TargetName="Chip" Property="Background" Value="Black"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
             </StackPanel>
         </Border>
 

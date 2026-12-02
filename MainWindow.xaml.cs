@@ -31,6 +31,7 @@ namespace PlotterTool
 
             InitPlayback();
             InitUndoRedo();
+            InitHotKeys();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
