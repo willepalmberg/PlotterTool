@@ -246,7 +246,7 @@
                     </Border>
                 </Canvas>
 
-                <skia:SKElement x:Name="ShapeObjectLayer"
+                <skia:SKGLElement x:Name="ShapeObjectLayer"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch"
                                 Focusable="True"

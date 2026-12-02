@@ -1,6 +1,7 @@
 ﻿using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace PlotterTool
@@ -23,12 +24,14 @@ namespace PlotterTool
         {
             Color = new SKColor(0x5A, 0x5A, 0x5A),
             Style = SKPaintStyle.Stroke,
+            StrokeWidth = 0,
             IsAntialias = false
         };
         private readonly SKPaint gridMajorPaint = new()
         {
             Color = new SKColor(0xBF, 0xBF, 0xBF),
             Style = SKPaintStyle.Stroke,
+            StrokeWidth = 0,
             IsAntialias = false
         };
         private readonly SKPaint bedBorderPaint = new()
@@ -54,24 +57,30 @@ namespace PlotterTool
         private int donePaths;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
-        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
+        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintGLSurfaceEventArgs e)
         {
-            if (mode == "editor")
-                DrawEditor(sender, e);
-            else
-                DrawGcode(sender, e);
+            try
+            {
+                var canvas = e.Surface.Canvas;
+                canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+
+                int pw = e.BackendRenderTarget.Width, ph = e.BackendRenderTarget.Height;
+                if (mode == "editor") DrawEditor(canvas, pw, ph); else DrawGcode(canvas, pw, ph);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
         }
 
+
         // Ritar den vanliga vyn för editorn
-        private void DrawEditor(object sender, SKPaintSurfaceEventArgs e)
+        private void DrawEditor(SKCanvas canvas, int pw, int ph)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-
-            var canvas = e.Surface.Canvas;
-            canvas.Clear(SKColors.Transparent);
-
-            float dpiX = e.Info.Width / (float)ShapeObjectLayer.ActualWidth;
-            float dpiY = e.Info.Height / (float)ShapeObjectLayer.ActualHeight;
+            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+            float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
+            float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -173,15 +182,12 @@ namespace PlotterTool
         }
 
         // Ritar endast gcode preview; ingen select, hendles, mm...
-        private void DrawGcode(object sender, SKPaintSurfaceEventArgs e)
+        private void DrawGcode(SKCanvas canvas, int pw, int ph)
         {
-            if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-
-            var canvas = e.Surface.Canvas;
-            canvas.Clear(SKColors.Transparent);
-
-            float dpiX = e.Info.Width / (float)ShapeObjectLayer.ActualWidth;
-            float dpiY = e.Info.Height / (float)ShapeObjectLayer.ActualHeight;
+            if(ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
+            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+            float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
+            float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
