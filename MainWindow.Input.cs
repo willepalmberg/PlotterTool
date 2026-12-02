@@ -681,8 +681,7 @@ namespace PlotterTool
 
         private void ShowGridCheckbox_Click(object sender, EventArgs e)
         {
-            if (ShowGridCheckbox.IsChecked == null) return;
-            BuildPlate.Opacity = (bool)ShowGridCheckbox.IsChecked ? 1 : 0;
+            ShapeObjectLayer.InvalidateVisual();
         }
 
         private void UpdateGcodeVisualSetting_Click(object sender, EventArgs e) =>
