@@ -246,12 +246,10 @@
                     </Border>
                 </Canvas>
 
-                <skia:SKElement x:Name="ShapeObjectLayer"
-                IgnorePixelScaling="True"
+                <skia:SKGLElement x:Name="ShapeObjectLayer"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 Focusable="True"
-                                Visibility="Hidden"
                 IsHitTestVisible="True"
                 PaintSurface="ShapeObjectLayer_PaintSurface"
                 MouseDown="ShapeObjectLayer_MouseDown"

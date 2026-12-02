@@ -1,5 +1,6 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -65,6 +66,12 @@ namespace PlotterTool
 
             RequestRedraw();
         }
+
+
+        private Stopwatch panTimer = new();
+        private int panSamples;
+        private double panTotal;
+        private double panMax;
 
         // När man klickar inom byggytan kollar vi om musen klickar/håller in en handle, objekt eller själva ytan
         // Baserat på vad som klickas på ska ett objekt väljas, börja flyttas/roteras/förflyttas, mm...
@@ -178,6 +185,7 @@ namespace PlotterTool
         // hanterar även dragging för att flytta hela plattan på skärmen och markerings fältet.
         private void Workspace_MouseMove(object sender, MouseEventArgs e)
         {
+            var sw = Stopwatch.StartNew();
             // Skapa markeringfält
             if (isMarquee)
             {
@@ -363,11 +371,13 @@ namespace PlotterTool
             if (isDragging)
             {
                 Point current = e.GetPosition(ShapeObjectLayer);
-                pan = new SKPoint(
-                    pan.X + (float)(current.X - startPoint.X),
-                    pan.Y + (float)(current.Y - startPoint.Y));
+
+                pan.X += (float)(current.X - startPoint.X);
+                pan.Y += (float)(current.Y - startPoint.Y);
+
                 startPoint = current;
                 ApplyView();
+
                 return;
             }
 

@@ -14,7 +14,7 @@ namespace PlotterTool
             translate.X = borderTranslate.X = pan.X;
             translate.Y = borderTranslate.Y = pan.Y;
 
-            //RequestRedraw();
+            RequestRedraw();
         }
 
         private void CenterViewPressed(object sender, RoutedEventArgs e)

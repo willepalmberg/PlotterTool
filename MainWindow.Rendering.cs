@@ -140,13 +140,33 @@ namespace PlotterTool
         private int paintCount;
         private DateTime lastPaintTime = DateTime.Now;
         private long lastInputTimestamp;
-        private Stopwatch fpsTimer = Stopwatch.StartNew();
+        private Stopwatch paintTimer = Stopwatch.StartNew();
+        private int paintFrames;
+
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(
-    object sender, SKPaintSurfaceEventArgs e)
+            object sender, SKPaintGLSurfaceEventArgs e)
         {
-            e.Surface.Canvas.Clear(SKColors.DarkGray);
+
+            var canvas = e.Surface.Canvas;
+            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+
+            try
+            {
+                int pw = e.Info.Width;
+                int ph = e.Info.Height;
+
+                if (mode == "editor")
+                    DrawEditor(canvas, pw, ph);
+                else
+                    DrawGcode(canvas, pw, ph);
+
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("PAINT ERROR: " + ex);
+            }
         }
 
 
@@ -162,21 +182,8 @@ namespace PlotterTool
             canvas.Translate(pan.X, pan.Y);
             canvas.Scale(zoom);
 
-
-            var sw = Stopwatch.StartNew();
-
             DrawGrid(canvas);
-
-            sw.Stop();
-            Debug.WriteLine($"Grid: {sw.Elapsed.TotalMilliseconds:F2} ms");
-
-            var sw2 = Stopwatch.StartNew();
-
             DrawOrigin(canvas);
-
-            sw2.Stop();
-            Debug.WriteLine($"Origin: {sw2.Elapsed.TotalMilliseconds:F2} ms");
-
 
             foreach (var r in ShapeObjects)
             {
@@ -543,7 +550,6 @@ namespace PlotterTool
                 pathCache.Add(r, c);
             }
 
-            // rebuild only when size/scale/point count changed (not on move or rotate)
             if (c.Path == null || c.W != r.Width || c.H != r.Height || c.Scale != r.Scale || c.Count != r.points.Count)
             {
                 c.Path?.Dispose();

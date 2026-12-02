@@ -13,48 +13,26 @@ namespace PlotterTool
     {
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
         private bool dirty;
+
+        private void RequestRedraw() => dirty = true;
+
+        private Stopwatch frameTimer = Stopwatch.StartNew();
+        private int frameCount;
+
         private void OnRendering(object? sender, EventArgs e)
         {
-            long now = Stopwatch.GetTimestamp();
-
-            if (lastRenderTicks != 0)
-            {
-                double ms = (now - lastRenderTicks) * 1000.0
-                            / Stopwatch.Frequency;
-
-                minFrameMs = Math.Min(minFrameMs, ms);
-                maxFrameMs = Math.Max(maxFrameMs, ms);
-                totalFrameMs += ms;
-                renderCount++;
-            }
-
-            lastRenderTicks = now;
-
-            if (dirty)
-            {
-                dirty = false;
-                ShapeObjectLayer.InvalidateVisual();
-            }
-
-            if (renderCount >= 120)
-            {
-                Debug.WriteLine(
-                    $"Rendering interval: avg {totalFrameMs / renderCount:F2} ms | " +
-                    $"min {minFrameMs:F2} ms | max {maxFrameMs:F2} ms");
-
-                renderCount = 0;
-                totalFrameMs = 0;
-                minFrameMs = double.MaxValue;
-                maxFrameMs = 0;
-            }
+            ShapeObjectLayer.InvalidateVisual();
         }
-        private void RequestRedraw() => dirty = true;
 
         private long lastRenderTicks;
         private int renderCount;
         private double minFrameMs = double.MaxValue;
         private double maxFrameMs;
         private double totalFrameMs;
+
+        private readonly Stopwatch uiTimer = Stopwatch.StartNew();
+        private long lastTick;
+
 
         // TODO: Save/load Projekt med JSON så man kan spara och ladda projekt.
         // TODO: Spara maskin inställningar mellan sessioner.
@@ -75,9 +53,7 @@ namespace PlotterTool
         public MainWindow()
         {
             InitializeComponent();
-            int tier = RenderCapability.Tier >> 16;
 
-            Debug.WriteLine($"WPF rendering tier: {tier}");
             DarkNet.Instance.SetWindowThemeWpf(this, Theme.Dark);
 
             CompositionTarget.Rendering += OnRendering;
