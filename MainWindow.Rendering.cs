@@ -1,6 +1,7 @@
 ﻿using PlotterTool.Models;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -138,47 +139,14 @@ namespace PlotterTool
 
         private int paintCount;
         private DateTime lastPaintTime = DateTime.Now;
-
+        private long lastInputTimestamp;
+        private Stopwatch fpsTimer = Stopwatch.StartNew();
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
-        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
+        private void ShapeObjectLayer_PaintSurface(
+    object sender, SKPaintSurfaceEventArgs e)
         {
-
-            paintCount++;
-
-            if ((DateTime.Now - lastPaintTime).TotalSeconds >= 1)
-            {
-                System.Diagnostics.Debug.WriteLine(
-                    $"Paint calls per second: {paintCount}");
-
-                paintCount = 0;
-                lastPaintTime = DateTime.Now;
-            }
-
-            var canvas = e.Surface.Canvas;
-            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
-
-
-            try
-            {
-                int pw = e.Info.Width, ph = e.Info.Height;
-
-                var sw = System.Diagnostics.Stopwatch.StartNew();
-
-                if (mode == "editor")
-                    DrawEditor(canvas, pw, ph);
-                else
-                    DrawGcode(canvas, pw, ph);
-
-                sw.Stop();
-
-                System.Diagnostics.Debug.WriteLine(
-                    $"Draw time: {sw.Elapsed.TotalMilliseconds:F2} ms");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine("PAINT ERROR: " + ex);
-            }
+            e.Surface.Canvas.Clear(SKColors.DarkGray);
         }
 
 
@@ -195,8 +163,20 @@ namespace PlotterTool
             canvas.Scale(zoom);
 
 
+            var sw = Stopwatch.StartNew();
+
             DrawGrid(canvas);
+
+            sw.Stop();
+            Debug.WriteLine($"Grid: {sw.Elapsed.TotalMilliseconds:F2} ms");
+
+            var sw2 = Stopwatch.StartNew();
+
             DrawOrigin(canvas);
+
+            sw2.Stop();
+            Debug.WriteLine($"Origin: {sw2.Elapsed.TotalMilliseconds:F2} ms");
+
 
             foreach (var r in ShapeObjects)
             {
@@ -464,10 +444,11 @@ namespace PlotterTool
 
             EnsureGridPaths(w, h);
 
-            if (zoom >= 3f)
+            if (zoom >= 5f)
                 canvas.DrawPath(gridMinorPath!, gridMinorPaint);
 
             canvas.DrawPath(gridMajorPath!, gridMajorPaint);
+
         }
 
         private void DrawOrigin(SKCanvas canvas)

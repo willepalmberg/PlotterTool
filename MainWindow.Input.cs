@@ -3,6 +3,7 @@ using SkiaSharp;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Windows.System;
 
 
 
@@ -366,8 +367,8 @@ namespace PlotterTool
                     pan.X + (float)(current.X - startPoint.X),
                     pan.Y + (float)(current.Y - startPoint.Y));
                 startPoint = current;
-
                 ApplyView();
+                return;
             }
 
             UpdateSelectedText();
