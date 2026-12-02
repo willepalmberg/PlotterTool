@@ -177,8 +177,6 @@ namespace PlotterTool
         // hanterar även dragging för att flytta hela plattan på skärmen och markerings fältet.
         private void Workspace_MouseMove(object sender, MouseEventArgs e)
         {
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-
             // Skapa markeringfält
             if (isMarquee)
             {
@@ -373,8 +371,6 @@ namespace PlotterTool
             }
 
             UpdateSelectedText();
-            System.Diagnostics.Debug.WriteLine($"mousemove {sw.Elapsed.TotalMilliseconds:F2} ms");
-
         }
 
         // Avsluta skalning, rotation och förflyttning om musen släpps 

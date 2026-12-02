@@ -13,9 +13,7 @@ namespace PlotterTool
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
         private bool dirty;
         private void RequestRedraw() => dirty = true;
-
-        private TimeSpan lastRender;
-
+        private long lastInputTimestamp;
 
         // TODO: Save/load Projekt med JSON så man kan spara och ladda projekt.
         // TODO: Spara maskin inställningar mellan sessioner.
@@ -52,10 +50,9 @@ namespace PlotterTool
 
         private void OnRendering(object? sender, EventArgs e)
         {
-            if (!dirty) return;
-            var t = ((RenderingEventArgs)e).RenderingTime;
-            if ((t - lastRender).TotalMilliseconds < 16) return;
-            lastRender = t;
+            if (!dirty)
+                return;
+
             dirty = false;
             ShapeObjectLayer.InvalidateVisual();
         }

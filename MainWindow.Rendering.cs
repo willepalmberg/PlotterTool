@@ -73,6 +73,48 @@ namespace PlotterTool
             Style = SKPaintStyle.Stroke,
             IsAntialias = false,
         };
+        private readonly SKPaint handleFillPaint = new()
+        {
+            Color = SKColors.White,
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true
+        };
+
+        private readonly SKPaint handleOutlinePaint = new()
+        {
+            Color = SKColors.Blue,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.5f,
+            IsAntialias = true
+        };
+
+        private readonly SKPaint handleStemPaint = new()
+        {
+            Color = SKColors.Blue,
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true
+        };
+
+        private readonly SKPaint originPaintX = new()
+        {
+            Color = SKColors.Red,
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true
+        };
+
+        private readonly SKPaint originPaintY = new()
+        {
+            Color = SKColors.Green,
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true
+        };
+
+        private readonly SKPaint originPaintCenter = new()
+        {
+            Color = SKColors.White,
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true
+        };
 
         private SKPath? gridMinorPath;
         private SKPath? gridMajorPath;
@@ -91,16 +133,47 @@ namespace PlotterTool
         private bool doneDirty = true;
         private int donePaths;
 
+        private SKPathEffect? selectionDashEffect;
+        private float selectionDashZoom = -1;
+
+        private int paintCount;
+        private DateTime lastPaintTime = DateTime.Now;
+
+
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
         {
+
+            paintCount++;
+
+            if ((DateTime.Now - lastPaintTime).TotalSeconds >= 1)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"Paint calls per second: {paintCount}");
+
+                paintCount = 0;
+                lastPaintTime = DateTime.Now;
+            }
+
             var canvas = e.Surface.Canvas;
             canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+
 
             try
             {
                 int pw = e.Info.Width, ph = e.Info.Height;
-                if (mode == "editor") DrawEditor(canvas, pw, ph); else DrawGcode(canvas, pw, ph);
+
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+
+                if (mode == "editor")
+                    DrawEditor(canvas, pw, ph);
+                else
+                    DrawGcode(canvas, pw, ph);
+
+                sw.Stop();
+
+                System.Diagnostics.Debug.WriteLine(
+                    $"Draw time: {sw.Elapsed.TotalMilliseconds:F2} ms");
             }
             catch (Exception ex)
             {
@@ -113,7 +186,6 @@ namespace PlotterTool
         private void DrawEditor(SKCanvas canvas, int pw, int ph)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
@@ -177,10 +249,18 @@ namespace PlotterTool
                 if (multi)
                 {
 
+                    if (selectionDashZoom != zoom)
+                    {
+                        selectionDashEffect?.Dispose();
+
+                        selectionDashEffect = SKPathEffect.CreateDash(
+                            new[] { 6f / zoom, 4f / zoom }, 0);
+
+                        selectionDashZoom = zoom;
+                        dash.PathEffect = selectionDashEffect;
+                    }
+
                     dash.StrokeWidth = 1f / zoom;
-                    dash.PathEffect = SKPathEffect.CreateDash(new[] { 6f / zoom, 4f / zoom }, 0);
-
-
                     canvas.DrawRect(rect, dash);
                 }
 
@@ -201,7 +281,6 @@ namespace PlotterTool
         private void DrawGcode(SKCanvas canvas, int pw, int ph)
         {
             if(ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
@@ -306,44 +385,39 @@ namespace PlotterTool
         {
             float h = HandleHalf;
 
-            using var fill = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill, IsAntialias = true };
-            using var outline = new SKPaint
-            {
-                Color = SKColors.Blue,
-                Style = SKPaintStyle.Stroke,
-                StrokeWidth = 1.5f / zoom,
-                IsAntialias = true
-            };
+            handleOutlinePaint.StrokeWidth = 1.5f / zoom;
+            handleStemPaint.StrokeWidth = 1f / zoom;
 
             var pts = GetHandlePoints(rect, rot);
 
             if (showRotate)
-            {
-                using var stem = new SKPaint
-                {
-                    Color = SKColors.Blue,
-                    Style = SKPaintStyle.Stroke,
-                    StrokeWidth = 1f / zoom,
-                    IsAntialias = true
-                };
-                canvas.DrawLine(pts[5].X, pts[5].Y, pts[9].X, pts[9].Y, stem);
-            }
+                canvas.DrawLine(
+                    pts[5].X, pts[5].Y,
+                    pts[9].X, pts[9].Y,
+                    handleStemPaint
+                );
 
             for (int i = 0; i < pts.Length; i++)
             {
-                if (i == 9 && !showRotate) continue;
+                if (i == 9 && !showRotate)
+                    continue;
+
                 var p = pts[i];
 
                 if (i == 9)
                 {
-                    canvas.DrawCircle(p.X, p.Y, h, fill);
-                    canvas.DrawCircle(p.X, p.Y, h, outline);
+                    canvas.DrawCircle(p.X, p.Y, h, handleFillPaint);
+                    canvas.DrawCircle(p.X, p.Y, h, handleOutlinePaint);
                 }
                 else
                 {
-                    var hr = new SKRect(p.X - h, p.Y - h, p.X + h, p.Y + h);
-                    canvas.DrawRect(hr, fill);
-                    canvas.DrawRect(hr, outline);
+                    var hr = new SKRect(
+                        p.X - h, p.Y - h,
+                        p.X + h, p.Y + h
+                    );
+
+                    canvas.DrawRect(hr, handleFillPaint);
+                    canvas.DrawRect(hr, handleOutlinePaint);
                 }
             }
         }
@@ -400,29 +474,6 @@ namespace PlotterTool
         {
             canvas.Save();
 
-            using var OriginPaintX = new SKPaint
-            {
-                Color = SKColors.Red,
-                Style = SKPaintStyle.Stroke,
-                StrokeWidth = 2.5f / zoom,
-                IsAntialias = true
-            };
-
-            using var OriginPaintY = new SKPaint
-            {
-                Color = SKColors.Green,
-                Style = SKPaintStyle.Stroke,
-                StrokeWidth = 2.5f / zoom,
-                IsAntialias = true
-            };
-
-            using var OriginPaintC = new SKPaint
-            {
-                Color = SKColors.White,
-                Style = SKPaintStyle.Fill,
-                IsAntialias = true
-            };
-
             SKPoint startX = new(
                 origin == "OriginTopLeft" || origin == "OriginBottomLeft" ? 0 : (float)BuildPlate.Width,
                 origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
@@ -443,10 +494,10 @@ namespace PlotterTool
                 origin == "OriginTopLeft" || origin == "OriginBottomLeft" ? 0 : (float)BuildPlate.Width,
                 origin == "OriginTopLeft" || origin == "OriginTopRight" ? 0 : (float)BuildPlate.Height);
 
-            canvas.DrawLine(startX, endX, OriginPaintX);
-            canvas.DrawLine(startY, endY, OriginPaintY);
+            canvas.DrawLine(startX, endX, originPaintX);
+            canvas.DrawLine(startY, endY, originPaintY);
 
-            canvas.DrawCircle(centerC, 5f / zoom, OriginPaintC);
+            canvas.DrawCircle(centerC, 5f / zoom, originPaintCenter);
 
             canvas.Restore();
         }
