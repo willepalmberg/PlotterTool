@@ -16,7 +16,9 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
-        
+        private bool isLowQualityRendering = false;
+        private const float PanRenderScale = 0.5f;
+
 
         private readonly SKPaint drawPaint = new()
         {
@@ -143,29 +145,70 @@ namespace PlotterTool
         private Stopwatch paintTimer = Stopwatch.StartNew();
         private int paintFrames;
 
+        private SKSurface? panSurface;
+        private SKImageInfo panSurfaceInfo;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(
-            object sender, SKPaintGLSurfaceEventArgs e)
+            object sender, SKPaintSurfaceEventArgs e)
         {
-
             var canvas = e.Surface.Canvas;
+
+            int pw = e.Info.Width;
+            int ph = e.Info.Height;
+
             canvas.Clear(new SKColor(0x19, 0x19, 0x19));
 
             try
             {
-                int pw = e.Info.Width;
-                int ph = e.Info.Height;
+                if (isLowQualityRendering)
+                {
+                    int lowW = Math.Max(1, (int)(pw * PanRenderScale));
+                    int lowH = Math.Max(1, (int)(ph * PanRenderScale));
 
-                if (mode == "editor")
-                    DrawEditor(canvas, pw, ph);
+                    var info = new SKImageInfo(lowW, lowH);
+
+                    // Recreate the surface only if its dimensions change
+                    if (panSurface == null ||
+                        panSurfaceInfo.Width != lowW ||
+                        panSurfaceInfo.Height != lowH)
+                    {
+                        panSurface?.Dispose();
+
+                        panSurface = SKSurface.Create(info);
+                        panSurfaceInfo = info;
+                    }
+
+                    var lowCanvas = panSurface.Canvas;
+                    lowCanvas.Clear(new SKColor(0x19, 0x19, 0x19));
+
+                    // Render at half resolution
+                    if (mode == "editor")
+                        DrawEditor(lowCanvas, lowW, lowH);
+                    else
+                        DrawGcode(lowCanvas, lowW, lowH);
+
+                    // Scale the resulting image to the full viewport
+                    using var image = panSurface.Snapshot();
+
+                    canvas.DrawImage(
+                        image,
+                        new SKRect(0, 0, pw, ph),
+                        new SKSamplingOptions(SKFilterMode.Linear)
+                    );
+                }
                 else
-                    DrawGcode(canvas, pw, ph);
-
+                {
+                    // Normal full-resolution rendering
+                    if (mode == "editor")
+                        DrawEditor(canvas, pw, ph);
+                    else
+                        DrawGcode(canvas, pw, ph);
+                }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("PAINT ERROR: " + ex);
+                Debug.WriteLine("PAINT ERROR: " + ex);
             }
         }
 
@@ -451,7 +494,7 @@ namespace PlotterTool
 
             EnsureGridPaths(w, h);
 
-            if (zoom >= 5f)
+            if (zoom >= 3f)
                 canvas.DrawPath(gridMinorPath!, gridMinorPaint);
 
             canvas.DrawPath(gridMajorPath!, gridMajorPaint);
@@ -531,6 +574,8 @@ namespace PlotterTool
             gridMinorPath?.Dispose();
             gridMajorPath?.Dispose();
             CompositionTarget.Rendering -= OnRendering;
+            panSurface?.Dispose();
+            panSurface = null;
         }
 
         private sealed class PathCache

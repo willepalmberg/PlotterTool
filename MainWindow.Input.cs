@@ -176,7 +176,12 @@ namespace PlotterTool
             if (e.ChangedButton != MouseButton.Right) return;
 
             isDragging = false;
+
+            isLowQualityRendering = false;
+
             ShapeObjectLayer.ReleaseMouseCapture();
+
+            RequestRedraw();
         }
 
         // Om musen håller in på någon handle ska det skalas/roteras/förflyttas baserat på
@@ -376,8 +381,13 @@ namespace PlotterTool
                 pan.Y += (float)(current.Y - startPoint.Y);
 
                 startPoint = current;
-                ApplyView();
 
+                if (!isLowQualityRendering)
+                {
+                    isLowQualityRendering = true;
+                }
+
+                ApplyView();
                 return;
             }
 
