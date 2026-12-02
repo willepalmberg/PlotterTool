@@ -171,6 +171,12 @@ namespace PlotterTool
             ShapeObjectLayer.ReleaseMouseCapture();
         }
 
+        private void UpdateSelectedText()
+        {
+            StatusSelection.Text = selectedSet.Count == 0 ? "No selection" :
+                selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}") :
+                $"Selected: {selectedSet.Count} objects";
+        }
 
         // Om musen håller in på någon handle ska det skalas/roteras/förflyttas baserat på
         // vilken handle som klickats på och hur musen rör på sig.
