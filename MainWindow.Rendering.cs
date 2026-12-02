@@ -4,6 +4,7 @@ using SkiaSharp.Views.Desktop;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace PlotterTool
@@ -59,7 +60,7 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private readonly SKPaint dash = new SKPaint
+        private readonly SKPaint dash = new()
         {
             Color = SKColors.DodgerBlue,
             Style = SKPaintStyle.Stroke,
@@ -67,8 +68,13 @@ namespace PlotterTool
             IsAntialias = true
         };
 
+        private readonly SKPaint paint = new()
+        {
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = false,
+        };
 
-private SKPath? gridMinorPath;
+        private SKPath? gridMinorPath;
         private SKPath? gridMajorPath;
         private float gridCachedW = -1, gridCachedH = -1;
 
@@ -86,14 +92,14 @@ private SKPath? gridMinorPath;
         private int donePaths;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
-        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintGLSurfaceEventArgs e)
+        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
         {
             var canvas = e.Surface.Canvas;
             canvas.Clear(new SKColor(0x19, 0x19, 0x19));
 
             try
             {
-                int pw = e.BackendRenderTarget.Width, ph = e.BackendRenderTarget.Height;
+                int pw = e.Info.Width, ph = e.Info.Height;
                 if (mode == "editor") DrawEditor(canvas, pw, ph); else DrawGcode(canvas, pw, ph);
             }
             catch (Exception ex)
@@ -119,12 +125,6 @@ private SKPath? gridMinorPath;
 
             DrawGrid(canvas);
             DrawOrigin(canvas);
-
-            using var paint = new SKPaint
-            {
-                Style = SKPaintStyle.Stroke,
-                IsAntialias = true,
-            };
 
             foreach (var r in ShapeObjects)
             {
@@ -491,12 +491,7 @@ private SKPath? gridMinorPath;
             bedBorderPaint.Dispose();
             gridMinorPath?.Dispose();
             gridMajorPath?.Dispose();
-        }
-        private void RequestRedraw()
-        {
-            ShapeObjectLayer.RenderContinuously = true;
-            idleTimer.Stop();
-            idleTimer.Start();
+            CompositionTarget.Rendering -= OnRendering;
         }
 
         private sealed class PathCache

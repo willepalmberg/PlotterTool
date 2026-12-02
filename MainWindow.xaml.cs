@@ -2,13 +2,19 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
+using System.Windows.Media;
+
+
 namespace PlotterTool
 {
 
     public partial class MainWindow : Window
     {
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
-        private readonly DispatcherTimer idleTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+        private bool dirty;
+        private void RequestRedraw() => dirty = true;
+
+        private TimeSpan lastRender;
 
 
         // TODO: Save/load Projekt med JSON så man kan spara och ladda projekt.
@@ -30,20 +36,28 @@ namespace PlotterTool
         public MainWindow()
         {
             InitializeComponent();
-            const Theme windowTheme = Theme.Dark;
-            DarkNet.Instance.SetWindowThemeWpf(this, windowTheme);
+            DarkNet.Instance.SetWindowThemeWpf(this, Theme.Dark);
 
-            idleTimer.Tick += (_, _) => { idleTimer.Stop(); ShapeObjectLayer.RenderContinuously = false; };
+            CompositionTarget.Rendering += OnRendering;
 
             InitPlayback();
             InitUndoRedo();
             InitHotKeys();
-
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             CenterView();
+        }
+
+        private void OnRendering(object? sender, EventArgs e)
+        {
+            if (!dirty) return;
+            var t = ((RenderingEventArgs)e).RenderingTime;
+            if ((t - lastRender).TotalMilliseconds < 16) return;
+            lastRender = t;
+            dirty = false;
+            ShapeObjectLayer.InvalidateVisual();
         }
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
