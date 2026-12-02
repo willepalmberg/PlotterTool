@@ -12,6 +12,10 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
+
+        private int paintCount;
+        private readonly System.Diagnostics.Stopwatch fpsClock = System.Diagnostics.Stopwatch.StartNew();
+
         private readonly SKPaint drawPaint = new()
         {
             Color = SKColors.Red,
@@ -59,17 +63,24 @@ namespace PlotterTool
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(object sender, SKPaintGLSurfaceEventArgs e)
         {
+            var canvas = e.Surface.Canvas;
+            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+
             try
             {
-                var canvas = e.Surface.Canvas;
-                canvas.Clear(new SKColor(0x19, 0x19, 0x19));
-
                 int pw = e.BackendRenderTarget.Width, ph = e.BackendRenderTarget.Height;
                 if (mode == "editor") DrawEditor(canvas, pw, ph); else DrawGcode(canvas, pw, ph);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine(ex);
+                System.Diagnostics.Debug.WriteLine("PAINT ERROR: " + ex);
+            }
+
+            paintCount++;
+            if (fpsClock.ElapsedMilliseconds >= 1000)
+            {
+                System.Diagnostics.Debug.WriteLine($"{paintCount} paints/s");
+                paintCount = 0; fpsClock.Restart();
             }
         }
 
@@ -373,9 +384,6 @@ namespace PlotterTool
             if (ShowGridCheckbox.IsChecked != true) return;
 
             EnsureGridPaths(w, h);
-
-            gridMinorPaint.StrokeWidth = Math.Max(0.2f, 1f / zoom);
-            gridMajorPaint.StrokeWidth = Math.Max(0.1f, 1f / zoom);
 
             if (zoom >= 3f)
                 canvas.DrawPath(gridMinorPath!, gridMinorPaint);
