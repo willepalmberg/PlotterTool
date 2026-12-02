@@ -142,16 +142,12 @@ namespace PlotterTool.Models
             {
                 X = p.X,
                 Y = p.Y,
-                PenChanged = p.PenChanged,
-                PenDown = p.PenDown
             }
             ).ToList(),
             Holes = Holes.Select(h => h.Select(p => new PathPoint
             {
                 X = p.X,
                 Y = p.Y,
-                PenChanged = p.PenChanged,
-                PenDown = p.PenDown
             }).ToList()).ToList(),
         };
 
@@ -160,7 +156,7 @@ namespace PlotterTool.Models
             for (int i = 0; i < l.Count; i++)
             {
                 var p = l[i];
-                l[i] = new PathPoint { X = baseW - p.X, Y = p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+                l[i] = new PathPoint { X = baseW - p.X, Y = p.Y};
             }
         }
 
@@ -169,7 +165,7 @@ namespace PlotterTool.Models
             for (int i = 0; i < l.Count; i++)
             {
                 var p = l[i];
-                l[i] = new PathPoint { X = p.X, Y = baseH - p.Y, PenChanged = p.PenChanged, PenDown = p.PenDown };
+                l[i] = new PathPoint { X = p.X, Y = baseH - p.Y};
             }
         }
 

@@ -483,7 +483,7 @@
         <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="0,4"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="StatusCursor" Text="X: –   Y: –  mm" Style="{StaticResource StatusText}"/>
+                <TextBlock x:Name="StatusCursor" Text="X: –  mm  Y: –  mm" Style="{StaticResource StatusText}"/>
                 <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>
                 <TextBlock x:Name="StatusZoom" Text="Zoom 100%" Style="{StaticResource StatusText}"/>
                 <Border Style="{StaticResource ToolbarDivider}" Margin="0,2"/>

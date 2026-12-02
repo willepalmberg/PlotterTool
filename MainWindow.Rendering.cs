@@ -356,14 +356,15 @@ namespace PlotterTool
             canvas.Restore();
         }
 
-        private void EditorMode()
+        private void EditorMode(bool c = true)
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
             ShapeObjectLayer.InvalidateVisual();
             GcodeTextColumn.Width = new GridLength(0);
             Controls.Visibility = Visibility.Hidden;
-            CenterView();
+            if (c)
+                CenterView();
         }
 
         private void GcodeMode()
