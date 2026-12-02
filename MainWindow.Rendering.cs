@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using PlotterTool.Models;
+using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Windows;
 using System.Windows.Controls;
@@ -44,12 +45,37 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private SKPath? gridMinorPath;
+        private readonly SKPaint fill = new()
+        {
+            Style = SKPaintStyle.Fill,
+            Color = SKColors.DodgerBlue.WithAlpha(40)
+        };
+
+        private readonly SKPaint border = new()
+        {
+            Style = SKPaintStyle.Stroke,
+            Color = SKColors.DodgerBlue,
+                    
+            IsAntialias = true
+        };
+
+        private readonly SKPaint dash = new SKPaint
+        {
+            Color = SKColors.DodgerBlue,
+            Style = SKPaintStyle.Stroke,
+
+            IsAntialias = true
+        };
+
+
+private SKPath? gridMinorPath;
         private SKPath? gridMajorPath;
         private float gridCachedW = -1, gridCachedH = -1;
 
-        private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true };
-        private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true };
+        private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
+        };
+        private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
+        };
 
         private int[] cumulative = Array.Empty<int>();
         private readonly SKPathBuilder doneDrawBuilder = new();
@@ -94,17 +120,17 @@ namespace PlotterTool
             DrawGrid(canvas);
             DrawOrigin(canvas);
 
+            using var paint = new SKPaint
+            {
+                Style = SKPaintStyle.Stroke,
+                IsAntialias = true,
+            };
+
             foreach (var r in ShapeObjects)
             {
                 bool isSel = selectedSet.Contains(r);
-
-                using var paint = new SKPaint
-                {
-                    Color = isSel ? SKColors.Red : SKColors.White,
-                    Style = SKPaintStyle.Stroke,
-                    StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f),
-                    IsAntialias = true
-                };
+                paint.Color = isSel ? SKColors.Red : SKColors.White;
+                paint.StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f);
 
                 var center = r.Center;
                 canvas.Save();
@@ -112,8 +138,9 @@ namespace PlotterTool
 
                 if (r.isPath)
                 {
-                    foreach (var c in r.ToSKContours())
-                        canvas.DrawPoints(SKPointMode.Polygon, c, paint);
+                    var pc = GetPathCache(r);
+                    canvas.Translate(r.X - pc.X, r.Y - pc.Y);
+                    canvas.DrawPath(pc.Path, paint);
                 }
                 else if (r.Shape == "rect")
                 {
@@ -149,14 +176,11 @@ namespace PlotterTool
 
                 if (multi)
                 {
-                    using var dash = new SKPaint
-                    {
-                        Color = SKColors.DodgerBlue,
-                        Style = SKPaintStyle.Stroke,
-                        StrokeWidth = 1f / zoom,
-                        PathEffect = SKPathEffect.CreateDash(new[] { 6f / zoom, 4f / zoom }, 0),
-                        IsAntialias = true
-                    };
+
+                    dash.StrokeWidth = 1f / zoom;
+                    dash.PathEffect = SKPathEffect.CreateDash(new[] { 6f / zoom, 4f / zoom }, 0);
+
+
                     canvas.DrawRect(rect, dash);
                 }
 
@@ -165,18 +189,7 @@ namespace PlotterTool
 
             if (MarqueeRect is SKRect m)
             {
-                using var fill = new SKPaint
-                {
-                    Style = SKPaintStyle.Fill,
-                    Color = SKColors.DodgerBlue.WithAlpha(40)
-                };
-                using var border = new SKPaint
-                {
-                    Style = SKPaintStyle.Stroke,
-                    Color = SKColors.DodgerBlue,
-                    StrokeWidth = 1f / zoom,
-                    IsAntialias = true
-                };
+                border.StrokeWidth = 1f / zoom;
                 canvas.DrawRect(m, fill);
                 canvas.DrawRect(m, border);
             }
@@ -486,5 +499,34 @@ namespace PlotterTool
             idleTimer.Start();
         }
 
+        private sealed class PathCache
+        {
+            public SKPath Path = null!;
+            public float X, Y, W, H, Scale;
+            public int Count;
+        }
+
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, PathCache> pathCache = new();
+
+        private PathCache GetPathCache(ShapeObject r)
+        {
+            if (!pathCache.TryGetValue(r, out var c))
+            {
+                c = new PathCache();
+                pathCache.Add(r, c);
+            }
+
+            // rebuild only when size/scale/point count changed (not on move or rotate)
+            if (c.Path == null || c.W != r.Width || c.H != r.Height || c.Scale != r.Scale || c.Count != r.points.Count)
+            {
+                c.Path?.Dispose();
+                using var pb = new SKPathBuilder();
+                foreach (var contour in r.ToSKContours())
+                    pb.AddPoly(contour, false);
+                c.Path = pb.Detach();
+                c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height; c.Scale = r.Scale; c.Count = r.points.Count;
+            }
+            return c;
+        }
     }
 }

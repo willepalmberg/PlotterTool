@@ -227,7 +227,7 @@
             <Grid Grid.Column="1">
 
                 <Canvas x:Name="Workspace" Background="#FF191919" ClipToBounds="True">
-                    <Canvas x:Name="BuildPlate" Width="200" Height="200" Visibility="Collapsed">
+                    <Canvas x:Name="BuildPlate" Width="200" Height="200" Visibility="Hidden">
                         <Canvas.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform x:Name="scale"/>
@@ -236,7 +236,7 @@
                         </Canvas.RenderTransform>
                     </Canvas>
 
-                    <Border x:Name="WorkspaceBorder" Visibility="Collapsed" Width="202" Height="202">
+                    <Border x:Name="WorkspaceBorder" Visibility="Hidden" Width="202" Height="202">
                         <Border.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform x:Name="borderScale" CenterX="1" CenterY="1"/>

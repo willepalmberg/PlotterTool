@@ -37,7 +37,7 @@ namespace PlotterTool
 
         private void ImportImage_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new EdgeDetectionWindow { Owner = this, TargetWidth = BuildPlate.ActualWidth, TargetHeight = BuildPlate.ActualHeight };
+            var dlg = new EdgeDetectionWindow { Owner = this, TargetWidth = BuildPlate.Width, TargetHeight = BuildPlate.Height };
             if (dlg.ShowDialog() != true) return;
 
             EditorMode();
