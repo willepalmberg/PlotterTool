@@ -161,50 +161,11 @@ namespace PlotterTool
 
             try
             {
-                if (isLowQualityRendering)
-                {
-                    int lowW = Math.Max(1, (int)(pw * PanRenderScale));
-                    int lowH = Math.Max(1, (int)(ph * PanRenderScale));
-
-                    var info = new SKImageInfo(lowW, lowH);
-
-                    // Recreate the surface only if its dimensions change
-                    if (panSurface == null ||
-                        panSurfaceInfo.Width != lowW ||
-                        panSurfaceInfo.Height != lowH)
-                    {
-                        panSurface?.Dispose();
-
-                        panSurface = SKSurface.Create(info);
-                        panSurfaceInfo = info;
-                    }
-
-                    var lowCanvas = panSurface.Canvas;
-                    lowCanvas.Clear(new SKColor(0x19, 0x19, 0x19));
-
-                    // Render at half resolution
-                    if (mode == "editor")
-                        DrawEditor(lowCanvas, lowW, lowH);
-                    else
-                        DrawGcode(lowCanvas, lowW, lowH);
-
-                    // Scale the resulting image to the full viewport
-                    using var image = panSurface.Snapshot();
-
-                    canvas.DrawImage(
-                        image,
-                        new SKRect(0, 0, pw, ph),
-                        new SKSamplingOptions(SKFilterMode.Linear)
-                    );
-                }
+                // Normal full-resolution rendering
+                if (mode == "editor")
+                    DrawEditor(canvas, pw, ph);
                 else
-                {
-                    // Normal full-resolution rendering
-                    if (mode == "editor")
-                        DrawEditor(canvas, pw, ph);
-                    else
-                        DrawGcode(canvas, pw, ph);
-                }
+                    DrawGcode(canvas, pw, ph);
             }
             catch (Exception ex)
             {

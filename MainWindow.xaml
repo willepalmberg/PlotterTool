@@ -247,23 +247,24 @@
                 </Canvas>
 
                 <skia:SKElement x:Name="ShapeObjectLayer"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                Focusable="True"
-                IsHitTestVisible="True"
-                PaintSurface="ShapeObjectLayer_PaintSurface"
-                MouseDown="ShapeObjectLayer_MouseDown"
-                MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
-                MouseRightButtonDown="Workspace_MouseDown"
-                MouseRightButtonUp="Workspace_MouseUp"
-                MouseMove="Workspace_MouseMove"
-                MouseWheel="Workspace_MouseWheel"/>
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Focusable="True"
+                    IsHitTestVisible="True"
+                    IgnorePixelScaling="True"
+                    PaintSurface="ShapeObjectLayer_PaintSurface"
+                    MouseDown="ShapeObjectLayer_MouseDown"
+                    MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
+                    MouseRightButtonDown="Workspace_MouseDown"
+                    MouseRightButtonUp="Workspace_MouseUp"
+                    MouseMove="Workspace_MouseMove"
+                    MouseWheel="Workspace_MouseWheel"/>
 
                 <Grid x:Name="Controls"
-                      VerticalAlignment="Bottom"
-                      HorizontalAlignment="Stretch"
-                      Margin="60,0,60,16"
-                      Panel.ZIndex="100" Visibility="Hidden">
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Stretch"
+                    Margin="60,0,60,16"
+                    Panel.ZIndex="100" Visibility="Hidden">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
