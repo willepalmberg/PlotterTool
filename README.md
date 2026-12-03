@@ -6,24 +6,13 @@ Generates gcode for pen plotters from images or shapes
 ![Version](https://img.shields.io/badge/version-0.1.5-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-![Screenshot of the app](Docs/1.png)
+![Screenshot of the app](Docs/preview.gif)
 
-## Installation
+## Designer
 
-    npm install project-name
+The designer allows you to create shapes and convert images to paths which can be converted to gcode for pen plotters and other CNC machines with a pen attached.
 
-## Usage
 
-    import { greet } from "project-name";
-
-    greet("world");
-
-## Configuration
-
-| Option    | Default | Description              |
-|-----------|---------|--------------------------|
-| `apiKey`  | none    | Your API key             |
-| `timeout` | `3000`  | Request timeout in ms    |
 
 ## Contributing
 

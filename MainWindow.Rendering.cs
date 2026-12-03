@@ -231,7 +231,7 @@ namespace PlotterTool
             foreach (var r in ShapeObjects)
             {
                 bool isSel = selectedSet.Contains(r);
-                paint.Color = isSel ? SKColors.Red : SKColors.White;
+                paint.Color = isSel ? SKColors.Red : SKColors.Cyan;
                 paint.StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f);
 
                 var center = r.Center;
