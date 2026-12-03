@@ -249,6 +249,7 @@
                 <skia:SKElement x:Name="ShapeObjectLayer"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
+                IgnorePixelScaling="True" 
                 Focusable="True"
                 IsHitTestVisible="True"
                 PaintSurface="ShapeObjectLayer_PaintSurface"

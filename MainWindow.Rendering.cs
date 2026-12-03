@@ -149,67 +149,16 @@ namespace PlotterTool
         private SKImageInfo panSurfaceInfo;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
-        private void ShapeObjectLayer_PaintSurface(
-            object sender, SKPaintSurfaceEventArgs e)
+        private void ShapeObjectLayer_PaintSurface(object sender, SKPaintSurfaceEventArgs e)
         {
             var canvas = e.Surface.Canvas;
-
-            int pw = e.Info.Width;
-            int ph = e.Info.Height;
-
             canvas.Clear(new SKColor(0x19, 0x19, 0x19));
-
             try
             {
-                if (isLowQualityRendering)
-                {
-                    int lowW = Math.Max(1, (int)(pw * PanRenderScale));
-                    int lowH = Math.Max(1, (int)(ph * PanRenderScale));
-
-                    var info = new SKImageInfo(lowW, lowH);
-
-                    // Recreate the surface only if its dimensions change
-                    if (panSurface == null ||
-                        panSurfaceInfo.Width != lowW ||
-                        panSurfaceInfo.Height != lowH)
-                    {
-                        panSurface?.Dispose();
-
-                        panSurface = SKSurface.Create(info);
-                        panSurfaceInfo = info;
-                    }
-
-                    var lowCanvas = panSurface.Canvas;
-                    lowCanvas.Clear(new SKColor(0x19, 0x19, 0x19));
-
-                    // Render at half resolution
-                    if (mode == "editor")
-                        DrawEditor(lowCanvas, lowW, lowH);
-                    else
-                        DrawGcode(lowCanvas, lowW, lowH);
-
-                    // Scale the resulting image to the full viewport
-                    using var image = panSurface.Snapshot();
-
-                    canvas.DrawImage(
-                        image,
-                        new SKRect(0, 0, pw, ph),
-                        new SKSamplingOptions(SKFilterMode.Linear)
-                    );
-                }
-                else
-                {
-                    // Normal full-resolution rendering
-                    if (mode == "editor")
-                        DrawEditor(canvas, pw, ph);
-                    else
-                        DrawGcode(canvas, pw, ph);
-                }
+                if (mode == "editor") DrawEditor(canvas, e.Info.Width, e.Info.Height);
+                else DrawGcode(canvas, e.Info.Width, e.Info.Height);
             }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("PAINT ERROR: " + ex);
-            }
+            catch (Exception ex) { Debug.WriteLine("PAINT ERROR: " + ex); }
         }
 
 
