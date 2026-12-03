@@ -1,6 +1,6 @@
 # Project name
 
-One sentence that says what this does and who it is for.
+Generates gcode for pen plotters from images or shapes
 
 ![Build](https://img.shields.io/badge/build-passing-brightgreen)
 ![Version](https://img.shields.io/badge/version-0.1.5-blue)
