@@ -150,6 +150,9 @@
                 <Button Style="{StaticResource ToolButton}" Click="ImportImage_Click" ToolTip="Import image">
                     <materialIcons:MaterialIcon Kind="ImageAdd"/>
                 </Button>
+                <Button Style="{StaticResource ToolButton}" Click="AddText_Click" ToolTip="Add text">
+                    <materialIcons:MaterialIcon Kind="FormatTextBox"/>
+                </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}"/>
 
