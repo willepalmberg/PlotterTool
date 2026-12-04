@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using OpenCvSharp.ML;
+using SkiaSharp;
 
 namespace PlotterTool.Models
 {
@@ -9,7 +10,9 @@ namespace PlotterTool.Models
         public string Shape = "rect";
         public float Radius = 0f;
         public float Rotation = 0f;
+        public string Text = "";
         public bool isPath = false;
+        public bool isText = false;
         public List<PathPoint> points = new List<PathPoint>();
         public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();

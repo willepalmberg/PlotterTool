@@ -12,7 +12,7 @@ namespace PlotterTool
         private List<ShapeObject> ShapeObjects = new List<ShapeObject>();
         private bool booleanBusy;
 
-        private void AddShapeObject(string ShapeObject, float radius = 0f)
+        private void AddShapeObject(string ShapeObject, float radius = 0f, string text = "New text")
         {
             EditorMode(false);
             float offset = selected == null ? 0 : 10;
@@ -21,7 +21,8 @@ namespace PlotterTool
                 X = (selected?.X ?? 20) + offset,
                 Y = (selected?.Y ?? 20) + offset,
                 Shape = ShapeObject,
-                Radius = radius
+                Radius = radius,
+                Text = text
             };
 
             ShapeObjects.Add(r);
@@ -34,6 +35,7 @@ namespace PlotterTool
         private void AddRoundedRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("roundrect", 2);
         private void AddCircle_Click(object s, RoutedEventArgs e) => AddShapeObject("circle");
         private void AddTriangle_Click(object s, RoutedEventArgs e) => AddShapeObject("triangle");
+        private void AddText_Click(object s, RoutedEventArgs e) => AddShapeObject("text", text: "New text");
 
         private void ImportImage_Click(object sender, RoutedEventArgs e)
         {
