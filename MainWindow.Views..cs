@@ -6,6 +6,7 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
+        private float fitZoom = 1f;
         private void ApplyView()
         {
             scale.ScaleX = scale.ScaleY = zoom;
@@ -13,6 +14,8 @@ namespace PlotterTool
 
             translate.X = borderTranslate.X = pan.X;
             translate.Y = borderTranslate.Y = pan.Y;
+
+            UpdateZoomText();
 
             RequestRedraw();
         }
@@ -39,12 +42,20 @@ namespace PlotterTool
                 (viewportHeight - margin * 2) / bedHeight);
 
             zoom = (float)fit;
+            fitZoom = zoom;
+
             pan = new SKPoint(
                 (float)((viewportWidth - bedWidth * fit) / 2),
                 (float)((viewportHeight - bedHeight * fit) / 2));
 
             ApplyView();
         }
+        private void UpdateZoomText()
+        {
+            float baseline = fitZoom > 0 ? fitZoom : 1f;
+            StatusZoom.Text = $"Zoom: {zoom / baseline * 100f:0}%";
+        }
+
 
         // Hantera zooming
         private void Workspace_MouseWheel(object sender, MouseWheelEventArgs e)
