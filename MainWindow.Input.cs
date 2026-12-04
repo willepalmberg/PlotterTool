@@ -268,7 +268,7 @@ namespace PlotterTool
                     my = float.Round(my);
                 }
 
-                bool keepAspect = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+                bool keepAspect = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || LockAspectToggle?.IsChecked == true;
                 bool symmetric = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
 
                 const float minSize = 0.01f;
