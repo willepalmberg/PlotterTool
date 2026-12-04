@@ -286,6 +286,26 @@ namespace PlotterTool
                         pts.Add(new SKPoint(r.MidX, r.Top));
                         pts.Add(new SKPoint(r.Left, r.Bottom));
                         break;
+
+                    case "text":
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Generating outline for text: {s.Text}");
+                            SKFont font = new SKFont(SKTypeface.FromFamilyName("Arial"), 12f);
+                            var textPath = font.GetTextPath(s.Text ?? "New text");
+                            var bounds = new SKRect();
+                            textPath.GetBounds(out bounds);
+                            // Center the text within the shape's rectangle
+                            float offsetX = r.MidX - bounds.MidX;
+                            float offsetY = r.MidY - bounds.MidY;
+                            using (var path = new SKPath())
+                            {
+                                path.AddPath(textPath, offsetX, offsetY);
+                                var points = s.ToSKPoints();
+                                System.Diagnostics.Debug.WriteLine(points);
+                                pts.AddRange(points);
+                            }
+                            break;
+                        }
                 }
             }
 

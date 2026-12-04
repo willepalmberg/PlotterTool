@@ -16,26 +16,54 @@ namespace PlotterTool
         {
             EditorMode(false);
             float offset = selected == null ? 0 : 10;
+            float x = (selected?.X ?? 20) + offset;
+            float y = (selected?.Y ?? 20) + offset;
+
+            if (ShapeObject == "text")
+            {
+                AddTextShape(text, x, y);
+                return;
+            }
+
             var r = new ShapeObject
             {
-                X = (selected?.X ?? 20) + offset,
-                Y = (selected?.Y ?? 20) + offset,
+                X = x,
+                Y = y,
                 Shape = ShapeObject,
                 Radius = radius,
                 Text = text
             };
 
-            if (ShapeObject == "text")
-            {
-                SKFont font = new SKFont(SKTypeface.FromFamilyName("Arial"), 12f);
-                SKRect bounds = new();
-                font.MeasureText(text, out bounds);
-                r.Width = bounds.Width;
-                r.Height = bounds.Height;
-            }
-
             ShapeObjects.Add(r);
             Select(r);
+            UpdateExportButton();
+            CommitState();
+        }
+
+        private void AddTextShape(string text, float x, float y, float fontSize = 12f)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+
+            using var typeface = SKTypeface.FromFamilyName("Arial");
+            using var font = new SKFont(typeface, fontSize);
+            using var textPath = font.GetTextPath(text, SKPoint.Empty);
+
+            textPath.GetBounds(out var bounds);
+            if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+            using var placed = new SKPath();
+            textPath.Transform(SKMatrix.CreateTranslation(x - bounds.Left, y - bounds.Top), placed);
+
+            var contours = Flatten(placed)
+                .Select(c => SimplifyContour(c.Select(p => new SKPoint(p.X, p.Y)).ToArray(), 0.02f, true)
+                             .Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList())
+                .ToList();
+            var created = ShapeObject.FromContours(contours);
+
+            if (created.Count == 0) return;
+
+            ShapeObjects.AddRange(created);
+            SelectMany(created);
             UpdateExportButton();
             CommitState();
         }
@@ -421,6 +449,29 @@ namespace PlotterTool
             }
 
             return pts.Where((_, i) => keep[i]).ToArray();
+        }
+
+        private static SKPoint[] SimplifyContour(SKPoint[] pts, float tol, bool closed)
+        {
+            if (pts.Length < 4) return pts;
+
+            if (!closed) return SimplifyPolyline(pts, tol);
+
+            var loop = SKPoint.Distance(pts[0], pts[^1]) < 1e-4f
+                ? pts
+                : pts.Append(pts[0]).ToArray();
+
+            int far = 1;
+            float best = 0f;
+            for (int i = 1; i < loop.Length - 1; i++)
+            {
+                float d = SKPoint.DistanceSquared(loop[0], loop[i]);
+                if (d > best) { best = d; far = i; }
+            }
+
+            var a = SimplifyPolyline(loop[..(far + 1)], tol);
+            var b = SimplifyPolyline(loop[far..], tol);
+            return a.Concat(b.Skip(1)).ToArray();
         }
     }
 }
