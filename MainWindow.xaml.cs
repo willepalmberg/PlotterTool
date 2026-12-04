@@ -23,18 +23,16 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
         }
 
-
-        // TODO: Spara maskin inställningar mellan sessioner.
+        // TODO: Spara maskin inställningar mellan sessioner. (Sparas i .PTPROJECT filen)
         // TODO: SVG Import/export.
         // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
-        // TODO: Text verktyg som kan skriva text på plottern.
+        // UNDONE: Text verktyg som kan skriva text på plottern.
         // TODO: Scanline fill för att fylla in former med linjer.
         // TODO: Gör så att man kan ändra tema och stil i appen.
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
         // TODO: Gör så att man kan skala GUI element
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
         // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punnkter, liknande edge detetction
-        // TODO: Fixa zoom text
 
         public MainWindow()
         {
