@@ -205,6 +205,16 @@ namespace PlotterTool
                     canvas.Translate(r.X - pc.X, r.Y - pc.Y);
                     canvas.DrawPath(pc.Path, paint);
                 }
+                else if (r.Shape == "text")
+                {
+                    using var textPaint = new SKPaint
+                    {
+                        Color = isSel ? SKColors.Red : SKColors.Cyan,
+                        IsAntialias = true,
+                    };
+                    canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
+                }
+
                 else if (r.Shape == "rect")
                 {
                     canvas.DrawRect(r.ToSKRect(), paint);

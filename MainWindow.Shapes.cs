@@ -25,6 +25,15 @@ namespace PlotterTool
                 Text = text
             };
 
+            if (ShapeObject == "text")
+            {
+                SKFont font = new SKFont(SKTypeface.FromFamilyName("Arial"), 12f);
+                SKRect bounds = new();
+                font.MeasureText(text, out bounds);
+                r.Width = bounds.Width;
+                r.Height = bounds.Height;
+            }
+
             ShapeObjects.Add(r);
             Select(r);
             UpdateExportButton();
