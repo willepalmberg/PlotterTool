@@ -12,26 +12,16 @@ namespace PlotterTool
     public partial class MainWindow : Window
     {
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
-        private bool dirty;
+        private bool redrawRequested;
 
-        private void RequestRedraw() => dirty = true;
-
-        private Stopwatch frameTimer = Stopwatch.StartNew();
-        private int frameCount;
+        private void RequestRedraw() => redrawRequested = true;
 
         private void OnRendering(object? sender, EventArgs e)
         {
+            if (!redrawRequested) return;
+            redrawRequested = false;
             ShapeObjectLayer.InvalidateVisual();
         }
-
-        private long lastRenderTicks;
-        private int renderCount;
-        private double minFrameMs = double.MaxValue;
-        private double maxFrameMs;
-        private double totalFrameMs;
-
-        private readonly Stopwatch uiTimer = Stopwatch.StartNew();
-        private long lastTick;
 
 
         // TODO: Spara maskin inställningar mellan sessioner.
