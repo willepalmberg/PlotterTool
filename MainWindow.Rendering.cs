@@ -357,7 +357,7 @@ namespace PlotterTool
 
                 if (take >= 2)
                 {
-                    var pb = new SKPathBuilder();
+                    using var pb = new SKPathBuilder();
                     pb.MoveTo(cur[0]);
                     for (int j = 1; j < take; j++) pb.LineTo(cur[j]);
                     using var partial = pb.Detach();
