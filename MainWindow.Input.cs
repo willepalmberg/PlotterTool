@@ -67,7 +67,6 @@ namespace PlotterTool
             RequestRedraw();
         }
 
-
         private Stopwatch panTimer = new();
         private int panSamples;
         private double panTotal;
