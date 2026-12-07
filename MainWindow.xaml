@@ -423,6 +423,29 @@
                                     Click="ExportGcode_Clicked" IsEnabled="False"/>
                         </StackPanel>
                     </Expander>
+                    <Expander x:Name="TextPanel" IsExpanded="True" Margin="0,0,0,4" Visibility="Collapsed">
+                        <Expander.Header>
+                            <TextBlock Text="Text" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="0,4,0,0">
+                            <TextBox x:Name="TextContent" Style="{StaticResource PropBox}"
+                 md:HintAssist.Hint="Text"
+                 AcceptsReturn="True" TextWrapping="Wrap"
+                 MinHeight="60" VerticalScrollBarVisibility="Auto"
+                 PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+
+                            <ComboBox x:Name="FontFamilyBox"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  Margin="3" FontSize="13" Padding="8,8" Foreground="White"
+                  md:HintAssist.Hint="Font"
+                  SelectionChanged="TextProps_Commit"/>
+
+                            <TextBox x:Name="FontSizeText" Style="{StaticResource PropBox}"
+                 md:HintAssist.Hint="Font size" md:TextFieldAssist.SuffixText="mm"
+                 PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+                        </StackPanel>
+                    </Expander>
 
                     <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
                             Margin="3,14,3,0"/>

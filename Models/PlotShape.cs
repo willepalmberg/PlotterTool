@@ -10,9 +10,11 @@ namespace PlotterTool.Models
         public string Shape = "rect";
         public float Radius = 0f;
         public float Rotation = 0f;
-        public string Text = "";
         public bool isPath = false;
+        public string Text = "";
         public bool isText = false;
+        public string FontFamily = "Arial";
+        public float FontSize = 12f;
         public List<PathPoint> points = new List<PathPoint>();
         public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();
@@ -72,7 +74,10 @@ namespace PlotterTool.Models
 
             if (isPath)
             {
-                builder.AddPoly(ToSKPoints(), true);
+                if (isText)
+                    foreach (var c in ToSKContours()) builder.AddPoly(c, true);
+                else
+                    builder.AddPoly(ToSKPoints(), true);
             }
             else
             {
@@ -141,6 +146,10 @@ namespace PlotterTool.Models
             isPath = isPath,
             baseW = baseW,
             baseH = baseH,
+            Text = Text,
+            isText = isText,
+            FontFamily = FontFamily,
+            FontSize = FontSize,
             points = points.Select(p => new PathPoint
             {
                 X = p.X,
@@ -189,6 +198,37 @@ namespace PlotterTool.Models
             {
                 Rotation = NormalizeAngle(-Rotation - 180f);
             }
+        }
+
+        public static ShapeObject? MergeParts(List<ShapeObject> parts)
+        {
+            if (parts.Count == 0) return null;
+
+            float minX = parts.Min(p => p.X), minY = parts.Min(p => p.Y);
+            float maxX = parts.Max(p => p.X + p.Width), maxY = parts.Max(p => p.Y + p.Height);
+
+            List<PathPoint> Shift(ShapeObject s, List<PathPoint> l) =>
+                l.Select(p => new PathPoint { X = p.X + s.X - minX, Y = p.Y + s.Y - minY }).ToList();
+
+            var r = new ShapeObject
+            {
+                isPath = true,
+                X = minX,
+                Y = minY,
+                Width = Math.Max(maxX - minX, 0.01f),
+                Height = Math.Max(maxY - minY, 0.01f),
+                points = Shift(parts[0], parts[0].points)
+            };
+            r.baseW = r.Width;
+            r.baseH = r.Height;
+
+            foreach (var h in parts[0].Holes) r.Holes.Add(Shift(parts[0], h));
+            for (int i = 1; i < parts.Count; i++)
+            {
+                r.Holes.Add(Shift(parts[i], parts[i].points));
+                foreach (var h in parts[i].Holes) r.Holes.Add(Shift(parts[i], h));
+            }
+            return r;
         }
 
         public static List<ShapeObject> FromContours(List<List<PathPoint>> input)

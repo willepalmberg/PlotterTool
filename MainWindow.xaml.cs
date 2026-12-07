@@ -60,6 +60,7 @@ namespace PlotterTool
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            FontFamilyBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).OrderBy(n => n).ToList();
             CenterView();
         }
 

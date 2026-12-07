@@ -1,6 +1,7 @@
 ﻿using Material.Icons;
 using PlotterTool.Models;
 using SkiaSharp;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -40,33 +41,120 @@ namespace PlotterTool
             CommitState();
         }
 
+
         private void AddTextShape(string text, float x, float y, float fontSize = 12f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
 
-            using var typeface = SKTypeface.FromFamilyName("Arial");
-            using var font = new SKFont(typeface, fontSize);
-            using var textPath = font.GetTextPath(text, SKPoint.Empty);
+            var t = BuildTextObject(text, "Arial", fontSize);
+            if (t == null) return;
+            t.X = x;
+            t.Y = y;
 
-            textPath.GetBounds(out var bounds);
-            if (bounds.Width <= 0 || bounds.Height <= 0) return;
-
-            using var placed = new SKPath();
-            textPath.Transform(SKMatrix.CreateTranslation(x - bounds.Left, y - bounds.Top), placed);
-
-            var contours = Flatten(placed)
-                .Select(c => SimplifyContour(c.Select(p => new SKPoint(p.X, p.Y)).ToArray(), 0.02f, true)
-                             .Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList())
-                .ToList();
-            var created = ShapeObject.FromContours(contours);
-
-            if (created.Count == 0) return;
-
-            ShapeObjects.AddRange(created);
-            SelectMany(created);
+            ShapeObjects.Add(t);
+            Select(t);
             UpdateExportButton();
             CommitState();
         }
+
+        private bool RebuildText(ShapeObject t)
+        {
+            var n = BuildTextObject(t.Text, t.FontFamily, t.FontSize);
+            if (n == null) return false;
+
+            float kx = t.Width / t.baseW, ky = t.Height / t.baseH;
+            var c = t.Center;
+
+            t.points = n.points;
+            t.Holes = n.Holes;
+            t.baseW = n.baseW;
+            t.baseH = n.baseH;
+            t.Width = n.Width * kx;
+            t.Height = n.Height * ky;
+            t.X = c.X - t.Width * t.Scale / 2f;
+            t.Y = c.Y - t.Height * t.Scale / 2f;
+            return true;
+        }
+
+
+        private static ShapeObject? BuildTextObject(string text, string family, float size)
+        {
+            var contours = BuildTextContours(text, family, size);
+            var merged = ShapeObject.MergeParts(ShapeObject.FromContours(contours));
+            if (merged == null) return null;
+
+            merged.isText = true;
+            merged.Text = text;
+            merged.FontFamily = family;
+            merged.FontSize = size;
+            return merged;
+        }
+
+
+
+        private static List<List<PathPoint>> BuildTextContours(string text, string family, float size)
+        {
+            using var typeface = SKTypeface.FromFamilyName(family) ?? SKTypeface.Default;
+            using var font = new SKFont(typeface, size);
+
+            var result = new List<List<PathPoint>>();
+            var lines = text.Replace("\r", "").Split('\n');
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Length == 0) continue;
+                float dy = i * font.Spacing;
+
+                using var linePath = font.GetTextPath(lines[i], SKPoint.Empty);
+                foreach (var c in Flatten(linePath))
+                {
+                    var simple = SimplifyContour(c.Select(p => new SKPoint(p.X, p.Y)).ToArray(), 0.02f, true);
+                    result.Add(simple.Select(p => new PathPoint { X = p.X, Y = p.Y + dy }).ToList());
+                }
+            }
+            return result;
+        }
+
+        private void TextProps_Commit(object sender, RoutedEventArgs e)
+        {
+            if (updatingTextPanel || selected == null || !selected.isText) return;
+            var t = selected;
+
+            string text = TextContent.Text;
+            string family = FontFamilyBox.SelectedItem as string ?? t.FontFamily;
+            float size = float.TryParse(FontSizeText.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var s) && s >= 1f
+                ? s : t.FontSize;
+
+            if (text == t.Text && family == t.FontFamily && size == t.FontSize) return;
+            if (string.IsNullOrWhiteSpace(text)) { RefreshTextPanel(); return; }
+
+            t.Text = text;
+            t.FontFamily = family;
+            t.FontSize = size;
+
+            if (RebuildText(t))
+            {
+                RequestRedraw();
+                CommitState();
+            }
+            RefreshTextPanel();
+        }
+
+        private bool updatingTextPanel;
+
+        private void RefreshTextPanel()
+        {
+            var t = (selectedSet.Count == 1 && selected != null && selected.isText) ? selected : null;
+            TextPanel.Visibility = t == null ? Visibility.Collapsed : Visibility.Visible;
+            if (t == null) return;
+
+            updatingTextPanel = true;
+            TextContent.Text = t.Text;
+            FontSizeText.Text = Fmt(t.FontSize);
+            FontFamilyBox.SelectedItem = t.FontFamily;
+            updatingTextPanel = false;
+        }
+
 
         private void AddRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("rect");
         private void AddRoundedRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("roundrect", 2);

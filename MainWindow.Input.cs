@@ -536,6 +536,7 @@ namespace PlotterTool
             }
 
             UpdatePropertiesPanel();
+            RefreshTextPanel();
             RequestRedraw();
         }
 
@@ -554,6 +555,7 @@ namespace PlotterTool
             }
 
             UpdatePropertiesPanel();
+            RefreshTextPanel();
             RequestRedraw();
         }
 
@@ -737,6 +739,18 @@ namespace PlotterTool
                 GcodeSlider.Value = GcodeSlider.Minimum;
 
             playTimer.Start();
+        }
+
+        private void TextProps_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+
+            // Shift+Enter inserts a new line in the text box
+            if (sender == TextContent && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
+
+            e.Handled = true;
+            TextProps_Commit(sender, e);
+            ShapeObjectLayer.Focus();        // leave the field so the canvas gets the keyboard back
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
