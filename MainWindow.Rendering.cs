@@ -73,7 +73,7 @@ namespace PlotterTool
         private readonly SKPaint paint = new()
         {
             Style = SKPaintStyle.Stroke,
-            IsAntialias = false,
+            IsAntialias = true,
         };
         private readonly SKPaint handleFillPaint = new()
         {
@@ -138,14 +138,7 @@ namespace PlotterTool
         private SKPathEffect? selectionDashEffect;
         private float selectionDashZoom = -1;
 
-        private int paintCount;
-        private DateTime lastPaintTime = DateTime.Now;
-        private long lastInputTimestamp;
-        private Stopwatch paintTimer = Stopwatch.StartNew();
-        private int paintFrames;
-
         private SKSurface? panSurface;
-        private SKImageInfo panSurfaceInfo;
 
         private SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
 
