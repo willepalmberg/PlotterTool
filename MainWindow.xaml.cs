@@ -1,16 +1,27 @@
 ﻿using Dark.Net;
-using System.Diagnostics;
+
+using Microsoft.Extensions.DependencyInjection;
+
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Threading;
 
+using FluentDialogs;
+using FluentDialogs.Services;
+using FluentDialogs.Models;
+using FluentDialogs.Abstractions;
+using FluentDialogs.Enums;
+
+using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 namespace PlotterTool
 {
-
     public partial class MainWindow : Window
     {
+        private readonly IMessageBoxService _dialogs = App.Services.GetRequiredService<IMessageBoxService>();
+        private bool _closeConfirmed;
+        private bool _confirming;
+
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
         private bool redrawRequested;
 
@@ -52,21 +63,53 @@ namespace PlotterTool
             CenterView();
         }
 
+
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
-            if (isDirty)
+            if (_closeConfirmed || !isDirty)
             {
-                var result = MessageBox.Show("You have unsaved changes. Save before closing?",
-                    "PlotterTool", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+                base.OnClosing(e);
+                return;
+            }
 
-                if (result == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+            e.Cancel = true;
+            if (_confirming) return;
+            _ = ConfirmCloseAsync();
+        }
+
+        private async Task ConfirmCloseAsync()
+        {
+            _confirming = true;
+            try
+            {
+                var result = await _dialogs.ShowAsync(new MessageBoxOptions
+                {
+                    Title = "PlotterTool",
+                    Message = "You have unsaved changes. Save before closing?",
+                    Icon = MessageBoxIcon.Warning,
+                    CustomButtons =
+                    [
+                        new() { Text = "Save",       Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
+                        new() { Text = "Don't save", Result = MessageBoxResult.No },
+                        new() { Text = "Cancel",     Result = MessageBoxResult.Cancel, IsCancel = true },
+                    ]
+                });
+
+                if (result == MessageBoxResult.Cancel) return;
+
                 if (result == MessageBoxResult.Yes)
                 {
                     SaveProject(this, new RoutedEventArgs());
-                    if (isDirty) { e.Cancel = true; return; }
+                    if (isDirty) return; 
                 }
+
+                _closeConfirmed = true;
+                Close();
             }
-            base.OnClosing(e);
+            finally
+            {
+                _confirming = false;
+            }
         }
     }
 }

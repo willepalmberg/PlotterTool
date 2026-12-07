@@ -1,4 +1,7 @@
 ﻿using Dark.Net;
+using FluentDialogs;
+using FluentDialogs.Enums;
+using Microsoft.Extensions.DependencyInjection;
 using System.IO;
 using System.Windows;
 
@@ -7,6 +10,8 @@ namespace PlotterTool
 
     public partial class App : Application
     {
+        public static IServiceProvider Services { get; private set; }
+
         public App()
         {
             DispatcherUnhandledException += (s, e) =>
@@ -19,7 +24,6 @@ namespace PlotterTool
             TaskScheduler.UnobservedTaskException += (s, e) =>
                 File.AppendAllText("crash.log", e.Exception + Environment.NewLine);
 
-
         }
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -27,6 +31,13 @@ namespace PlotterTool
             const Theme processTheme = Theme.Dark;
             IDarkNet darkNet = DarkNet.Instance;
             darkNet.SetCurrentProcessTheme(processTheme);
+
+            var services = new ServiceCollection();
+            services.AddFluentDialogs(options =>
+            {
+                options.DefaultPreset = MessageBoxTheme.Dark;
+            });
+            Services = services.BuildServiceProvider();
         }
 
     }
