@@ -13,7 +13,7 @@
         Title="PlotterTool"
         Width="1920" Height="1080" MinWidth="1100" MinHeight="650"
         WindowStartupLocation="CenterScreen" WindowState="Maximized"
-        Background="#323232">
+        Background="{DynamicResource MaterialDesignPaper}">
 
     <Window.Resources>
 
@@ -35,21 +35,21 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="36"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
 
         <Style x:Key="PropBox" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
             <Setter Property="Margin" Value="3"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="8,8"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
 
         </Style>
 
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
 
         <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -66,7 +66,7 @@
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
             <Setter Property="Background" Value="#FFEF5350"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
             <Setter Property="BorderBrush" Value="#FFEF5350"/>
             <Setter Property="Margin" Value="0,3"/>
             <Setter Property="FontSize" Value="14"/>
@@ -76,8 +76,9 @@
         <Style x:Key="SidebarCheck" TargetType="CheckBox" BasedOn="{StaticResource MaterialDesignCheckBox}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="0,3"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
+        
 
         <Style x:Key="StatusText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
@@ -86,6 +87,8 @@
             <Setter Property="Opacity" Value="0.8"/>
 
         </Style>
+        
+        
 
         <Style x:Key="ToolbarDivider" TargetType="Border">
             <Setter Property="Width" Value="1"/>
@@ -110,7 +113,10 @@
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
 
-                
+                <Button x:Name="OpenSettingsButton" Style="{StaticResource ToolButton}" Click="OpenSettingsClick"
+                    ToolTip="Open settings" IsEnabled="true">
+                    <materialIcons:MaterialIcon Kind="Settings"/>
+                </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}"/>
 
@@ -226,8 +232,8 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#FFFF5722"/>
-                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -239,7 +245,7 @@
 
             <Grid Grid.Column="1">
 
-                <Canvas x:Name="Workspace" Background="#FF191919" ClipToBounds="True">
+                <Canvas x:Name="Workspace" Background="{DynamicResource WorkspaceBrush}" ClipToBounds="True">
                     <Canvas x:Name="BuildPlate" Width="200" Height="200" Visibility="Hidden">
                         <Canvas.RenderTransform>
                             <TransformGroup>
@@ -299,7 +305,7 @@
                         <materialIcons:MaterialIcon Kind="SkipNext"/>
                     </Button>
 
-                    <Border Grid.Column="4" Margin="5,2" Background="#7F000000" CornerRadius="3">
+                    <Border Grid.Column="4" Margin="5,2" Background="{DynamicResource OverlayBrush}" CornerRadius="3">
                         <Slider x:Name="GcodeSlider" ValueChanged="GcodeSlider_ValueChanged"
                                 IsSnapToTickEnabled="True" TickFrequency="1"
                                 VerticalAlignment="Center" Margin="8,5"/>
@@ -492,9 +498,11 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
-                                <Border x:Name="Chip" Background="Black" CornerRadius="3" BorderBrush="White" Margin="4,4,0,4">
+                                <Border x:Name="Chip" Background="{DynamicResource ChipBrush}"
+                CornerRadius="3" Margin="4,4,0,4">
                                     <TextBlock x:Name="KeyText" Text="{Binding Key}"
-                               Style="{StaticResource StatusText}" Margin="8,0"/>
+                       Foreground="{DynamicResource ChipTextBrush}"
+                       Style="{StaticResource StatusText}" Margin="8,0"/>
                                 </Border>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource StatusText}" Margin="5,0,10,0"/>
                             </StackPanel>
@@ -504,7 +512,7 @@
                                     <Setter TargetName="KeyText" Property="Foreground" Value="White"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsModifier}" Value="False">
-                                    <Setter TargetName="Chip" Property="Background" Value="Black"/>
+                                    <Setter TargetName="Chip" Property="Background" Value="{DynamicResource ChipBrush}"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

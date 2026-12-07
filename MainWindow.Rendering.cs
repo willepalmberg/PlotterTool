@@ -148,6 +148,8 @@ namespace PlotterTool
         private SKSurface? panSurface;
         private SKImageInfo panSurfaceInfo;
 
+        private SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
+
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         private void ShapeObjectLayer_PaintSurface(
             object sender, SKPaintSurfaceEventArgs e)
@@ -157,7 +159,7 @@ namespace PlotterTool
             int pw = e.Info.Width;
             int ph = e.Info.Height;
 
-            canvas.Clear(new SKColor(0x19, 0x19, 0x19));
+            canvas.Clear(clearColor);
 
             try
             {
@@ -180,6 +182,10 @@ namespace PlotterTool
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
+
+            bool dark = ThemeService.IsDark(AppSettings.Current);
+            var gridColor = dark ? new SKColor(255, 255, 255, 25) : new SKColor(0, 0, 0, 30);
+            var shapeColor = dark ? SKColors.White : new SKColor(33, 33, 33);
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);

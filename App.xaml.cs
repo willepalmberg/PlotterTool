@@ -28,7 +28,7 @@ namespace PlotterTool
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            const Theme processTheme = Theme.Dark;
+            const Theme processTheme = Theme.Auto;
             IDarkNet darkNet = DarkNet.Instance;
             darkNet.SetCurrentProcessTheme(processTheme);
 

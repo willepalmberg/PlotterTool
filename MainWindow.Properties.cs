@@ -161,5 +161,11 @@ namespace PlotterTool
             :   selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}") 
             :   $"Selected: {selectedSet.Count} objects";
 
+        private void OpenSettingsClick(object sender, RoutedEventArgs e)
+        {
+            var settingsWindow = new SettingsWindow();
+            settingsWindow.Owner = this;
+            settingsWindow.ShowDialog();
+        }
     }
 }
