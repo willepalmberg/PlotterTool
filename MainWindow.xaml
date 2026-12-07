@@ -109,6 +109,16 @@
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="6,4"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
+
+                
+
+                <Border Style="{StaticResource ToolbarDivider}"/>
+
+                <Button x:Name="NewButton" Style="{StaticResource ToolButton}" Click="NewProject"
+                    ToolTip="New project (Ctrl+N)" IsEnabled="true">
+                    <materialIcons:MaterialIcon Kind="FilePlus"/>
+                </Button>
+
                 <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" Click="SaveProject"
                     ToolTip="Save project (Ctrl+S)" IsEnabled="true">
                     <materialIcons:MaterialIcon Kind="ContentSave"/>
@@ -332,6 +342,36 @@
                                          LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
                             </UniformGrid>
 
+                            <Expander x:Name="TextPanel" IsExpanded="True" Margin="0,0,0,4" Visibility="Collapsed">
+                                <Expander.Header>
+                                    <TextBlock Text="Text" Style="{StaticResource SectionHeader}"/>
+                                </Expander.Header>
+
+                                <StackPanel Margin="0,4,0,0">
+                                    <TextBox x:Name="TextContent" Style="{StaticResource PropBox}"
+                                        md:HintAssist.Hint="Text"
+                                        AcceptsReturn="True" TextWrapping="Wrap"
+                                        MinHeight="60" VerticalScrollBarVisibility="Auto"
+                                        PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+
+                                    <ComboBox x:Name="FontFamilyBox"
+                                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                          Margin="3" FontSize="13" Padding="8,8" Foreground="White"
+                                          md:HintAssist.Hint="Font"
+                                          SelectionChanged="TextProps_Commit">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBox x:Name="FontSizeText" Style="{StaticResource PropBox}"
+                                        md:HintAssist.Hint="Font size" md:TextFieldAssist.SuffixText="mm"
+                                        PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+                                </StackPanel>
+                            </Expander>
+
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <ToggleButton x:Name="LockAspectToggle" Style="{StaticResource ToolToggle}"
                                               ToolTip="Lock aspect ratio">
@@ -423,29 +463,7 @@
                                     Click="ExportGcode_Clicked" IsEnabled="False"/>
                         </StackPanel>
                     </Expander>
-                    <Expander x:Name="TextPanel" IsExpanded="True" Margin="0,0,0,4" Visibility="Collapsed">
-                        <Expander.Header>
-                            <TextBlock Text="Text" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="0,4,0,0">
-                            <TextBox x:Name="TextContent" Style="{StaticResource PropBox}"
-                 md:HintAssist.Hint="Text"
-                 AcceptsReturn="True" TextWrapping="Wrap"
-                 MinHeight="60" VerticalScrollBarVisibility="Auto"
-                 PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
-
-                            <ComboBox x:Name="FontFamilyBox"
-                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  Margin="3" FontSize="13" Padding="8,8" Foreground="White"
-                  md:HintAssist.Hint="Font"
-                  SelectionChanged="TextProps_Commit"/>
-
-                            <TextBox x:Name="FontSizeText" Style="{StaticResource PropBox}"
-                 md:HintAssist.Hint="Font size" md:TextFieldAssist.SuffixText="mm"
-                 PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
-                        </StackPanel>
-                    </Expander>
+                    
 
                     <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
                             Margin="3,14,3,0"/>
@@ -494,7 +512,7 @@
                 </ItemsControl>
 
             </StackPanel>
-        </Border>
 
+        </Border>
     </Grid>
 </Window>

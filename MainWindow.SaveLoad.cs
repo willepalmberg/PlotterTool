@@ -2,6 +2,13 @@
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using FluentDialogs;
+using FluentDialogs.Services;
+using FluentDialogs.Models;
+using FluentDialogs.Abstractions;
+using FluentDialogs.Enums;
+
+using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 
 namespace PlotterTool
@@ -26,10 +33,37 @@ namespace PlotterTool
             WriteIndented = false
         };
 
-        public void SaveProject(object sender, RoutedEventArgs e) => Save(saveAs: false);
-        public void SaveProjectAs(object sender, RoutedEventArgs e) => Save(saveAs: true);
+        // Event-handler wrappers (async void is fine for handlers only)
+        public async void SaveProject(object sender, RoutedEventArgs e) => await SaveAsync(saveAs: false);
+        public async void NewProject(object sender, RoutedEventArgs e) => await NewAsync();
+        public async void SaveProjectAs(object sender, RoutedEventArgs e) => await SaveAsync(saveAs: true);
 
-        private void Save(bool saveAs)
+        private async Task NewAsync(bool confirmDiscard = true)
+        {
+            if (confirmDiscard && !await ConfirmDiscardChangesAsync()) return;
+
+            Select(null);
+            selectionHistory.Clear();
+            ClearGcodePreview();
+            BuildPlate.Width = 200;
+            BuildPlate.Height = 200;
+            WorkspaceBorder.Width = 202;
+            WorkspaceBorder.Height = 202;
+            BedWidth.Text = "200";
+            BedHeight.Text = "200";
+            origin = "OriginTopLeft";
+            if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
+            ShapeObjects.Clear();
+            EditorMode();
+            UpdateExportButton();
+            CommitState();
+            RequestRedraw();
+            savePath = null;
+            currentFile = null;
+            SetDirty(false);
+        }
+
+        private async Task<bool> SaveAsync(bool saveAs)
         {
             string? path = currentFile;
 
@@ -42,7 +76,7 @@ namespace PlotterTool
                     AddExtension = true,
                     Filter = "PlotterTool project (*.ptproject)|*.ptproject"
                 };
-                if (dlg.ShowDialog() != true) return;
+                if (dlg.ShowDialog() != true) return false;
                 path = dlg.FileName;
             }
 
@@ -59,15 +93,21 @@ namespace PlotterTool
 
                 currentFile = path;
                 SetDirty(false);
+                return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Could not save project:\n{ex.Message}", "Save failed",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                await _dialogs.ShowAsync(new MessageBoxOptions
+                {
+                    Title = "Save failed",
+                    Message = $"Could not save project:\n{ex.Message}",
+                    Icon = MessageBoxIcon.Error
+                });
+                return false;
             }
         }
 
-        public void LoadProject(object sender, RoutedEventArgs e)
+        public async void LoadProject(object sender, RoutedEventArgs e)
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
@@ -76,7 +116,7 @@ namespace PlotterTool
             };
 
             if (dlg.ShowDialog() != true) return;
-            if (!ConfirmDiscardChanges()) return;
+            if (!await ConfirmDiscardChangesAsync()) return;
 
             try
             {
@@ -112,32 +152,39 @@ namespace PlotterTool
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Could not load project:\n{ex.Message}", "Load failed",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                await _dialogs.ShowAsync(new MessageBoxOptions
+                {
+                    Title = "Load failed",
+                    Message = $"Could not load project:\n{ex.Message}",
+                    Icon = MessageBoxIcon.Error
+                });
             }
         }
 
-        private bool ConfirmDiscardChanges()
+        private async Task<bool> ConfirmDiscardChangesAsync()
         {
             if (!isDirty) return true;
 
             string name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
-            var result = MessageBox.Show(
-                $"Do you want to save changes to {name}?",
-                "PlotterTool",
-                MessageBoxButton.YesNoCancel,
-                MessageBoxImage.Warning);
-
-            switch (result)
+            var result = await _dialogs.ShowAsync(new MessageBoxOptions
             {
-                case MessageBoxResult.Yes:
-                    Save(saveAs: false);
-                    return !isDirty; 
-                case MessageBoxResult.No:
-                    return true;
-                default:
-                    return false; 
-            }
+                Title = "PlotterTool",
+                Message = $"Do you want to save changes to {name}?",
+                Icon = MessageBoxIcon.Warning,
+                CustomButtons =
+                [
+                    new() { Text = "Save",       Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
+                    new() { Text = "Don't save", Result = MessageBoxResult.No },
+                    new() { Text = "Cancel",     Result = MessageBoxResult.Cancel, IsCancel = true },
+                ]
+            });
+
+            return result switch
+            {
+                MessageBoxResult.Yes => await SaveAsync(saveAs: false),
+                MessageBoxResult.No => true,
+                _ => false
+            };
         }
 
         private void SetDirty(bool value)
