@@ -16,7 +16,6 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
-        private bool isLowQualityRendering = false;
         private const float PanRenderScale = 0.5f;
 
 

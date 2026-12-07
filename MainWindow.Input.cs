@@ -176,8 +176,6 @@ namespace PlotterTool
 
             isDragging = false;
 
-            isLowQualityRendering = false;
-
             ShapeObjectLayer.ReleaseMouseCapture();
 
             RequestRedraw();
@@ -380,11 +378,6 @@ namespace PlotterTool
                 pan.Y += (float)(current.Y - startPoint.Y);
 
                 startPoint = current;
-
-                if (!isLowQualityRendering)
-                {
-                    isLowQualityRendering = true;
-                }
 
                 ApplyView();
                 return;
