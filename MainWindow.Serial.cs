@@ -25,16 +25,16 @@ namespace PlotterTool
             BaudBox.SetValue(ComboBox.SelectedValueProperty, baudRate);
         }
 
-        private void Connect_Click(object sender, RoutedEventArgs e) {} 
-        private void ConsoleInput_KeyDown(object sender, KeyEventArgs e) {} 
-        private void GoToZero_Click(object sender, RoutedEventArgs e) {}
+        private void Connect_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void ConsoleInput_KeyDown(object sender, KeyEventArgs e) { } //TODO
+        private void GoToZero_Click(object sender, RoutedEventArgs e) { }//TODO
         private void SetZero_Click(object sender, RoutedEventArgs e) { }
-        private void Home_Click(object sender, RoutedEventArgs e) {} 
-        private void Jog_Click(object sender, RoutedEventArgs e) { }
-        private void MachineSetting_Changed(object sender, RoutedEventArgs e) { }
-        private void PenDown_Click(object sender, RoutedEventArgs e) { }
-        private void PenUp_Click(object sender, RoutedEventArgs e) { }
-        private void PortBox_DropDownOpened(object? sender, EventArgs e) { }
+        private void Home_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void Jog_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void MachineSetting_Changed(object sender, RoutedEventArgs e) { } //TODO
+        private void PenDown_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void PenUp_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void PortBox_DropDownOpened(object? sender, EventArgs e) { } //TODO
         private void RefreshPorts_Click(object sender, RoutedEventArgs e) => UpdateSerialPorts();
 
         private void UpdateSerialPorts()
@@ -55,9 +55,9 @@ namespace PlotterTool
             PortBox.ItemsSource = portList;
         }
 
-        private void RunGcode_Click(object sender, RoutedEventArgs e) { }
-        private void Stop_Click(object sender, RoutedEventArgs e) { }
-        private void PauseResume_Click(object sender, RoutedEventArgs e) { }
-        private void Unlock_Click(object sender, RoutedEventArgs e) { }
+        private void RunGcode_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void Stop_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void PauseResume_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void Unlock_Click(object sender, RoutedEventArgs e) { } //TODO
     }
 }

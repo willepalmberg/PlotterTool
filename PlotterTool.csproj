@@ -16,14 +16,14 @@
   <ItemGroup>
     <PackageReference Include="DarkNet" Version="2.3.0" />
     <PackageReference Include="FluentDialogs.Wpf" Version="2.1.1" />
-    <PackageReference Include="Material.Icons.WPF" Version="3.0.2" />
-    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+    <PackageReference Include="Material.Icons.WPF" Version="3.0.3-nightly.3" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.4.1-ci1521" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.29648.1000-preview" />
     <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
     <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
-    <PackageReference Include="SkiaSharp" Version="4.158.0" />
-    <PackageReference Include="SkiaSharp.Views.WPF" Version="4.158.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
     <PackageReference Include="System.IO.Ports" Version="11.0.0" />
     <PackageReference Include="System.Management" Version="11.0.0" />
     <PackageReference Include="ZenCNC.STEAM" Version="0.1.7" />
