@@ -395,7 +395,7 @@
 
                     <Expander IsExpanded="True" Margin="0,0,0,4">
                         <Expander.Header>
-                            <TextBlock Text="Machine" Style="{StaticResource SectionHeader}"/>
+                            <TextBlock Text="Machine Settings" Style="{StaticResource SectionHeader}"/>
                         </Expander.Header>
 
                         <StackPanel Margin="0,4,0,0">
@@ -434,6 +434,125 @@
                                     </Grid>
                                 </Border>
                             </Grid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="Machine control" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="3,4,3,0">
+
+                            <!-- Connection -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="PortBox"
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                      Margin="0,3,3,3" FontSize="13" Padding="8,8"
+                      Foreground="{DynamicResource MaterialDesignBody}"
+                      md:HintAssist.Hint="Port"
+                      DropDownOpened="PortBox_DropDownOpened"/>
+                                <Button Grid.Column="1" Style="{StaticResource ToolButton}"
+                    Click="RefreshPorts_Click" ToolTip="Refresh ports">
+                                    <materialIcons:MaterialIcon Kind="Refresh"/>
+                                </Button>
+                            </Grid>
+
+                            <ComboBox x:Name="BaudBox"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  Margin="0,3" FontSize="13" Padding="8,8"
+                  Foreground="{DynamicResource MaterialDesignBody}"
+                  md:HintAssist.Hint="Baud rate"/>
+
+                            <Button x:Name="ConnectButton" Content="Connect"
+                Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
+
+                            <TextBlock x:Name="MachineStatusText" Text="Disconnected"
+                   Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
+
+                            <!-- Everything below is enabled only while connected -->
+                            <StackPanel x:Name="MachinePanel" IsEnabled="False">
+
+                                <UniformGrid Columns="2">
+                                    <TextBox x:Name="JogStepText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Jog step" md:TextFieldAssist.SuffixText="mm"
+                         LostFocus="MachineSetting_Changed"/>
+                                    <TextBox x:Name="JogFeedText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Feed" md:TextFieldAssist.SuffixText="mm/min"
+                         LostFocus="MachineSetting_Changed"/>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="3" HorizontalAlignment="Center" Margin="0,6,0,0">
+                                    <Border/>
+                                    <Button Style="{StaticResource ToolButton}" Tag="0,1" Click="Jog_Click" ToolTip="Jog Y+">
+                                        <materialIcons:MaterialIcon Kind="ArrowUp"/>
+                                    </Button>
+                                    <Border/>
+                                    <Button Style="{StaticResource ToolButton}" Tag="-1,0" Click="Jog_Click" ToolTip="Jog X-">
+                                        <materialIcons:MaterialIcon Kind="ArrowLeft"/>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Click="GoToZero_Click" ToolTip="Go to work zero">
+                                        <materialIcons:MaterialIcon Kind="Target"/>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Tag="1,0" Click="Jog_Click" ToolTip="Jog X+">
+                                        <materialIcons:MaterialIcon Kind="ArrowRight"/>
+                                    </Button>
+                                    <Border/>
+                                    <Button Style="{StaticResource ToolButton}" Tag="0,-1" Click="Jog_Click" ToolTip="Jog Y-">
+                                        <materialIcons:MaterialIcon Kind="ArrowDown"/>
+                                    </Button>
+                                    <Border/>
+                                </UniformGrid>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                    <Button Style="{StaticResource ToolButton}" Click="Home_Click" ToolTip="Home ($H)">
+                                        <materialIcons:MaterialIcon Kind="Home"/>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Click="Unlock_Click" ToolTip="Unlock ($X)">
+                                        <materialIcons:MaterialIcon Kind="LockOpenVariant"/>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Click="SetZero_Click" ToolTip="Set current position as zero">
+                                        <materialIcons:MaterialIcon Kind="Crosshairs"/>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Pen -->
+                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                    <TextBox x:Name="PenUpText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Pen up command" LostFocus="MachineSetting_Changed"/>
+                                    <TextBox x:Name="PenDownText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Pen down command" LostFocus="MachineSetting_Changed"/>
+                                </UniformGrid>
+                                <UniformGrid Columns="2">
+                                    <Button Content="Pen up" Style="{StaticResource SidebarButton}" Margin="3,3" Click="PenUp_Click"/>
+                                    <Button Content="Pen down" Style="{StaticResource SidebarButton}" Margin="3,3" Click="PenDown_Click"/>
+                                </UniformGrid>
+
+                                <!-- Run -->
+                                <Button x:Name="RunButton" Content="Send G-code to machine"
+                    Style="{StaticResource PrimaryButton}" Margin="3,10,3,3" Click="RunGcode_Click"/>
+                                <UniformGrid Columns="2">
+                                    <Button x:Name="PauseResumeButton" Content="Pause"
+                        Style="{StaticResource SidebarButton}" Margin="3,3" Click="PauseResume_Click"/>
+                                    <Button Content="Stop" Style="{StaticResource DangerButton}"
+                        Margin="3,3" Click="Stop_Click"/>
+                                </UniformGrid>
+                                <ProgressBar x:Name="StreamProgress" Margin="3,6" Minimum="0" Maximum="1" Value="0"/>
+
+                                <!-- Console -->
+                                <TextBox x:Name="ConsoleLog" Style="{StaticResource PropBox}"
+                     IsReadOnly="True" FontFamily="Consolas" FontSize="11" Height="130"
+                     TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     md:HintAssist.Hint="Console"/>
+                                <TextBox x:Name="ConsoleInput" Style="{StaticResource PropBox}"
+                     md:HintAssist.Hint="Send command (Enter)"
+                     PreviewKeyDown="ConsoleInput_KeyDown"/>
+                            </StackPanel>
                         </StackPanel>
                     </Expander>
 

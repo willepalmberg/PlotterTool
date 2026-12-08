@@ -24,6 +24,9 @@
     <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
     <PackageReference Include="SkiaSharp" Version="4.158.0" />
     <PackageReference Include="SkiaSharp.Views.WPF" Version="4.158.0" />
+    <PackageReference Include="System.IO.Ports" Version="11.0.0" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="ZenCNC.STEAM" Version="0.1.7" />
     <Resource Include="Assets\PlotterToolLogo.png" />
     <Resource Include="Assets\favicon.ico" />
     <Resource Include="Assets\PlotterToolSplash.png" />

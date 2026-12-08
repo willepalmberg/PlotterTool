@@ -56,6 +56,7 @@ namespace PlotterTool
             InitPlayback();
             InitUndoRedo();
             InitHotKeys();
+            InitMachineControl();
 
             AppSettings s = new();
             ThemeService.Apply(s);
