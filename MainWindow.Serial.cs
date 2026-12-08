@@ -7,7 +7,6 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 
 
@@ -25,7 +24,7 @@ namespace PlotterTool
             BaudBox.SetValue(ComboBox.SelectedValueProperty, baudRate);
         }
 
-        private void Connect_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void Connect_Click(object sender, RoutedEventArgs e) { } 
         private void ConsoleInput_KeyDown(object sender, KeyEventArgs e) { } //TODO
         private void GoToZero_Click(object sender, RoutedEventArgs e) { }//TODO
         private void SetZero_Click(object sender, RoutedEventArgs e) { }
