@@ -153,8 +153,8 @@ namespace PlotterTool
         private async void Connect_Click(object sender, RoutedEventArgs e) => await ConnectMachine();
         
         private void ConsoleInput_KeyDown(object sender, KeyEventArgs e) { } //TODO
-        private void GoToZero_Click(object sender, RoutedEventArgs e) { }//TODO
-        private void SetZero_Click(object sender, RoutedEventArgs e) { }
+        private void GoToZero_Click(object sender, RoutedEventArgs e) { } //TODO
+        private void SetZero_Click(object sender, RoutedEventArgs e) { } //TODO
         private void Home_Click(object sender, RoutedEventArgs e) { } //TODO
         private void Jog_Click(object sender, RoutedEventArgs e) { } //TODO
         private void MachineSetting_Changed(object sender, RoutedEventArgs e) { } //TODO
