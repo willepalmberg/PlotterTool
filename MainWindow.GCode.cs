@@ -214,7 +214,7 @@ namespace PlotterTool
                 if (tp == null || tp.Segments.Count == 0) continue;
 
                 var startM = ToMachine(tp.Start);
-                sb.AppendLine($"G0 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
+                sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
                 sb.AppendLine(penDownCommand + " ; Pen Down");
 
                 SKPoint curWorld = tp.Start;
@@ -226,7 +226,7 @@ namespace PlotterTool
 
                     if (!seg.IsArc)
                     {
-                        sb.AppendLine($"G1 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
+                        sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
                     }
                     else
                     {
