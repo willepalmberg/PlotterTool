@@ -1,95 +1,69 @@
-﻿using Dark.Net;
-using FluentDialogs.Abstractions;
-using FluentDialogs.Enums;
-using MaterialDesignThemes.Wpf;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Win32;
-using System.Runtime.InteropServices;
-using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using DarkNetTheme = Dark.Net.Theme;   // MaterialDesignThemes.Wpf also has a Theme type
+﻿using SkiaSharp;
+using SkiaSharp.Views.WPF;   // Color.ToSKColor()
 
 namespace PlotterTool
 {
-    public static class ThemeService
+    public partial class MainWindow
     {
-        public static bool IsDark(AppSettings s) => s.Mode switch
-        {
-            "Light" => false,
-            "Dark" => true,
-            _ => !WindowsUsesLightTheme()
-        };
+        private SKColor shapeColor = SKColors.Cyan;
+        private SKColor selectedColor = SKColors.Red;
 
-        private static bool WindowsUsesLightTheme()
+        // Call once from the constructor, right after InitializeComponent()
+        private void InitTheme()
         {
-            try
-            {
-                using var key = Registry.CurrentUser.OpenSubKey(
-                    @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-                return key?.GetValue("AppsUseLightTheme") is not int v || v != 0;
-            }
-            catch { return true; }
+            ThemeService.Attach(this);
+            AppSettings.Changed += OnSettingsChanged;
+            ThemeService.Apply(AppSettings.Current);   // raises Changed -> ApplyCanvasTheme
         }
 
-        private static Color ParseColor(string hex) => (Color)ColorConverter.ConvertFromString(hex);
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-
-        // Safe on windows that are already open (unlike Dark.Net's SetWindowThemeWpf)
-        public static void SetTitleBarDark(Window w, bool dark)
+        private void OnSettingsChanged()
         {
-            var hwnd = new WindowInteropHelper(w).Handle;
-            if (hwnd == IntPtr.Zero) return;               // window not created yet
-            int v = dark ? 1 : 0;
-            DwmSetWindowAttribute(hwnd, 20, ref v, sizeof(int));   // DWMWA_USE_IMMERSIVE_DARK_MODE
+            Dispatcher.Invoke(() =>
+            {
+                ApplyCanvasTheme();
+                RequestRedraw();
+            });
         }
 
-        public static void Apply(AppSettings s)
+        // Skia does not use WPF resources, so its colours have to be pushed in manually
+        private void ApplyCanvasTheme()
         {
-            bool dark = IsDark(s);
-            var primary = ParseColor(s.PrimaryColor);
-            var secondary = ParseColor(s.SecondaryColor);
+            var s = ThemeService.Applied;
+            bool dark = ThemeService.IsDark(s);
+            var primary = ThemeService.Primary(s).ToSKColor();
+            var secondary = ThemeService.Secondary(s).ToSKColor();
 
-            // Material Design
-            var palette = new PaletteHelper();
-            var theme = palette.GetTheme();
-            theme.SetBaseTheme(dark ? BaseTheme.Dark : BaseTheme.Light);
-            theme.SetPrimaryColor(primary);
-            theme.SetSecondaryColor(secondary);
-            palette.SetTheme(theme);
+            // Background, bed and grid
+            clearColor = dark ? new SKColor(0x19, 0x19, 0x19) : new SKColor(0xE6, 0xE6, 0xE6);
+            bedBorderPaint.Color = dark ? new SKColor(0x50, 0x50, 0x50) : new SKColor(0x9E, 0x9E, 0x9E);
+            gridMinorPaint.Color = dark ? new SKColor(0x5A, 0x5A, 0x5A) : new SKColor(0xCC, 0xCC, 0xCC);
+            gridMajorPaint.Color = dark ? new SKColor(0xBF, 0xBF, 0xBF) : new SKColor(0x8A, 0x8A, 0x8A);
 
-            // Colours the XAML uses that Material Design doesn't provide
-            var res = Application.Current.Resources;
-            SolidColorBrush B(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
+            // Shapes: selection uses the primary (accent) colour
+            shapeColor = dark ? SKColors.Cyan : new SKColor(0x00, 0x6E, 0x8C);
+            selectedColor = primary;
 
-            res["WorkspaceBrush"] = B(dark ? "#191919" : "#E6E6E6");   // canvas behind the plate
-            res["OverlayBrush"] = B(dark ? "#7F000000" : "#B3FFFFFF"); // playback slider backdrop
-            res["ChipBrush"] = B(dark ? "#000000" : "#D0D0D0");     // key hint chips
-            res["ChipTextBrush"] = B(dark ? "#FFFFFF" : "#212121");     // text on those chips
+            // Selection UI (handles, marquee, multi-select frame) uses the secondary colour
+            border.Color = secondary;
+            dash.Color = secondary;
+            fill.Color = secondary.WithAlpha(40);
+            handleOutlinePaint.Color = secondary;
+            handleStemPaint.Color = secondary;
+            handleFillPaint.Color = SKColors.White;
 
-            // Process-wide theme (context menus, scrollbars, etc.)
-            DarkNet.Instance.SetCurrentProcessTheme(
-                s.Mode == "Light" ? DarkNetTheme.Light
-                : s.Mode == "System" ? DarkNetTheme.Auto
-                : DarkNetTheme.Dark);
+            // Origin marker
+            originPaintCenter.Color = dark ? SKColors.White : new SKColor(0x21, 0x21, 0x21);
 
-            // Title bars of windows that are already open
-            if (Application.Current != null)
-                foreach (Window w in Application.Current.Windows)
-                    SetTitleBarDark(w, dark);
+            // G-code preview
+            drawPaint.Color = dark ? SKColors.Red : new SKColor(0xD3, 0x2F, 0x2F);
+            travelPaint.Color = dark ? SKColors.Blue : new SKColor(0x15, 0x65, 0xC0);
+            penPaint.Color = dark ? SKColors.LightCyan : new SKColor(0x00, 0x83, 0x8F);
 
-            // FluentDialogs (message boxes)
-            try
-            {
-                var fluent = App.Services.GetRequiredService<IFluentDialogThemeService>();
-                fluent.ApplyPreset(dark ? MessageBoxTheme.Dark : MessageBoxTheme.Light);
-                fluent.SetAccentColor(primary);
-            }
-            catch { /* services not ready yet */ }
-
-            AppSettings.RaiseChanged();
+            // Anti-aliasing setting (grid paints stay aliased on purpose)
+            foreach (var p in new[] { paint, drawPaint, travelPaint, penPaint, border, dash,
+                                      bedBorderPaint, handleFillPaint, handleOutlinePaint,
+                                      handleStemPaint, originPaintX, originPaintY, originPaintCenter })
+                p.IsAntialias = s.AntiAlias;
         }
     }
 }

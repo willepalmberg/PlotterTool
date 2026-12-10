@@ -49,17 +49,13 @@ namespace PlotterTool
         {
             InitializeComponent();
 
-            DarkNet.Instance.SetWindowThemeWpf(this, Theme.Dark);
-
             CompositionTarget.Rendering += OnRendering;
+            InitTheme();
 
             InitPlayback();
             InitUndoRedo();
             InitHotKeys();
             InitMachineControl();
-
-            AppSettings s = new();
-            ThemeService.Apply(s);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -120,6 +116,26 @@ namespace PlotterTool
             {
                 _confirming = false;
             }
+        }
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            drawPaint.Dispose();
+            travelPaint.Dispose();
+            penPaint.Dispose();
+            doneDrawBuilder.Dispose();
+            doneTravelBuilder.Dispose();
+            doneDraw?.Dispose();
+            doneTravel?.Dispose();
+            gridMinorPaint.Dispose();
+            gridMajorPaint.Dispose();
+            bedBorderPaint.Dispose();
+            gridMinorPath?.Dispose();
+            gridMajorPath?.Dispose();
+            AppSettings.Changed -= OnSettingsChanged;
+            CompositionTarget.Rendering -= OnRendering;
+            panSurface?.Dispose();
+            panSurface = null;
         }
     }
 }

@@ -7,7 +7,6 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-
         // ───────────────────────── Keybindings ─────────────────────────
         //  Ctrl+Z                Undo
         //  Ctrl+Y / Ctrl+Shift+Z Redo
@@ -18,7 +17,6 @@ namespace PlotterTool
         //  Piltangenter          Flytta 1 mm  (Shift = 10 mm, Ctrl = 0.1 mm)
         //  Ctrl+Shift+H / V      Flip horisontellt / vertikalt
         //  Ctrl+0                Centrera vyn
-
 
         private sealed class UndoState
         {

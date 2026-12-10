@@ -16,7 +16,6 @@ namespace PlotterTool
         private float HandleHalf => HandleScreenSize / 2f / zoom;
         private const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
-        private const float PanRenderScale = 0.5f;
 
 
         private readonly SKPaint drawPaint = new()
@@ -176,8 +175,8 @@ namespace PlotterTool
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
             bool dark = ThemeService.IsDark(AppSettings.Current);
-            var gridColor = dark ? new SKColor(255, 255, 255, 25) : new SKColor(0, 0, 0, 30);
-            var shapeColor = dark ? SKColors.White : new SKColor(33, 33, 33);
+            var gridColor = dark ? new SKColor(200, 200, 200, 25) : new SKColor(0, 0, 0, 30);
+            var shapeColor = dark ? SKColors.Cyan : new SKColor(33, 33, 33);
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -190,7 +189,7 @@ namespace PlotterTool
             foreach (var r in ShapeObjects)
             {
                 bool isSel = selectedSet.Contains(r);
-                paint.Color = isSel ? SKColors.Red : SKColors.Cyan;
+                paint.Color = isSel ? selectedColor : shapeColor;
                 paint.StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f);
 
                 var center = r.Center;
@@ -207,7 +206,7 @@ namespace PlotterTool
                 {
                     using var textPaint = new SKPaint
                     {
-                        Color = isSel ? SKColors.Red : SKColors.Cyan,
+                        Color = isSel ? selectedColor : shapeColor,
                         IsAntialias = true,
                     };
                     canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
@@ -282,6 +281,10 @@ namespace PlotterTool
             if(ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
+
+            bool dark = ThemeService.IsDark(AppSettings.Current);
+            var gridColor = dark ? new SKColor(200, 200, 200, 25) : new SKColor(0, 0, 0, 30);
+            var shapeColor = dark ? SKColors.White : new SKColor(33, 33, 33);
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -525,26 +528,6 @@ namespace PlotterTool
             Controls.Visibility = Visibility.Visible;
             HighlightGcodeLine();
             CenterView();
-        }
-
-        protected override void OnClosed(EventArgs e)
-        {
-            base.OnClosed(e);
-            drawPaint.Dispose();
-            travelPaint.Dispose();
-            penPaint.Dispose();
-            doneDrawBuilder.Dispose();
-            doneTravelBuilder.Dispose();
-            doneDraw?.Dispose();
-            doneTravel?.Dispose();
-            gridMinorPaint.Dispose();
-            gridMajorPaint.Dispose();
-            bedBorderPaint.Dispose();
-            gridMinorPath?.Dispose();
-            gridMajorPath?.Dispose();
-            CompositionTarget.Rendering -= OnRendering;
-            panSurface?.Dispose();
-            panSurface = null;
         }
 
         private sealed class PathCache

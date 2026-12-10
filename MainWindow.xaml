@@ -232,7 +232,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryButtonBackground}"/>
                                             <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
@@ -362,7 +362,8 @@
 
                                     <ComboBox x:Name="FontFamilyBox"
                                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                          Margin="3" FontSize="13" Padding="8,8" Foreground="White"
+                                          Margin="3" FontSize="13" Padding="8,8" Foreground="{DynamicResource MaterialDesignBody}"
+
                                           md:HintAssist.Hint="Font"
                                           SelectionChanged="TextProps_Commit">
                                         <ComboBox.ItemTemplate>
