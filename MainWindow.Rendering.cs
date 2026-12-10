@@ -512,8 +512,7 @@ namespace PlotterTool
             RequestRedraw();
             GcodeTextColumn.Width = new GridLength(0);
             Controls.Visibility = Visibility.Hidden;
-            if (c)
-                CenterView();
+            if (c) CenterView();
         }
 
         private void GcodeMode()
@@ -527,7 +526,6 @@ namespace PlotterTool
             GcodeTextColumn.Width = new GridLength(320);
             Controls.Visibility = Visibility.Visible;
             HighlightGcodeLine();
-            CenterView();
         }
 
         private sealed class PathCache

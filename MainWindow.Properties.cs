@@ -128,8 +128,6 @@ namespace PlotterTool
 
                 UpdatePropertiesPanel();
             }
-
-            CenterView();
         }
 
         private void Commit_BedSize(object sender, RoutedEventArgs e)

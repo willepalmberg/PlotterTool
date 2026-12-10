@@ -45,8 +45,6 @@ namespace PlotterTool
 
                 RequestRedraw();
                 PreviewGcodeCheckbox.IsChecked = true;
-
-                CenterView();
             }
             catch (Exception ex)
             {
