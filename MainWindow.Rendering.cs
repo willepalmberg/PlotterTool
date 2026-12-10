@@ -505,7 +505,7 @@ namespace PlotterTool
             canvas.Restore();
         }
 
-        private void EditorMode(bool c = true)
+        private void EditorMode(bool c = false)
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
