@@ -26,7 +26,6 @@
     <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
     <PackageReference Include="System.IO.Ports" Version="11.0.0" />
     <PackageReference Include="System.Management" Version="11.0.0" />
-    <PackageReference Include="ZenCNC.STEAM" Version="0.1.7" />
     <Resource Include="Assets\PlotterToolLogo.png" />
     <Resource Include="Assets\favicon.ico" />
     <Resource Include="Assets\PlotterToolSplash.png" />
