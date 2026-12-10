@@ -12,6 +12,100 @@ using static PlotterTool.Models.MainWindow;
 
 namespace PlotterTool
 {
+    public readonly struct ToolpathSegment
+    {
+        public SKPoint End { get; init; }
+        public bool IsArc { get; init; }
+        public SKPoint Center { get; init; } // World-space arc center
+        public bool Clockwise { get; init; } // In world space (Y-down)
+    }
+
+    public sealed class Toolpath
+    {
+        public SKPoint Start { get; set; }
+        public List<ToolpathSegment> Segments { get; } = new();
+
+        public SKPoint End => Segments.Count > 0 ? Segments[^1].End : Start;
+
+        public void Reverse()
+        {
+            if (Segments.Count == 0) return;
+            var reversed = new List<ToolpathSegment>(Segments.Count);
+            SKPoint newStart = End;
+
+            for (int i = Segments.Count - 1; i >= 0; i--)
+            {
+                var seg = Segments[i];
+                SKPoint prevPt = i == 0 ? Start : Segments[i - 1].End;
+                reversed.Add(new ToolpathSegment
+                {
+                    End = prevPt,
+                    IsArc = seg.IsArc,
+                    Center = seg.Center,
+                    Clockwise = !seg.Clockwise
+                });
+            }
+
+            Start = newStart;
+            Segments.Clear();
+            Segments.AddRange(reversed);
+        }
+
+        // Flatten into dense points for SkiaSharp preview & slider scrubbing
+        public SKPoint[] FlattenForPreview(float maxStepMm = 0.5f)
+        {
+            var pts = new List<SKPoint> { Start };
+            SKPoint cur = Start;
+
+            foreach (var seg in Segments)
+            {
+                if (!seg.IsArc)
+                {
+                    pts.Add(seg.End);
+                }
+                else
+                {
+                    float r = SKPoint.Distance(cur, seg.Center);
+                    if (r < 1e-4f)
+                    {
+                        pts.Add(seg.End);
+                        cur = seg.End;
+                        continue;
+                    }
+
+                    float a0 = MathF.Atan2(cur.Y - seg.Center.Y, cur.X - seg.Center.X);
+                    float a1 = MathF.Atan2(seg.End.Y - seg.Center.Y, seg.End.X - seg.Center.X);
+                    float sweep = a1 - a0;
+
+                    // Full circle check
+                    if (SKPoint.Distance(cur, seg.End) < 1e-3f)
+                    {
+                        sweep = seg.Clockwise ? 2f * MathF.PI : -2f * MathF.PI;
+                    }
+                    else if (seg.Clockwise)
+                    {
+                        while (sweep <= 0) sweep += 2f * MathF.PI;
+                    }
+                    else
+                    {
+                        while (sweep >= 0) sweep -= 2f * MathF.PI;
+                    }
+
+                    float arcLen = MathF.Abs(sweep) * r;
+                    int steps = Math.Max(4, (int)MathF.Ceiling(arcLen / maxStepMm));
+                    for (int i = 1; i <= steps; i++)
+                    {
+                        float a = a0 + sweep * (i / (float)steps);
+                        pts.Add(new SKPoint(
+                            seg.Center.X + r * MathF.Cos(a),
+                            seg.Center.Y + r * MathF.Sin(a)));
+                    }
+                }
+                cur = seg.End;
+            }
+            return pts.ToArray();
+        }
+    }
     public partial class MainWindow
     {
         private const int FeedDraw = 1500;
@@ -20,6 +114,7 @@ namespace PlotterTool
         private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
         private List<List<SKPoint>> points = new();
         private List<List<SKPoint>> exportPoints = new();
+        private List<Toolpath> exportToolpaths = new();
         private readonly DispatcherTimer playTimer = new();
         private int playStep = 1;
         private ScrollViewer? gcodeScroll;
@@ -53,24 +148,23 @@ namespace PlotterTool
 
         public void GenerateGcode()
         {
-            var raw = new List<List<SKPoint>>();
+            var raw = new List<Toolpath>();
 
             foreach (var s in ShapeObjects)
             {
                 if (s.DrawOutline)
-                {
-                    foreach (var pts in GetOutlines(s))
-                        if (pts.Count >= 2) raw.Add(pts);
-                }
+                    raw.AddRange(GetShapeToolpaths(s));
 
                 if (s.Fill != FillMode.None)
                 {
                     foreach (var fillLine in ShapeFill.GenerateFillPaths(s))
-                        if (fillLine.Count >= 2) raw.Add(fillLine);
+                        if (fillLine.Count >= 2)
+                            raw.Add(FitArcsToPolyline(fillLine));
                 }
             }
 
-            exportPoints = OptimizeTravelPaths(raw);
+            exportToolpaths = OptimizeToolpaths(raw);
+            exportPoints = exportToolpaths.Select(tp => tp.FlattenForPreview().ToList()).ToList();
             RebuildPlaybackCache();
         }
 
@@ -111,18 +205,43 @@ namespace PlotterTool
             sb.AppendLine(penUpCommand);
             sb.AppendLine();
 
-            foreach (var path in exportPoints)
-            {
-                if (path == null || path.Count < 2) continue;
+            bool flipX = origin == "OriginTopRight" || origin == "OriginBottomRight";
+            bool flipY = origin == "OriginBottomLeft" || origin == "OriginBottomRight";
+            bool invertArcDir = (flipX == flipY);
 
-                var start = ToMachine(path[0]);
-                sb.AppendLine($"G0 X{F(start.X)} Y{F(start.Y)} F{FeedTravel}");
+            foreach (var tp in exportToolpaths)
+            {
+                if (tp == null || tp.Segments.Count == 0) continue;
+
+                var startM = ToMachine(tp.Start);
+                sb.AppendLine($"G0 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
                 sb.AppendLine(penDownCommand + " ; Pen Down");
 
-                for (int i = 1; i < path.Count; i++)
+                SKPoint curWorld = tp.Start;
+                SKPoint curM = startM;
+
+                foreach (var seg in tp.Segments)
                 {
-                    var p = ToMachine(path[i]);
-                    sb.AppendLine($"G1 X{F(p.X)} Y{F(p.Y)} F{FeedDraw}");
+                    var endM = ToMachine(seg.End);
+
+                    if (!seg.IsArc)
+                    {
+                        sb.AppendLine($"G1 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
+                    }
+                    else
+                    {
+                        var centerM = ToMachine(seg.Center);
+                        float iOffset = centerM.X - curM.X;
+                        float jOffset = centerM.Y - curM.Y;
+
+                        bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
+                        string cmd = machineCw ? "G02" : "G03";
+
+                        sb.AppendLine($"{cmd} X{F(endM.X)} Y{F(endM.Y)} I{F(iOffset)} J{F(jOffset)} F{FeedDraw}");
+                    }
+
+                    curWorld = seg.End;
+                    curM = endM;
                 }
 
                 sb.AppendLine(penUpCommand + " ; Pen Up");
@@ -130,6 +249,235 @@ namespace PlotterTool
             }
             return sb.ToString();
         }
+
+        private List<Toolpath> OptimizeToolpaths(List<Toolpath> paths)
+        {
+            var optimized = new List<Toolpath>();
+            var remaining = paths.Where(p => p != null && p.Segments.Count > 0).ToList();
+            if (remaining.Count == 0) return optimized;
+
+            optimized.Add(remaining[0]);
+            remaining.RemoveAt(0);
+
+            while (remaining.Count > 0)
+            {
+                SKPoint currentEnd = optimized[^1].End;
+                int bestIndex = 0;
+                bool bestReverse = false;
+                float bestDistance = float.PositiveInfinity;
+
+                for (int i = 0; i < remaining.Count; i++)
+                {
+                    float dStart = SKPoint.Distance(currentEnd, remaining[i].Start);
+                    float dEnd = SKPoint.Distance(currentEnd, remaining[i].End);
+
+                    if (dStart < bestDistance)
+                    {
+                        bestDistance = dStart;
+                        bestIndex = i;
+                        bestReverse = false;
+                    }
+                    if (dEnd < bestDistance)
+                    {
+                        bestDistance = dEnd;
+                        bestIndex = i;
+                        bestReverse = true;
+                    }
+                }
+
+                var next = remaining[bestIndex];
+                remaining.RemoveAt(bestIndex);
+                if (bestReverse) next.Reverse();
+                optimized.Add(next);
+            }
+
+            return optimized;
+        }
+
+        private static List<Toolpath> GetShapeToolpaths(ShapeObject s)
+        {
+            var m = SKMatrix.CreateRotationDegrees(s.Rotation, s.Center.X, s.Center.Y);
+
+            if (!s.isPath)
+            {
+                var r = s.ToSKRect();
+
+                if (s.Shape == "circle" && MathF.Abs(r.Width - r.Height) < 0.01f)
+                {
+                    var center = m.MapPoint(new SKPoint(r.MidX, r.MidY));
+                    var start = m.MapPoint(new SKPoint(r.Right, r.MidY));
+                    var tp = new Toolpath { Start = start };
+                    tp.Segments.Add(new ToolpathSegment
+                    {
+                        End = start, // Full 360° circle back to start
+                        IsArc = true,
+                        Center = center,
+                        Clockwise = true
+                    });
+                    return new List<Toolpath> { tp };
+                }
+
+                if (s.Shape == "roundrect" && s.Radius > 0.01f)
+                {
+                    float rad = Math.Min(s.Radius, Math.Min(r.Width, r.Height) / 2f);
+                    var tl = m.MapPoint(new SKPoint(r.Left + rad, r.Top));
+                    var tr = m.MapPoint(new SKPoint(r.Right - rad, r.Top));
+                    var rt = m.MapPoint(new SKPoint(r.Right, r.Top + rad));
+                    var rb = m.MapPoint(new SKPoint(r.Right, r.Bottom - rad));
+                    var br = m.MapPoint(new SKPoint(r.Right - rad, r.Bottom));
+                    var bl = m.MapPoint(new SKPoint(r.Left + rad, r.Bottom));
+                    var lb = m.MapPoint(new SKPoint(r.Left, r.Bottom - rad));
+                    var lt = m.MapPoint(new SKPoint(r.Left, r.Top + rad));
+
+                    var cTR = m.MapPoint(new SKPoint(r.Right - rad, r.Top + rad));
+                    var cBR = m.MapPoint(new SKPoint(r.Right - rad, r.Bottom - rad));
+                    var cBL = m.MapPoint(new SKPoint(r.Left + rad, r.Bottom - rad));
+                    var cTL = m.MapPoint(new SKPoint(r.Left + rad, r.Top + rad));
+
+                    var tp = new Toolpath { Start = tl };
+                    if (SKPoint.Distance(tl, tr) > 1e-3f)
+                        tp.Segments.Add(new ToolpathSegment { End = tr, IsArc = false });
+                    tp.Segments.Add(new ToolpathSegment { End = rt, IsArc = true, Center = cTR, Clockwise = true });
+
+                    if (SKPoint.Distance(rt, rb) > 1e-3f)
+                        tp.Segments.Add(new ToolpathSegment { End = rb, IsArc = false });
+                    tp.Segments.Add(new ToolpathSegment { End = br, IsArc = true, Center = cBR, Clockwise = true });
+
+                    if (SKPoint.Distance(br, bl) > 1e-3f)
+                        tp.Segments.Add(new ToolpathSegment { End = bl, IsArc = false });
+                    tp.Segments.Add(new ToolpathSegment { End = lb, IsArc = true, Center = cBL, Clockwise = true });
+
+                    if (SKPoint.Distance(lb, lt) > 1e-3f)
+                        tp.Segments.Add(new ToolpathSegment { End = lt, IsArc = false });
+                    tp.Segments.Add(new ToolpathSegment { End = tl, IsArc = true, Center = cTL, Clockwise = true });
+
+                    return new List<Toolpath> { tp };
+                }
+            }
+
+            // For paths, text, stretched ovals, polygons, and concentric rings:
+            // Fit circular arcs to smooth curves while preserving sharp corners
+            return GetOutlines(s)
+                .Where(pts => pts.Count >= 2)
+                .Select(pts => FitArcsToPolyline(pts))
+                .ToList();
+        }
+
+        private static Toolpath FitArcsToPolyline(List<SKPoint> pts, float tolerance = 0.05f)
+        {
+            var tp = new Toolpath { Start = pts[0] };
+            int i = 0;
+            int n = pts.Count;
+
+            while (i < n - 1)
+            {
+                // Try fitting the longest circular arc starting at i
+                int bestEnd = -1;
+                SKPoint bestCenter = default;
+                bool bestCw = true;
+
+                for (int end = i + 3; end < n; end++)
+                {
+                    // Check for a sharp corner inside [i..end] (turning angle > 45 deg)
+                    if (HasSharpCorner(pts, i, end, 45f)) break;
+
+                    int mid = (i + end) / 2;
+                    if (!TryCircleFrom3Points(pts[i], pts[mid], pts[end], out var center, out float radius))
+                        break;
+
+                    // Reject huge near-straight arcs (R > 2000 mm)
+                    if (radius > 2000f || radius < 0.1f) break;
+
+                    bool withinTol = true;
+                    for (int k = i + 1; k < end; k++)
+                    {
+                        if (MathF.Abs(SKPoint.Distance(pts[k], center) - radius) > tolerance)
+                        {
+                            withinTol = false;
+                            break;
+                        }
+                    }
+
+                    // Also verify midpoints of chords stay within tolerance (prevents 180°+ ambiguity)
+                    for (int k = i; k < end && withinTol; k++)
+                    {
+                        var chordMid = new SKPoint((pts[k].X + pts[k + 1].X) * 0.5f, (pts[k].Y + pts[k + 1].Y) * 0.5f);
+                        if (SKPoint.Distance(chordMid, center) > radius + tolerance)
+                            withinTol = false;
+                    }
+
+                    if (withinTol)
+                    {
+                        bestEnd = end;
+                        bestCenter = center;
+                        float cross = (pts[mid].X - pts[i].X) * (pts[end].Y - pts[i].Y)
+                                    - (pts[mid].Y - pts[i].Y) * (pts[end].X - pts[i].X);
+                        bestCw = cross > 0; // In screen/world Y-down coordinates, positive cross = clockwise
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                if (bestEnd > i)
+                {
+                    tp.Segments.Add(new ToolpathSegment
+                    {
+                        End = pts[bestEnd],
+                        IsArc = true,
+                        Center = bestCenter,
+                        Clockwise = bestCw
+                    });
+                    i = bestEnd;
+                }
+                else
+                {
+                    tp.Segments.Add(new ToolpathSegment
+                    {
+                        End = pts[i + 1],
+                        IsArc = false
+                    });
+                    i++;
+                }
+            }
+
+            return tp;
+            }
+
+            private static bool HasSharpCorner(List<SKPoint> pts, int start, int end, float maxDeg)
+            {
+                float cosLimit = MathF.Cos(maxDeg * MathF.PI / 180f);
+                for (int k = start + 1; k < end; k++)
+                {
+                    var v1 = pts[k] - pts[k - 1];
+                    var v2 = pts[k + 1] - pts[k];
+                    float len1 = v1.Length, len2 = v2.Length;
+                    if (len1 < 1e-4f || len2 < 1e-4f) continue;
+                    float dot = (v1.X * v2.X + v1.Y * v2.Y) / (len1 * len2);
+                    if (dot < cosLimit) return true;
+                }
+                return false;
+            }
+
+            private static bool TryCircleFrom3Points(SKPoint a, SKPoint b, SKPoint c, out SKPoint center, out float radius)
+            {
+                center = default;
+                radius = 0f;
+                float d = 2f * (a.X * (b.Y - c.Y) + b.X * (c.Y - a.Y) + c.X * (a.Y - b.Y));
+                if (MathF.Abs(d) < 1e-5f) return false;
+
+                float a2 = a.X * a.X + a.Y * a.Y;
+                float b2 = b.X * b.X + b.Y * b.Y;
+                float c2 = c.X * c.X + c.Y * c.Y;
+
+                float ux = (a2 * (b.Y - c.Y) + b2 * (c.Y - a.Y) + c2 * (a.Y - b.Y)) / d;
+                float uy = (a2 * (c.X - b.X) + b2 * (a.X - c.X) + c2 * (b.X - a.X)) / d;
+
+                center = new SKPoint(ux, uy);
+                radius = SKPoint.Distance(center, a);
+                return true;
+            }
 
         // Hittar vilken Gcode rad som representerar punkten
         private void HighlightGcodeLine()
@@ -148,19 +496,28 @@ namespace PlotterTool
             int line = GcodeHeaderLines;
             int remaining = v;
 
-            foreach (var path in exportPoints)
+            for (int pIdx = 0; pIdx < exportToolpaths.Count; pIdx++)
             {
-                if (path == null || path.Count < 2) continue;
+                int ptsCount = exportPoints[pIdx].Count;
+                int segCount = exportToolpaths[pIdx].Segments.Count;
 
-                if (remaining <= path.Count)
+                if (remaining <= ptsCount)
                 {
-                    int k = remaining - 1;
-                    line += k == 0 ? 0 : k + 1;
+                    if (remaining <= 1)
+                    {
+                        // G0 move line
+                    }
+                    else
+                    {
+                        float ratio = (remaining - 1) / (float)Math.Max(1, ptsCount - 1);
+                        int segIdx = Math.Clamp((int)MathF.Floor(ratio * segCount), 0, segCount - 1);
+                        line += 2 + segIdx; // +1 for G0, +1 for Pen Down
+                    }
                     break;
                 }
 
-                remaining -= path.Count;
-                line += path.Count + 3;
+                remaining -= ptsCount;
+                line += segCount + 4; // G0 + PenDown + segCount + PenUp + blank line
             }
 
             if (line >= gcodeItems.Count) line = gcodeItems.Count - 1;
@@ -169,6 +526,38 @@ namespace PlotterTool
             GcodeList.SelectedIndex = line;
             suppressSelection = false;
             CenterOnLine(line);
+        }
+
+        // Hittar vilken punkt som representerar Gcode raden
+        private int LineToPoint(int line)
+        {
+            if (line < GcodeHeaderLines) return 0;
+
+            int cum = 0;
+            int lineStart = GcodeHeaderLines;
+
+            for (int pIdx = 0; pIdx < exportToolpaths.Count; pIdx++)
+            {
+                int ptsCount = exportPoints[pIdx].Count;
+                int segCount = exportToolpaths[pIdx].Segments.Count;
+                int blockLines = segCount + 4;
+                int rel = line - lineStart;
+
+                if (rel < blockLines)
+                {
+                    if (rel <= 1) return cum + 1;
+                    if (rel >= segCount + 2) return cum + ptsCount;
+
+                    int segIdx = rel - 2;
+                    float ratio = (segIdx + 1) / (float)segCount;
+                    return cum + 1 + (int)MathF.Round(ratio * (ptsCount - 1));
+                }
+
+                cum += ptsCount;
+                lineStart += blockLines;
+            }
+
+            return cum;
         }
 
         private static ScrollViewer? FindScrollViewer(DependencyObject root)
@@ -444,37 +833,6 @@ namespace PlotterTool
         {
             ExportGcodeButton.IsEnabled =
                 exportPoints.Count > 0 && ComputeShapeSignature() == generatedSignature;
-        }
-
-        // Hittar vilken punkt som representerar Gcode raden
-        private int LineToPoint(int line)
-        {
-            if (line < GcodeHeaderLines) return 0;
-
-            int cum = 0;
-            int lineStart = GcodeHeaderLines;
-
-            foreach (var path in exportPoints)
-            {
-                if (path == null || path.Count < 2) continue;
-
-                int n = path.Count;
-                int rel = line - lineStart;
-
-                if (rel < n + 3)
-                {
-                    int k;
-                    if (rel <= 1) k = 0;
-                    else if (rel <= n) k = rel - 1;
-                    else k = n - 1;
-                    return cum + k + 1;
-                }
-
-                cum += n;
-                lineStart += n + 3;
-            }
-
-            return cum;
         }
 
         private void GcodeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
