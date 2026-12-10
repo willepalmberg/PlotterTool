@@ -26,7 +26,14 @@ namespace PlotterTool
         // TODO: Gör så att man kan skala GUI element
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
         // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction
-
+        // TODO: Stöd för enlinjers-typsnitt (Hershey/stick fonts) så att text kan ritas i ett drag utan dubbla konturer.
+        // TODO: Lager och pennbyten (M0-paus i G-code) för utskrifter med flera färger/pennor.
+        // TODO: Konfigurerbara hastigheter (FeedDraw/FeedTravel) samt fördröjning (dwell/G4) vid penna ner/upp för att undvika bläckfläckar.
+        // TODO: Dry-run / "Frame"-funktion som kör runt yttermåtten med pennan uppe för att kontrollera pappersplacering.
+        // TODO: Utöka fyllning med cross-hatch, marginal till konturen (inset) och sammanhängande sicksack utan pennlyft.
+        // TODO: Verktyg för att justera och centrera objekt (Align Left/Center/Right, centrera på bädden).
+        // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
+        // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); private bool _closeConfirmed;
         private bool _confirming;
