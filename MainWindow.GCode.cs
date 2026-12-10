@@ -13,8 +13,6 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private const string PenUpCmd = "M5 ; pen up";
-        private const string PenDownCmd = "M3 S100 ; pen down";
         private const int FeedDraw = 1500;
         private const int FeedTravel = 5000;
         private const int GcodeHeaderLines = 4;
@@ -107,7 +105,7 @@ namespace PlotterTool
 
                 var start = ToMachine(path[0]);
                 sb.AppendLine($"G0 X{F(start.X)} Y{F(start.Y)} F{FeedTravel}");
-                sb.AppendLine(PenDownCmd);
+                sb.AppendLine(penDownCommand + " ; Pen Down");
 
                 for (int i = 1; i < path.Count; i++)
                 {
@@ -115,7 +113,7 @@ namespace PlotterTool
                     sb.AppendLine($"G1 X{F(p.X)} Y{F(p.Y)} F{FeedDraw}");
                 }
 
-                sb.AppendLine(PenUpCmd);
+                sb.AppendLine(penUpCommand + " ; Pen Up");
                 sb.AppendLine();
             }
             return sb.ToString();

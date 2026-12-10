@@ -35,8 +35,8 @@ namespace PlotterTool
 
         private float jogStep = 10f;
         private float jogFeed = 2000f;
-        private string penUpCommand = "G0 Z5";
-        private string penDownCommand = "G0 Z0";
+        private string penUpCommand = "M5";
+        private string penDownCommand = "M3 S100";
 
 
         private readonly List<string> consoleHistory = new();
@@ -331,8 +331,16 @@ namespace PlotterTool
             PenUpText.Text = penUpCommand;
             PenDownText.Text = penDownCommand;
         }
-        private IReadOnlyList<string> GetGcodeLines() =>
-            throw new NotImplementedException("Hook GetGcodeLines() up to your generated G-code.");
+        private IReadOnlyList<string> GetGcodeLines()
+        {
+            if (exportPoints.Count == 0) return Array.Empty<string>();
+
+            if (ComputeShapeSignature() != generatedSignature)
+                throw new InvalidOperationException(
+                    "The drawing has changed since the G-code was generated. Click Generate G-code again first.");
+
+            return BuildGcode().Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+        }
 
         private async void RunGcode_Click(object sender, RoutedEventArgs e)
         {
