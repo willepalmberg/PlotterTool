@@ -18,6 +18,16 @@ namespace PlotterTool
 {
     public partial class MainWindow : Window
     {
+
+        // TODO: Spara maskin inställningar mellan sessioner. (Sparas i .PTPROJECT filen)
+        // TODO: SVG Import/export.
+        // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
+        // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
+        // TODO: Gör så att man kan skala GUI element
+        // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
+        // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction
+
+
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); private bool _closeConfirmed;
         private bool _confirming;
 
@@ -32,14 +42,6 @@ namespace PlotterTool
             redrawRequested = false;
             ShapeObjectLayer.InvalidateVisual();
         }
-
-        // TODO: Spara maskin inställningar mellan sessioner. (Sparas i .PTPROJECT filen)
-        // TODO: SVG Import/export.
-        // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
-        // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
-        // TODO: Gör så att man kan skala GUI element
-        // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
-        // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction
 
         public MainWindow()
         {
