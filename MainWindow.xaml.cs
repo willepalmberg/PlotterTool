@@ -18,8 +18,7 @@ namespace PlotterTool
 {
     public partial class MainWindow : Window
     {
-        private readonly IMessageBoxService _dialogs = App.Services.GetRequiredService<IMessageBoxService>();
-        private bool _closeConfirmed;
+        private readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); private bool _closeConfirmed;
         private bool _confirming;
 
         private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);

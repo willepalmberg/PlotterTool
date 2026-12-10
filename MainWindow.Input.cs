@@ -67,11 +67,6 @@ namespace PlotterTool
             RequestRedraw();
         }
 
-        private Stopwatch panTimer = new();
-        private int panSamples;
-        private double panTotal;
-        private double panMax;
-
         // När man klickar inom byggytan kollar vi om musen klickar/håller in en handle, objekt eller själva ytan
         // Baserat på vad som klickas på ska ett objekt väljas, börja flyttas/roteras/förflyttas, mm...
         private void ShapeObjectLayer_MouseDown(object sender, MouseButtonEventArgs e)

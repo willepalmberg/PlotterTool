@@ -15,19 +15,18 @@ namespace PlotterTool
     public partial class MainWindow
     {
         private bool machineConnected = false;
-        private string baudrate;
-        private string portName;
-        private SerialPort serialPort;
+        private string baudrate = "115200";
+        private string portName = "";
+        private SerialPort serialPort = new();
 
 
         private void InitMachineControl()
         {
             UpdateSerialPorts();
 
-            string baudRate = "115200";
             string baudRates = "9600, 19200, 38400, 57600, 115200";
             BaudBox.ItemsSource = baudRates.Split(',').Select(b => b.Trim());
-            BaudBox.SetValue(ComboBox.SelectedValueProperty, baudRate);
+            BaudBox.SetValue(ComboBox.SelectedValueProperty, baudrate);
         }
 
         private async Task ConnectMachine()
@@ -35,11 +34,11 @@ namespace PlotterTool
             if (machineConnected)
             {
                 DisconnectMachine();
-                return;                      // don't fall through and reconnect
+                return;
             }
 
-            baudrate = BaudBox.SelectedValue?.ToString();
-            portName = PortBox.SelectedValue?.ToString()?.Split('-')[0].Trim();
+            baudrate = BaudBox.SelectedValue?.ToString() ?? "115200";
+            portName = PortBox.SelectedValue?.ToString()?.Split('-')[0].Trim() ?? "";
 
             if (string.IsNullOrEmpty(portName) || !int.TryParse(baudrate, out int baud))
             {
@@ -116,10 +115,10 @@ namespace PlotterTool
                 {
                     if (serialPort.IsOpen) serialPort.Close();
                     serialPort.Dispose();
-                    serialPort = null;
+                    serialPort = new SerialPort();
                 }
             }
-            catch { /* port may already be gone */ }
+            catch { }
 
             if (machineConnected)
                 LogMessage($"Disconnected from {portName}.");
@@ -138,7 +137,7 @@ namespace PlotterTool
             {
                 captions = searcher.Get().Cast<ManagementBaseObject>()
                     .Select(mo => mo["Caption"]?.ToString())
-                    .Where(s => s != null)
+                    .OfType<string>()
                     .ToList();
             }
 

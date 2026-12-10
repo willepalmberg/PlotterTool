@@ -123,7 +123,7 @@ namespace PlotterTool
             // FluentDialogs (message boxes)
             try
             {
-                var fluent = App.Services.GetRequiredService<IFluentDialogThemeService>();
+                var fluent = App.Services!.GetRequiredService<IFluentDialogThemeService>();
                 fluent.ApplyPreset(dark ? MessageBoxTheme.Dark : MessageBoxTheme.Light);
                 fluent.SetAccentColor(primary);
             }
