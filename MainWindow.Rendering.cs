@@ -2,6 +2,7 @@
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Diagnostics;
+using System.Reflection.Emit;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -192,51 +193,70 @@ namespace PlotterTool
                 paint.Color = isSel ? selectedColor : shapeColor;
                 paint.StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f);
 
-                var center = r.Center;
-                canvas.Save();
-                canvas.RotateDegrees(r.Rotation, center.X, center.Y);
 
-                if (r.isPath)
+                if (r.Fill != FillMode.None)
                 {
-                    var pc = GetPathCache(r);
-                    canvas.Translate(r.X - pc.X, r.Y - pc.Y);
-                    canvas.DrawPath(pc.Path, paint);
-                }
-                else if (r.Shape == "text")
-                {
-                    using var textPaint = new SKPaint
+                    using var fillStroke = new SKPaint
                     {
-                        Color = isSel ? selectedColor : shapeColor,
-                        IsAntialias = true,
+                        Color = (isSel ? selectedColor : shapeColor).WithAlpha(200),
+                        Style = SKPaintStyle.Stroke,
+                        StrokeWidth = 1.0f / zoom,
+                        IsAntialias = true
                     };
-                    canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
+                    canvas.DrawPath(GetFillCache(r), fillStroke);
                 }
 
-                else if (r.Shape == "rect")
+                if (r.DrawOutline || r.Fill == FillMode.None)
                 {
-                    canvas.DrawRect(r.ToSKRect(), paint);
-                }
-                else if (r.Shape == "roundrect")
-                {
-                    canvas.DrawRoundRect(r.ToSKRect(), r.Radius, r.Radius, paint);
-                }
-                else if (r.Shape == "circle")
-                {
-                    canvas.DrawOval(r.Center.X, r.Center.Y, r.Width / 2, r.Height / 2, paint);
-                }
-                else if (r.Shape == "triangle")
-                {
-                    SKPoint[] triangle =
+                    if (!r.DrawOutline)
+                        paint.Color = paint.Color.WithAlpha(70);
+
+                    var center = r.Center;
+                    canvas.Save();
+                    canvas.RotateDegrees(r.Rotation, center.X, center.Y);
+
+                    if (r.isPath)
                     {
+                        var pc = GetPathCache(r);
+                        canvas.Translate(r.X - pc.X, r.Y - pc.Y);
+                        canvas.DrawPath(pc.Path, paint);
+                    }
+                    else if (r.Shape == "text")
+                    {
+                        using var textPaint = new SKPaint
+                        {
+                            Color = isSel ? selectedColor : shapeColor,
+                            IsAntialias = true,
+                        };
+                        canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
+                    }
+
+                    else if (r.Shape == "rect")
+                    {
+                        canvas.DrawRect(r.ToSKRect(), paint);
+                    }
+                    else if (r.Shape == "roundrect")
+                    {
+                        canvas.DrawRoundRect(r.ToSKRect(), r.Radius, r.Radius, paint);
+                    }
+                    else if (r.Shape == "circle")
+                    {
+                        canvas.DrawOval(r.Center.X, r.Center.Y, r.Width / 2, r.Height / 2, paint);
+                    }
+                    else if (r.Shape == "triangle")
+                    {
+                        SKPoint[] triangle =
+                        {
                         new SKPoint(r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2),
                         new SKPoint(r.Center.X + r.Width / 2, r.Center.Y + r.Height / 2),
                         new SKPoint(r.Center.X, r.Center.Y - r.Height / 2),
                         new SKPoint(r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2)
                     };
-                    canvas.DrawPoints(SKPointMode.Polygon, triangle, paint);
-                }
+                        canvas.DrawPoints(SKPointMode.Polygon, triangle, paint);
+                    }
 
-                canvas.Restore();
+                    canvas.Restore();
+                }
             }
 
             if (selectedSet.Count > 0 && !isMarquee)
@@ -555,6 +575,48 @@ namespace PlotterTool
                 c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height; c.Scale = r.Scale; c.Count = r.points.Count;
             }
             return c;
+        }
+
+        private sealed class FillCache
+        {
+            public SKPath Path = null!;
+            public float X, Y, W, H, Scale, Rotation, Radius, Spacing, Angle;
+            public FillMode Mode;
+            public int PointCount;
+        }
+
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, FillCache> fillCache = new();
+
+        private SKPath GetFillCache(ShapeObject r)
+        {
+            if (!fillCache.TryGetValue(r, out var c))
+            {
+                c = new FillCache();
+                fillCache.Add(r, c);
+            }
+
+            if (c.Path == null ||
+                c.X != r.X || c.Y != r.Y ||
+                c.W != r.Width || c.H != r.Height ||
+                c.Scale != r.Scale || c.Rotation != r.Rotation ||
+                c.Radius != r.Radius || c.Mode != r.Fill ||
+                c.Spacing != r.FillSpacing || c.Angle != r.FillAngle ||
+                c.PointCount != r.points.Count)
+            {
+                c.Path?.Dispose();
+                using var pb = new SKPathBuilder();
+                foreach (var line in ShapeFill.GenerateFillPaths(r))
+                {
+                    if (line.Count >= 2)
+                        pb.AddPoly(line.ToArray(), false);
+                }
+                c.Path = pb.Detach();
+                c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height;
+                c.Scale = r.Scale; c.Rotation = r.Rotation; c.Radius = r.Radius;
+                c.Mode = r.Fill; c.Spacing = r.FillSpacing; c.Angle = r.FillAngle;
+                c.PointCount = r.points.Count;
+            }
+            return c.Path;
         }
     }
 }

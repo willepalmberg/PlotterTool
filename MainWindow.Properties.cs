@@ -27,24 +27,26 @@ namespace PlotterTool
                     return;
                 }
 
+                // Inside UpdatePropertiesPanel(), after setting RotationText / RadiusText:
                 if (n == 1 && selected != null)
                 {
-                    XText.Text = Fmt(selected.X);
-                    YText.Text = Fmt(selected.Y);
-                    WidthText.Text = Fmt(selected.Width);
-                    HeightText.Text = Fmt(selected.Height);
-                    RotationText.Text = Fmt(selected.Rotation);
-                    RadiusText.Text = Fmt(selected.Radius);
+                    FillModeBox.SelectedIndex = (int)selected.Fill;
+                    FillSpacingText.Text = Fmt(selected.FillSpacing);
+                    FillAngleText.Text = Fmt(selected.FillAngle);
+                    DrawOutlineCheck.IsChecked = selected.DrawOutline;
+                    FillAngleText.IsEnabled = selected.Fill == FillMode.Scanline;
+                    FillSpacingText.IsEnabled = selected.Fill != FillMode.None;
                 }
                 else
                 {
-                    GetSelectionFrame(out var r, out _);
-                    XText.Text = Fmt(r.Left);
-                    YText.Text = Fmt(r.Top);
-                    WidthText.Text = Fmt(r.Width);
-                    HeightText.Text = Fmt(r.Height);
-                    RotationText.Text = "";
-                    RadiusText.Text = "";
+                    var first = selectedSet.First();
+                    bool sameMode = selectedSet.All(s => s.Fill == first.Fill);
+                    FillModeBox.SelectedIndex = sameMode ? (int)first.Fill : -1;
+                    FillSpacingText.Text = Fmt(first.FillSpacing);
+                    FillAngleText.Text = Fmt(first.FillAngle);
+                    DrawOutlineCheck.IsChecked = selectedSet.All(s => s.DrawOutline);
+                    FillAngleText.IsEnabled = true;
+                    FillSpacingText.IsEnabled = true;
                 }
 
                 RotationText.IsEnabled = n == 1;
@@ -66,7 +68,11 @@ namespace PlotterTool
 
             if (e.Key == Key.Enter)
             {
-                CommitField(box);
+                if (box == FillSpacingText || box == FillAngleText)
+                    FillField_Commit(box, e);
+                else
+                    CommitField(box);
+
                 CommitBedSize();
                 box.SelectAll();
                 e.Handled = true;
@@ -135,7 +141,52 @@ namespace PlotterTool
             CommitBedSize();
         }
 
+        private void FillProps_Changed(object sender, RoutedEventArgs e)
+        {
+            if (updatingUi || selectedSet.Count == 0) return;
 
+            var mode = FillModeBox.SelectedIndex switch
+            {
+                1 => FillMode.Scanline,
+                2 => FillMode.Concentric,
+                _ => FillMode.None
+            };
+
+            foreach (var s in selectedSet)
+            {
+                if (FillModeBox.SelectedIndex >= 0) s.Fill = mode;
+                s.DrawOutline = DrawOutlineCheck.IsChecked == true;
+            }
+
+            UpdatePropertiesPanel();
+            UpdateExportButton();
+            RequestRedraw();
+            CommitState();
+        }
+
+        private void FillField_Commit(object sender, RoutedEventArgs e)
+        {
+            if (updatingUi || selectedSet.Count == 0 || sender is not TextBox box) return;
+
+            if (!TryParseFloat(box.Text, out float v))
+            {
+                UpdatePropertiesPanel();
+                return;
+            }
+
+            foreach (var s in selectedSet)
+            {
+                if (box == FillSpacingText && v >= 0.05f)
+                    s.FillSpacing = v;
+                else if (box == FillAngleText)
+                    s.FillAngle = ((v + 180f) % 360f + 360f) % 360f - 180f;
+            }
+
+            UpdatePropertiesPanel();
+            UpdateExportButton();
+            RequestRedraw();
+            CommitState();
+        }
         private void ApplySingle(ShapeObject s, TextBox box, float v)
         {
             if (box == XText) s.X = v;

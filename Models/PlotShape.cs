@@ -4,6 +4,13 @@ using SkiaSharp;
 namespace PlotterTool.Models
 {
     // Bas objektet för alla former på plattan som kan konverteras till GCode
+    public enum FillMode
+    {
+        None,
+        Scanline,
+        Concentric
+    }
+
     public class ShapeObject
     {
         public float X, Y, Width = 20, Height = 20, Scale = 1f;
@@ -18,7 +25,10 @@ namespace PlotterTool.Models
         public List<PathPoint> points = new List<PathPoint>();
         public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();
-
+        public FillMode Fill { get; set; } = FillMode.None;
+        public float FillSpacing { get; set; } = 1.0f;   // mm between lines
+        public float FillAngle { get; set; } = 0f;       // degrees (for Scanline)
+        public bool DrawOutline { get; set; } = true;    // whether to keep the outer border
 
         // Skapar en rektangel runt objectet för handles
         public SKRect ToSKRect() =>
@@ -150,6 +160,10 @@ namespace PlotterTool.Models
             isText = isText,
             FontFamily = FontFamily,
             FontSize = FontSize,
+            Fill = Fill,
+            FillSpacing = FillSpacing,
+            FillAngle = FillAngle,
+            DrawOutline = DrawOutline,
             points = points.Select(p => new PathPoint
             {
                 X = p.X,

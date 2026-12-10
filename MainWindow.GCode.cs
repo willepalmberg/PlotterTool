@@ -3,6 +3,7 @@ using SkiaSharp;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Reflection.Emit;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -55,8 +56,19 @@ namespace PlotterTool
             var raw = new List<List<SKPoint>>();
 
             foreach (var s in ShapeObjects)
-                foreach (var pts in GetOutlines(s))
-                    if (pts.Count >= 2) raw.Add(pts);
+            {
+                if (s.DrawOutline)
+                {
+                    foreach (var pts in GetOutlines(s))
+                        if (pts.Count >= 2) raw.Add(pts);
+                }
+
+                if (s.Fill != FillMode.None)
+                {
+                    foreach (var fillLine in ShapeFill.GenerateFillPaths(s))
+                        if (fillLine.Count >= 2) raw.Add(fillLine);
+                }
+            }
 
             exportPoints = OptimizeTravelPaths(raw);
             RebuildPlaybackCache();
@@ -416,6 +428,10 @@ namespace PlotterTool
                 h.Add(s.Width); h.Add(s.Height);
                 h.Add(s.Scale); h.Add(s.Rotation);
                 h.Add(s.Radius);
+                h.Add(s.Fill);
+                h.Add(s.FillSpacing);
+                h.Add(s.FillAngle);
+                h.Add(s.DrawOutline);
 
                 if (s.isPath)
                     foreach (var c in s.ToSKContours())
