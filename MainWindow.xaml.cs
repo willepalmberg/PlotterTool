@@ -19,7 +19,6 @@ namespace PlotterTool
     public partial class MainWindow : Window
     {
 
-        // TODO: Spara maskin inställningar mellan sessioner. (Sparas i .PTPROJECT filen)
         // TODO: SVG Import/export.
         // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
