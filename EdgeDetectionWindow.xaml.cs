@@ -26,9 +26,7 @@ namespace PlotterTool
         public EdgeDetectionWindow()
         {
             InitializeComponent();
-            const Theme windowTheme = Theme.Dark;
-            DarkNet.Instance.SetWindowThemeWpf(this, windowTheme);
-
+            ThemeService.Attach(this);
         }
 
         // När LoadImage knappen klickas på öppnas en file explorer för att välja bild

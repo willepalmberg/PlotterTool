@@ -440,6 +440,43 @@
 
                     <Expander IsExpanded="True" Margin="0,0,0,4">
                         <Expander.Header>
+                            <TextBlock Text="Viewport" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="3,4,3,0">
+                            <Button Content="Center view" Style="{StaticResource SidebarButton}" Click="CenterViewPressed"/>
+
+                            <CheckBox x:Name="ShowGridCheckbox" Content="Show grid" Style="{StaticResource SidebarCheck}"
+                                      Click="ShowGridCheckbox_Click" IsChecked="True"/>
+                            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview G-code" Style="{StaticResource SidebarCheck}"
+                                      Click="PreviewGcodeCheckbox_Click"/>
+                            <CheckBox x:Name="ShowDrawPaths" Content="Show draw paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowTravelPaths" Content="Show travel paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowPen" Content="Show pen" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="G-code" Style="{StaticResource SectionHeader}"/>
+                        </Expander.Header>
+
+                        <StackPanel Margin="3,4,3,0">
+                            <Button Content="Generate G-code" Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"/>
+                            <Button x:Name="ExportGcodeButton" Content="Export G-code" Style="{StaticResource SidebarButton}"
+                                    Click="ExportGcode_Clicked" IsEnabled="False"/>
+                        </StackPanel>
+                    </Expander>
+                    
+
+                    <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
+                            Margin="3,14,3,0"/>
+
+                    <Expander IsExpanded="True" Margin="0,0,0,4">
+                        <Expander.Header>
                             <TextBlock Text="Machine control" Style="{StaticResource SectionHeader}"/>
                         </Expander.Header>
 
@@ -452,39 +489,39 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <ComboBox x:Name="PortBox"
-                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                      Margin="0,3,3,3" FontSize="13" Padding="8,8"
-                      Foreground="{DynamicResource MaterialDesignBody}"
-                      md:HintAssist.Hint="Port"
-                      DropDownOpened="PortBox_DropDownOpened"/>
+      Style="{StaticResource MaterialDesignOutlinedComboBox}"
+      Margin="0,3,3,3" FontSize="13" Padding="8,8"
+      Foreground="{DynamicResource MaterialDesignBody}"
+      md:HintAssist.Hint="Port"
+      DropDownOpened="PortBox_DropDownOpened"/>
                                 <Button Grid.Column="1" Style="{StaticResource ToolButton}"
-                    Click="RefreshPorts_Click" ToolTip="Refresh ports">
+    Click="RefreshPorts_Click" ToolTip="Refresh ports">
                                     <materialIcons:MaterialIcon Kind="Refresh"/>
                                 </Button>
                             </Grid>
 
                             <ComboBox x:Name="BaudBox"
-                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  Margin="0,3" FontSize="13" Padding="8,8"
-                  Foreground="{DynamicResource MaterialDesignBody}"
-                  md:HintAssist.Hint="Baud rate"/>
+  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+  Margin="0,3" FontSize="13" Padding="8,8"
+  Foreground="{DynamicResource MaterialDesignBody}"
+  md:HintAssist.Hint="Baud rate"/>
 
                             <Button x:Name="ConnectButton" Content="Connect"
-                Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
+Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
 
                             <TextBlock x:Name="MachineStatusText" Text="Disconnected"
-                   Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
+   Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
 
                             <!-- Everything below is enabled only while connected -->
                             <StackPanel x:Name="MachinePanel" IsEnabled="False">
 
                                 <UniformGrid Columns="2">
                                     <TextBox x:Name="JogStepText" Style="{StaticResource PropBox}"
-                         md:HintAssist.Hint="Jog step" md:TextFieldAssist.SuffixText="mm"
-                         LostFocus="MachineSetting_Changed"/>
+         md:HintAssist.Hint="Jog step" md:TextFieldAssist.SuffixText="mm"
+         LostFocus="MachineSetting_Changed"/>
                                     <TextBox x:Name="JogFeedText" Style="{StaticResource PropBox}"
-                         md:HintAssist.Hint="Feed" md:TextFieldAssist.SuffixText="mm/min"
-                         LostFocus="MachineSetting_Changed"/>
+         md:HintAssist.Hint="Feed" md:TextFieldAssist.SuffixText="mm/min"
+         LostFocus="MachineSetting_Changed"/>
                                 </UniformGrid>
 
                                 <UniformGrid Columns="3" HorizontalAlignment="Center" Margin="0,6,0,0">
@@ -524,9 +561,9 @@
                                 <!-- Pen -->
                                 <UniformGrid Columns="2" Margin="0,8,0,0">
                                     <TextBox x:Name="PenUpText" Style="{StaticResource PropBox}"
-                         md:HintAssist.Hint="Pen up command" LostFocus="MachineSetting_Changed"/>
+         md:HintAssist.Hint="Pen up command" LostFocus="MachineSetting_Changed"/>
                                     <TextBox x:Name="PenDownText" Style="{StaticResource PropBox}"
-                         md:HintAssist.Hint="Pen down command" LostFocus="MachineSetting_Changed"/>
+         md:HintAssist.Hint="Pen down command" LostFocus="MachineSetting_Changed"/>
                                 </UniformGrid>
                                 <UniformGrid Columns="2">
                                     <Button Content="Pen up" Style="{StaticResource SidebarButton}" Margin="3,3" Click="PenUp_Click"/>
@@ -535,64 +572,27 @@
 
                                 <!-- Run -->
                                 <Button x:Name="RunButton" Content="Send G-code to machine"
-                    Style="{StaticResource PrimaryButton}" Margin="3,10,3,3" Click="RunGcode_Click"/>
+    Style="{StaticResource PrimaryButton}" Margin="3,10,3,3" Click="RunGcode_Click"/>
                                 <UniformGrid Columns="2">
                                     <Button x:Name="PauseResumeButton" Content="Pause"
-                        Style="{StaticResource SidebarButton}" Margin="3,3" Click="PauseResume_Click"/>
+        Style="{StaticResource SidebarButton}" Margin="3,3" Click="PauseResume_Click"/>
                                     <Button Content="Stop" Style="{StaticResource DangerButton}"
-                        Margin="3,3" Click="Stop_Click"/>
+        Margin="3,3" Click="Stop_Click"/>
                                 </UniformGrid>
                                 <ProgressBar x:Name="StreamProgress" Margin="3,6" Minimum="0" Maximum="1" Value="0"/>
 
                                 <!-- Console -->
                                 <TextBox x:Name="ConsoleLog" Style="{StaticResource PropBox}"
-                     IsReadOnly="True" FontFamily="Consolas" FontSize="11" Height="130"
-                     TextWrapping="NoWrap"
-                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                     md:HintAssist.Hint="Console"/>
+     IsReadOnly="True" FontFamily="Consolas" FontSize="11" Height="130"
+     TextWrapping="NoWrap"
+     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+     md:HintAssist.Hint="Console"/>
                                 <TextBox x:Name="ConsoleInput" Style="{StaticResource PropBox}"
-                     md:HintAssist.Hint="Send command (Enter)"
-                     PreviewKeyDown="ConsoleInput_KeyDown"/>
+     md:HintAssist.Hint="Send command (Enter)"
+     PreviewKeyDown="ConsoleInput_KeyDown"/>
                             </StackPanel>
                         </StackPanel>
                     </Expander>
-
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="Viewport" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="3,4,3,0">
-                            <Button Content="Center view" Style="{StaticResource SidebarButton}" Click="CenterViewPressed"/>
-
-                            <CheckBox x:Name="ShowGridCheckbox" Content="Show grid" Style="{StaticResource SidebarCheck}"
-                                      Click="ShowGridCheckbox_Click" IsChecked="True"/>
-                            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview G-code" Style="{StaticResource SidebarCheck}"
-                                      Click="PreviewGcodeCheckbox_Click"/>
-                            <CheckBox x:Name="ShowDrawPaths" Content="Show draw paths" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                            <CheckBox x:Name="ShowTravelPaths" Content="Show travel paths" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                            <CheckBox x:Name="ShowPen" Content="Show pen" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="G-code" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="3,4,3,0">
-                            <Button Content="Generate G-code" Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"/>
-                            <Button x:Name="ExportGcodeButton" Content="Export G-code" Style="{StaticResource SidebarButton}"
-                                    Click="ExportGcode_Clicked" IsEnabled="False"/>
-                        </StackPanel>
-                    </Expander>
-                    
-
-                    <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
-                            Margin="3,14,3,0"/>
 
                 </StackPanel>
             </ScrollViewer>

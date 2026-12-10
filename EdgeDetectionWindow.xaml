@@ -7,7 +7,8 @@
         Title="Import image"
         Width="1280" Height="760" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterOwner"
-        Background="#323232"
+        Background="{DynamicResource MaterialDesignPaper}"
+        Foreground="{DynamicResource MaterialDesignBody}"
         AllowDrop="True" Drop="Window_Drop">
 
     <Window.Resources>
@@ -20,17 +21,17 @@
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
 
         <Style x:Key="SettingLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
 
         <Style x:Key="SettingValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#B3FFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}"/>
         </Style>
 
         <Style x:Key="SettingSlider" TargetType="Slider" BasedOn="{StaticResource MaterialDesign3.MaterialDesignSlider}">
@@ -50,7 +51,7 @@
 
         <Style x:Key="SidebarCheck" TargetType="CheckBox" BasedOn="{StaticResource MaterialDesignCheckBox}">
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
             <Setter Property="Margin" Value="0,4"/>
         </Style>
 
@@ -67,7 +68,7 @@
         </Grid.ColumnDefinitions>
 
         <Border Grid.Row="0" Grid.Column="0"
-                BorderBrush="#33FFFFFF" BorderThickness="0,0,1,0">
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,1,0">
             <DockPanel>
 
                 <Button DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}"
@@ -93,7 +94,8 @@
 
                                 <ComboBox x:Name="MethodCombo" SelectedIndex="0"
                                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                          md:HintAssist.Hint="Method" Foreground="White"
+                                          md:HintAssist.Hint="Method"
+                                          Foreground="{DynamicResource MaterialDesignBody}"
                                           Margin="0,0,0,10"
                                           SelectionChanged="Method_Changed">
                                     <ComboBoxItem Content="Canny"/>
@@ -234,7 +236,8 @@
                 </ScrollViewer>
             </DockPanel>
         </Border>
-        <Border Grid.Row="0" Grid.Column="1" Background="#FF191919" ClipToBounds="True">
+
+        <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource WorkspaceBrush}" ClipToBounds="True">
             <Grid>
                 <Image x:Name="Preview" Stretch="Uniform" Margin="12"/>
 
@@ -250,22 +253,25 @@
                         </Style>
                     </StackPanel.Style>
                     <materialIcons:MaterialIcon Kind="ImageAdd" Width="56" Height="56" Opacity="0.35"
-                                                Foreground="White" HorizontalAlignment="Center"/>
+                                                Foreground="{DynamicResource MaterialDesignBody}"
+                                                HorizontalAlignment="Center"/>
                     <TextBlock Text="Load an image or drop one here" FontSize="16" Opacity="0.6"
-                               Foreground="White" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+                               Foreground="{DynamicResource MaterialDesignBody}"
+                               Margin="0,12,0,0" HorizontalAlignment="Center"/>
                 </StackPanel>
 
-                <Border x:Name="LoadingOverlay" Background="#99000000" Visibility="Collapsed">
+                <!-- OverlayBrush: dark scrim in dark mode, light scrim in light mode -->
+                <Border x:Name="LoadingOverlay" Background="{DynamicResource OverlayBrush}" Visibility="Collapsed">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <Grid Width="56" Height="56" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
                                 <RotateTransform x:Name="SpinnerRotate"/>
                             </Grid.RenderTransform>
-                            <Ellipse Stroke="#44FFFFFF" StrokeThickness="6" Margin="3"/>
-                            <Ellipse Stroke="White" StrokeThickness="6" Margin="3"
+                            <Ellipse Stroke="{DynamicResource MaterialDesignDivider}" StrokeThickness="6" Margin="3"/>
+                            <Ellipse Stroke="{DynamicResource PrimaryHueMidBrush}" StrokeThickness="6" Margin="3"
                                      StrokeDashArray="8 18" StrokeDashCap="Round"/>
                         </Grid>
-                        <TextBlock Text="Processing…" Foreground="White" FontSize="16"
+                        <TextBlock Text="Processing…" Foreground="{DynamicResource MaterialDesignBody}" FontSize="16"
                                    Margin="0,12,0,0" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -273,7 +279,7 @@
         </Border>
 
         <Border Grid.Row="1" Grid.ColumnSpan="2" Padding="12,8"
-                BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0">
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -281,11 +287,12 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="InfoText" Grid.Column="0" Foreground="White" Opacity="0.8"
+                <TextBlock x:Name="InfoText" Grid.Column="0"
+                           Foreground="{DynamicResource MaterialDesignBody}" Opacity="0.8"
                            FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                 <Button Grid.Column="1" Content="Cancel" IsCancel="True"
-                        Style="{StaticResource PrimaryButton}" Height="36" MinWidth="80"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Height="36" MinWidth="80"
                         Margin="0,0,8,0"/>
 
                 <Button x:Name="ImportButton" Grid.Column="2" Content="Import" IsDefault="True"

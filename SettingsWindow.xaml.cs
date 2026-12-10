@@ -30,6 +30,7 @@ namespace PlotterTool
             PrimaryBox.ItemsSource = Palette;
             SecondaryBox.ItemsSource = Palette;
             LoadFromSettings();
+            ThemeService.Attach(this);
         }
 
         private void LoadFromSettings()

@@ -66,7 +66,6 @@ namespace PlotterTool
             CenterView();
         }
 
-
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             if (_closeConfirmed || !isDirty)

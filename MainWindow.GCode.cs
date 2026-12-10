@@ -95,8 +95,8 @@ namespace PlotterTool
         {
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("G21 ; Set units to mm");
-            sb.AppendLine("G90 ; Set Absolute positioning");
-            sb.AppendLine("G28 ; Auto Home");
+            sb.AppendLine("G90 ; Set absolute positioning");
+            sb.AppendLine(penUpCommand);
             sb.AppendLine();
 
             foreach (var path in exportPoints)
