@@ -51,57 +51,50 @@ namespace PlotterTool
         }
 
         // Flatten into dense points for SkiaSharp preview & slider scrubbing
+        // Index in the flattened points where each segment ends
+        public int[] SegmentEnds { get; private set; } = Array.Empty<int>();
+
         public SKPoint[] FlattenForPreview(float maxStepMm = 0.5f)
         {
             var pts = new List<SKPoint> { Start };
+            var ends = new int[Segments.Count];
             SKPoint cur = Start;
 
-            foreach (var seg in Segments)
+            for (int s = 0; s < Segments.Count; s++)
             {
-                if (!seg.IsArc)
+                var seg = Segments[s];
+                float r = seg.IsArc ? SKPoint.Distance(cur, seg.Center) : 0f;
+
+                if (!seg.IsArc || r < 1e-4f)
                 {
                     pts.Add(seg.End);
                 }
                 else
                 {
-                    float r = SKPoint.Distance(cur, seg.Center);
-                    if (r < 1e-4f)
-                    {
-                        pts.Add(seg.End);
-                        cur = seg.End;
-                        continue;
-                    }
-
                     float a0 = MathF.Atan2(cur.Y - seg.Center.Y, cur.X - seg.Center.X);
                     float a1 = MathF.Atan2(seg.End.Y - seg.Center.Y, seg.End.X - seg.Center.X);
                     float sweep = a1 - a0;
 
-                    // Full circle check
                     if (SKPoint.Distance(cur, seg.End) < 1e-3f)
-                    {
                         sweep = seg.Clockwise ? 2f * MathF.PI : -2f * MathF.PI;
-                    }
                     else if (seg.Clockwise)
-                    {
                         while (sweep <= 0) sweep += 2f * MathF.PI;
-                    }
                     else
-                    {
                         while (sweep >= 0) sweep -= 2f * MathF.PI;
-                    }
 
-                    float arcLen = MathF.Abs(sweep) * r;
-                    int steps = Math.Max(4, (int)MathF.Ceiling(arcLen / maxStepMm));
+                    int steps = Math.Max(4, (int)MathF.Ceiling(MathF.Abs(sweep) * r / maxStepMm));
                     for (int i = 1; i <= steps; i++)
                     {
                         float a = a0 + sweep * (i / (float)steps);
-                        pts.Add(new SKPoint(
-                            seg.Center.X + r * MathF.Cos(a),
-                            seg.Center.Y + r * MathF.Sin(a)));
+                        pts.Add(new SKPoint(seg.Center.X + r * MathF.Cos(a), seg.Center.Y + r * MathF.Sin(a)));
                     }
                 }
+
+                ends[s] = pts.Count - 1;
                 cur = seg.End;
             }
+
+            SegmentEnds = ends;
             return pts.ToArray();
         }
     }
@@ -151,20 +144,29 @@ namespace PlotterTool
 
             foreach (var s in ShapeObjects)
             {
-                if (s.DrawOutline)
+                if (s.DrawOutline || s.Fill == FillMode.None)
                     raw.AddRange(GetShapeToolpaths(s));
 
                 if (s.Fill != FillMode.None)
                 {
-                    foreach (var fillLine in ShapeFill.GenerateFillPaths(s))
-                        if (fillLine.Count >= 2)
-                            raw.Add(FitArcsToPolyline(fillLine));
+                    bool rings = s.Fill is FillMode.Concentric or FillMode.Inset;
+                    foreach (var l in GetFillLines(s))
+                        if (l.Count >= 2)
+                            raw.Add(rings ? FitArcsToPolyline(l) : ToLineToolpath(l));
                 }
             }
 
             exportToolpaths = OptimizeToolpaths(raw);
             exportPoints = exportToolpaths.Select(tp => tp.FlattenForPreview().ToList()).ToList();
             RebuildPlaybackCache();
+        }
+
+        private static Toolpath ToLineToolpath(List<SKPoint> pts)
+        {
+            var tp = new Toolpath { Start = pts[0] };
+            for (int i = 1; i < pts.Count; i++)
+                tp.Segments.Add(new ToolpathSegment { End = pts[i] });
+            return tp;
         }
 
         public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
@@ -388,13 +390,11 @@ namespace PlotterTool
                     if (radius > 2000f || radius < 0.1f) break;
 
                     bool withinTol = true;
-                    for (int k = i + 1; k < end; k++)
+                    for (int k = i; k < end && withinTol; k++)
                     {
-                        if (MathF.Abs(SKPoint.Distance(pts[k], center) - radius) > tolerance)
-                        {
+                        var chordMid = new SKPoint((pts[k].X + pts[k + 1].X) * 0.5f, (pts[k].Y + pts[k + 1].Y) * 0.5f);
+                        if (radius - SKPoint.Distance(chordMid, center) > tolerance)
                             withinTol = false;
-                            break;
-                        }
                     }
 
                     // Also verify midpoints of chords stay within tolerance (prevents 180°+ ambiguity)
@@ -497,26 +497,23 @@ namespace PlotterTool
 
             for (int pIdx = 0; pIdx < exportToolpaths.Count; pIdx++)
             {
+                var tp = exportToolpaths[pIdx];
                 int ptsCount = exportPoints[pIdx].Count;
-                int segCount = exportToolpaths[pIdx].Segments.Count;
+                int segCount = tp.Segments.Count;
 
                 if (remaining <= ptsCount)
                 {
-                    if (remaining <= 1)
+                    int pt = remaining - 1;   // 0 = start point, which is the G00 line
+                    if (pt > 0)
                     {
-                        // G0 move line
-                    }
-                    else
-                    {
-                        float ratio = (remaining - 1) / (float)Math.Max(1, ptsCount - 1);
-                        int segIdx = Math.Clamp((int)MathF.Floor(ratio * segCount), 0, segCount - 1);
-                        line += 2 + segIdx; // +1 for G0, +1 for Pen Down
+                        int segIdx = Array.FindIndex(tp.SegmentEnds, e => e >= pt);
+                        line += 2 + (segIdx < 0 ? segCount - 1 : segIdx);
                     }
                     break;
                 }
 
                 remaining -= ptsCount;
-                line += segCount + 4; // G0 + PenDown + segCount + PenUp + blank line
+                line += segCount + 4;   // G00 + pen down + segments + pen up + blank
             }
 
             if (line >= gcodeItems.Count) line = gcodeItems.Count - 1;
@@ -537,8 +534,9 @@ namespace PlotterTool
 
             for (int pIdx = 0; pIdx < exportToolpaths.Count; pIdx++)
             {
+                var tp = exportToolpaths[pIdx];
                 int ptsCount = exportPoints[pIdx].Count;
-                int segCount = exportToolpaths[pIdx].Segments.Count;
+                int segCount = tp.Segments.Count;
                 int blockLines = segCount + 4;
                 int rel = line - lineStart;
 
@@ -546,10 +544,7 @@ namespace PlotterTool
                 {
                     if (rel <= 1) return cum + 1;
                     if (rel >= segCount + 2) return cum + ptsCount;
-
-                    int segIdx = rel - 2;
-                    float ratio = (segIdx + 1) / (float)segCount;
-                    return cum + 1 + (int)MathF.Round(ratio * (ptsCount - 1));
+                    return cum + tp.SegmentEnds[rel - 2] + 1;
                 }
 
                 cum += ptsCount;
@@ -820,6 +815,8 @@ namespace PlotterTool
                 h.Add(s.FillSpacing);
                 h.Add(s.FillAngle);
                 h.Add(s.DrawOutline);
+                h.Add(s.PenWidth);
+                h.Add(s.InsetCount);
 
                 if (s.isPath)
                     foreach (var c in s.ToSKContours())
@@ -863,6 +860,7 @@ namespace PlotterTool
         {
             exportPoints.Clear();
             exportArrays.Clear();
+            exportToolpaths.Clear();
             gcodeItems = new();
             GcodeList.ItemsSource = null;
             UpdateExportButton();

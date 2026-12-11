@@ -378,35 +378,41 @@
                                         PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
                                 </StackPanel>
                             </Expander>
-                            <Expander x:Name="FillPanel" IsExpanded="True" Margin="0,4,0,4">
+
+                            <Expander x:Name="FillPanel" IsExpanded="True" Margin="0,0,0,4">
                                 <Expander.Header>
                                     <TextBlock Text="Fill" Style="{StaticResource SectionHeader}"/>
                                 </Expander.Header>
-
                                 <StackPanel Margin="0,4,0,0">
-                                    <ComboBox x:Name="FillModeBox"
-                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  Margin="3" FontSize="13" Padding="8,8"
-                  Foreground="{DynamicResource MaterialDesignBody}"
-                  md:HintAssist.Hint="Fill pattern"
-                  SelectionChanged="FillProps_Changed">
-                                        <ComboBoxItem Content="None" Tag="None"/>
-                                        <ComboBoxItem Content="Scanline" Tag="Scanline"/>
-                                        <ComboBoxItem Content="Concentric" Tag="Concentric"/>
-                                    </ComboBox>
-
-                                    <UniformGrid Columns="2">
-                                        <TextBox x:Name="FillSpacingText" Style="{StaticResource PropBox}" Text="1"
-                     md:HintAssist.Hint="Line spacing" md:TextFieldAssist.SuffixText="mm"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                        <TextBox x:Name="FillAngleText" Style="{StaticResource PropBox}" Text="0"
-                     md:HintAssist.Hint="Angle" md:TextFieldAssist.SuffixText="°"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                    </UniformGrid>
-
-                                    <CheckBox x:Name="DrawOutlineCheck" Content="Draw outline"
-                  Style="{StaticResource SidebarCheck}" Margin="3,4"
-                  IsChecked="True" Click="FillProps_Changed"/>
+                                    <CheckBox x:Name="FillCheck" Content="Fill with lines" Style="{StaticResource SidebarCheck}"
+                  Margin="3" Click="Fill_Changed"/>
+                                    <StackPanel IsEnabled="{Binding IsChecked, ElementName=FillCheck}">
+                                        <ComboBox x:Name="FillMethodBox" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                      Margin="3" FontSize="13" Padding="8,8" SelectedIndex="0"
+                      Foreground="{DynamicResource MaterialDesignBody}"
+                      md:HintAssist.Hint="Method" SelectionChanged="Fill_Changed">
+                                            <ComboBoxItem Content="Scanline" Tag="Scanline"/>
+                                            <ComboBoxItem Content="Crosshatch" Tag="Crosshatch"/>
+                                            <ComboBoxItem Content="Concentric" Tag="Concentric"/>
+                                            <ComboBoxItem Content="Inset" Tag="Inset"/>
+                                        </ComboBox>
+                                        <UniformGrid Columns="2">
+                                            <TextBox x:Name="FillSpacingText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Spacing" md:TextFieldAssist.SuffixText="mm"
+                         LostFocus="Fill_Changed" KeyDown="FillField_KeyDown"/>
+                                            <TextBox x:Name="PenWidthText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Pen width" md:TextFieldAssist.SuffixText="mm"
+                         LostFocus="Fill_Changed" KeyDown="FillField_KeyDown"/>
+                                            <TextBox x:Name="FillAngleText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Angle" md:TextFieldAssist.SuffixText="°"
+                         LostFocus="Fill_Changed" KeyDown="FillField_KeyDown"/>
+                                            <TextBox x:Name="InsetCountText" Style="{StaticResource PropBox}"
+                         md:HintAssist.Hint="Rings" Visibility="Collapsed"
+                         LostFocus="Fill_Changed" KeyDown="FillField_KeyDown"/>
+                                        </UniformGrid>
+                                        <CheckBox x:Name="DrawOutlineCheck" Content="Draw outline" Style="{StaticResource SidebarCheck}"
+                      Margin="3" IsChecked="True" Click="Fill_Changed"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </Expander>
 

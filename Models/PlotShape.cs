@@ -7,7 +7,9 @@ namespace PlotterTool.Models
     {
         None,
         Scanline,
-        Concentric
+        Crosshatch,
+        Concentric,
+        Inset
     }
 
     public class ShapeObject
@@ -28,6 +30,8 @@ namespace PlotterTool.Models
         public float FillSpacing { get; set; } = 1.0f;   // mm between lines
         public float FillAngle { get; set; } = 0f;       // degrees (for Scanline)
         public bool DrawOutline { get; set; } = true;    // whether to keep the outer border
+        public float PenWidth { get; set; } = 0.5f;   // mm, edge clearance and preview thickness
+        public int InsetCount { get; set; } = 3;      // rings for Inset
 
         // Skapar en rektangel runt objectet för handles
         public SKRect ToSKRect() =>
@@ -163,6 +167,8 @@ namespace PlotterTool.Models
             FillSpacing = FillSpacing,
             FillAngle = FillAngle,
             DrawOutline = DrawOutline,
+            PenWidth = PenWidth,
+            InsetCount = InsetCount,
             points = points.Select(p => new PathPoint
             {
                 X = p.X,
