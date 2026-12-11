@@ -1,13 +1,8 @@
-﻿using PlotterTool.Models;
+﻿using FluentDialogs.Enums;
+using PlotterTool.Models;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using FluentDialogs;
-using FluentDialogs.Services;
-using FluentDialogs.Models;
-using FluentDialogs.Abstractions;
-using FluentDialogs.Enums;
-
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 

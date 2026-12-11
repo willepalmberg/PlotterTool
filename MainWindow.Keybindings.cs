@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Text;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -108,7 +105,7 @@ namespace PlotterTool
             var held = HeldMods;
 
             var state = (held, editor, typing);
-            if (state == lastHintState && Hints.Count > 0) return; 
+            if (state == lastHintState && Hints.Count > 0) return;
             lastHintState = state;
 
             Hints.Clear();

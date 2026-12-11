@@ -3,7 +3,6 @@ using SkiaSharp;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Reflection.Emit;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -443,41 +442,41 @@ namespace PlotterTool
             }
 
             return tp;
-            }
+        }
 
-            private static bool HasSharpCorner(List<SKPoint> pts, int start, int end, float maxDeg)
+        private static bool HasSharpCorner(List<SKPoint> pts, int start, int end, float maxDeg)
+        {
+            float cosLimit = MathF.Cos(maxDeg * MathF.PI / 180f);
+            for (int k = start + 1; k < end; k++)
             {
-                float cosLimit = MathF.Cos(maxDeg * MathF.PI / 180f);
-                for (int k = start + 1; k < end; k++)
-                {
-                    var v1 = pts[k] - pts[k - 1];
-                    var v2 = pts[k + 1] - pts[k];
-                    float len1 = v1.Length, len2 = v2.Length;
-                    if (len1 < 1e-4f || len2 < 1e-4f) continue;
-                    float dot = (v1.X * v2.X + v1.Y * v2.Y) / (len1 * len2);
-                    if (dot < cosLimit) return true;
-                }
-                return false;
+                var v1 = pts[k] - pts[k - 1];
+                var v2 = pts[k + 1] - pts[k];
+                float len1 = v1.Length, len2 = v2.Length;
+                if (len1 < 1e-4f || len2 < 1e-4f) continue;
+                float dot = (v1.X * v2.X + v1.Y * v2.Y) / (len1 * len2);
+                if (dot < cosLimit) return true;
             }
+            return false;
+        }
 
-            private static bool TryCircleFrom3Points(SKPoint a, SKPoint b, SKPoint c, out SKPoint center, out float radius)
-            {
-                center = default;
-                radius = 0f;
-                float d = 2f * (a.X * (b.Y - c.Y) + b.X * (c.Y - a.Y) + c.X * (a.Y - b.Y));
-                if (MathF.Abs(d) < 1e-5f) return false;
+        private static bool TryCircleFrom3Points(SKPoint a, SKPoint b, SKPoint c, out SKPoint center, out float radius)
+        {
+            center = default;
+            radius = 0f;
+            float d = 2f * (a.X * (b.Y - c.Y) + b.X * (c.Y - a.Y) + c.X * (a.Y - b.Y));
+            if (MathF.Abs(d) < 1e-5f) return false;
 
-                float a2 = a.X * a.X + a.Y * a.Y;
-                float b2 = b.X * b.X + b.Y * b.Y;
-                float c2 = c.X * c.X + c.Y * c.Y;
+            float a2 = a.X * a.X + a.Y * a.Y;
+            float b2 = b.X * b.X + b.Y * b.Y;
+            float c2 = c.X * c.X + c.Y * c.Y;
 
-                float ux = (a2 * (b.Y - c.Y) + b2 * (c.Y - a.Y) + c2 * (a.Y - b.Y)) / d;
-                float uy = (a2 * (c.X - b.X) + b2 * (a.X - c.X) + c2 * (b.X - a.X)) / d;
+            float ux = (a2 * (b.Y - c.Y) + b2 * (c.Y - a.Y) + c2 * (a.Y - b.Y)) / d;
+            float uy = (a2 * (c.X - b.X) + b2 * (a.X - c.X) + c2 * (b.X - a.X)) / d;
 
-                center = new SKPoint(ux, uy);
-                radius = SKPoint.Distance(center, a);
-                return true;
-            }
+            center = new SKPoint(ux, uy);
+            radius = SKPoint.Distance(center, a);
+            return true;
+        }
 
         // Hittar vilken Gcode rad som representerar punkten
         private void HighlightGcodeLine()

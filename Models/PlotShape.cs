@@ -1,5 +1,4 @@
-﻿using OpenCvSharp.ML;
-using SkiaSharp;
+﻿using SkiaSharp;
 
 namespace PlotterTool.Models
 {
@@ -182,7 +181,7 @@ namespace PlotterTool.Models
             for (int i = 0; i < l.Count; i++)
             {
                 var p = l[i];
-                l[i] = new PathPoint { X = baseW - p.X, Y = p.Y};
+                l[i] = new PathPoint { X = baseW - p.X, Y = p.Y };
             }
         }
 
@@ -191,7 +190,7 @@ namespace PlotterTool.Models
             for (int i = 0; i < l.Count; i++)
             {
                 var p = l[i];
-                l[i] = new PathPoint { X = p.X, Y = baseH - p.Y};
+                l[i] = new PathPoint { X = p.X, Y = baseH - p.Y };
             }
         }
 

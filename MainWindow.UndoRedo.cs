@@ -1,7 +1,5 @@
 using PlotterTool.Models;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace PlotterTool
 {
@@ -161,7 +159,7 @@ namespace PlotterTool
         private void UndoClick(object sender, RoutedEventArgs e) => Undo();
         private void RedoClick(object sender, RoutedEventArgs e) => Redo();
 
-        
+
         private void NudgeSelected(float dx, float dy)
         {
             foreach (var s in selectedSet)

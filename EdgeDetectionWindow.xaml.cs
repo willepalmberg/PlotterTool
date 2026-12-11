@@ -1,5 +1,4 @@
-﻿using Dark.Net;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using OpenCvSharp.WpfExtensions;
 using PlotterTool.Models;
 using System.Windows;

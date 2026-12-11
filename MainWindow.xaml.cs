@@ -1,17 +1,9 @@
-﻿using Dark.Net;
-
+﻿using FluentDialogs.Abstractions;
+using FluentDialogs.Enums;
 using Microsoft.Extensions.DependencyInjection;
-
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-
-using FluentDialogs;
-using FluentDialogs.Services;
-using FluentDialogs.Models;
-using FluentDialogs.Abstractions;
-using FluentDialogs.Enums;
-
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 namespace PlotterTool
@@ -33,6 +25,8 @@ namespace PlotterTool
         // TODO: Verktyg för att justera och centrera objekt (Align Left/Center/Right, centrera på bädden).
         // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
+        // TODO: Antialiasing setting gör ingen effekt
+
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); private bool _closeConfirmed;
         private bool _confirming;
@@ -69,7 +63,7 @@ namespace PlotterTool
                 .Where(n => !n.Contains("Wingdings") && !n.Contains("Webdings") && !n.Contains("Symbol"))
                 .OrderBy(n => n)
                 .ToList();
-            
+
             CenterView();
         }
 
@@ -98,9 +92,9 @@ namespace PlotterTool
                     Icon = MessageBoxIcon.Warning,
                     CustomButtons =
                     [
-                        new() { Text = "Save",       Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
+                        new() { Text = "Save", Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
                         new() { Text = "Don't save", Result = MessageBoxResult.No },
-                        new() { Text = "Cancel",     Result = MessageBoxResult.Cancel, IsCancel = true },
+                        new() { Text = "Cancel", Result = MessageBoxResult.Cancel, IsCancel = true },
                     ]
                 });
 
@@ -109,7 +103,7 @@ namespace PlotterTool
                 if (result == MessageBoxResult.Yes)
                 {
                     SaveProject(this, new RoutedEventArgs());
-                    if (isDirty) return; 
+                    if (isDirty) return;
                 }
 
                 _closeConfirmed = true;

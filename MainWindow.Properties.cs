@@ -119,7 +119,7 @@ namespace PlotterTool
             {
                 BuildPlate.Width = width;
                 WorkspaceBorder.Width = width;
-                WorkspaceBorder.Width  = BuildPlate.Width  + 2 * BorderT;
+                WorkspaceBorder.Width = BuildPlate.Width + 2 * BorderT;
                 Canvas.SetLeft(WorkspaceBorder, -BorderT);
 
                 UpdatePropertiesPanel();
@@ -205,10 +205,10 @@ namespace PlotterTool
         }
 
         private void UpdateSelectedText() =>
-            StatusSelection.Text = selectedSet.Count == 0 
-            ?   "No selection" 
-            :   selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}") 
-            :   $"Selected: {selectedSet.Count} objects";
+            StatusSelection.Text = selectedSet.Count == 0
+            ? "No selection"
+            : selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}")
+            : $"Selected: {selectedSet.Count} objects";
 
         private void OpenSettingsClick(object sender, RoutedEventArgs e)
         {

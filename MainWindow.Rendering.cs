@@ -2,12 +2,7 @@
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Diagnostics;
-using System.Reflection.Emit;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace PlotterTool
 {
@@ -58,7 +53,7 @@ namespace PlotterTool
         {
             Style = SKPaintStyle.Stroke,
             Color = SKColors.DodgerBlue,
-                    
+
             IsAntialias = true
         };
 
@@ -122,9 +117,21 @@ namespace PlotterTool
         private SKPath? gridMajorPath;
         private float gridCachedW = -1, gridCachedH = -1;
 
-        private readonly SKPaint travelPaint = new() { Color = SKColors.Blue, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
+        private readonly SKPaint travelPaint = new()
+        {
+            Color = SKColors.Blue,
+            Style = SKPaintStyle.Stroke,
+            IsAntialias = true,
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round
         };
-        private readonly SKPaint penPaint = new() { Color = SKColors.LightCyan, Style = SKPaintStyle.Fill, IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
+        private readonly SKPaint penPaint = new()
+        {
+            Color = SKColors.LightCyan,
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true,
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round
         };
 
         private int[] cumulative = Array.Empty<int>();
@@ -298,7 +305,7 @@ namespace PlotterTool
         // Ritar endast gcode preview; ingen select, hendles, mm...
         private void DrawGcode(SKCanvas canvas, int pw, int ph)
         {
-            if(ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
+            if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
@@ -383,7 +390,8 @@ namespace PlotterTool
                     canvas.DrawLine(exportArrays[idx - 1][^1], cur[0], travelPaint);
             }
 
-            if (showDraw) {
+            if (showDraw)
+            {
                 if (doneDraw != null) canvas.DrawPath(doneDraw, drawPaint);
 
                 if (take >= 2)

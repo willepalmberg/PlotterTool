@@ -1,13 +1,10 @@
 ﻿using FluentDialogs.Enums;
-using FluentDialogs.Models;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Ports;
 using System.Management;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -409,7 +406,7 @@ namespace PlotterTool
         private void Stop_Click(object sender, RoutedEventArgs e)
         {
             streamCts?.Cancel();
-            SendRealtime(0x18);  
+            SendRealtime(0x18);
             Interlocked.Exchange(ref pendingReply, null)?.TrySetCanceled();
             isPaused = false;
             UpdateMachineUi();
@@ -484,7 +481,7 @@ namespace PlotterTool
                     .OfType<string>()
                     .ToList();
             }
-            catch {  }
+            catch { }
 
             var portList = portNames
                 .Select(n => captions.FirstOrDefault(s => s.Contains($"({n})")) is string cap

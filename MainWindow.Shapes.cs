@@ -363,7 +363,7 @@ namespace PlotterTool
             UpdateExportButton();
             CommitState();
         }
-        
+
 
         // Konverterar shapeobjects till punkter och linjer
         private static List<List<PathPoint>> Flatten(SKPath path)
