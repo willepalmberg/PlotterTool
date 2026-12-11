@@ -164,6 +164,45 @@ namespace PlotterTool
             CommitState();
         }
 
+        private void TextProps_Commit(object sender, RoutedEventArgs e)
+        {
+            if (updatingTextPanel || selected == null || !selected.isText) return;
+            var t = selected;
+
+            string text = TextContent.Text;
+            string family = FontFamilyBox.SelectedItem as string ?? t.FontFamily;
+            float size = float.TryParse(FontSizeText.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var s) && s >= 1f
+                ? s : t.FontSize;
+
+            if (text == t.Text && family == t.FontFamily && size == t.FontSize) return;
+            if (string.IsNullOrWhiteSpace(text)) { RefreshTextPanel(); return; }
+
+            t.Text = text;
+            t.FontFamily = family;
+            t.FontSize = size;
+
+            if (RebuildText(t))
+            {
+                RequestRedraw();
+                CommitState();
+            }
+            RefreshTextPanel();
+        }
+
+        private bool updatingTextPanel;
+
+        private void RefreshTextPanel()
+        {
+            var t = (selectedSet.Count == 1 && selected != null && selected.isText) ? selected : null;
+            TextPanel.Visibility = t == null ? Visibility.Collapsed : Visibility.Visible;
+            if (t == null) return;
+
+            updatingTextPanel = true;
+            TextContent.Text = t.Text;
+            FontSizeText.Text = Fmt(t.FontSize);
+            FontFamilyBox.SelectedItem = t.FontFamily;
+            updatingTextPanel = false;
+        }
         private void FillField_Commit(object sender, RoutedEventArgs e)
         {
             if (updatingUi || selectedSet.Count == 0 || sender is not TextBox box) return;
