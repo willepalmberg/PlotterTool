@@ -1,6 +1,8 @@
 ﻿using FluentDialogs.Enums;
 using PlotterTool.Models;
+using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
@@ -13,8 +15,13 @@ namespace PlotterTool
         string? currentFile;
         bool isDirty;
 
+        // Bump when the file format changes in a way that needs converting on load
+        private const int ProjectVersion = 2;
+
         public class SaveFile
         {
+            // Missing in old files, so they load as 0
+            public int Version { get; set; }
             public float BedWidth { get; set; } = 200;
             public float BedHeight { get; set; } = 200;
             public string Origin { get; set; } = "OriginTopLeft";
@@ -24,7 +31,14 @@ namespace PlotterTool
         static readonly JsonSerializerOptions SaveOptions = new()
         {
             IncludeFields = true,
-            WriteIndented = false
+            WriteIndented = false,
+
+            // Save enums by name ("Concentric"), so reordering an enum never breaks old files.
+            // Numbers are still accepted when reading, for files saved before this change.
+            Converters = { new JsonStringEnumConverter() },
+
+            // A NaN or infinity in a shape would otherwise make saving throw
+            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
         };
 
         // Event-handler wrappers (async void is fine for handlers only)
@@ -41,19 +55,20 @@ namespace PlotterTool
             Select(null);
             selectionHistory.Clear();
             ClearGcodePreview();
-            BuildPlate.Width = 200;
-            BuildPlate.Height = 200;
-            WorkspaceBorder.Width = 202;
-            WorkspaceBorder.Height = 202;
+
             BedWidth.Text = "200";
             BedHeight.Text = "200";
+            CommitBedSize();
+
             origin = "OriginTopLeft";
             if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
+
             ShapeObjects.Clear();
             EditorMode();
             UpdateExportButton();
             CommitState();
             RequestRedraw();
+
             savePath = null;
             currentFile = null;
             SetDirty(false);
@@ -67,13 +82,13 @@ namespace PlotterTool
             {
                 var dlg = new Microsoft.Win32.SaveFileDialog
                 {
-                    FileName = currentFile != null ? System.IO.Path.GetFileNameWithoutExtension(currentFile) : "Untitled",
+                    FileName = currentFile != null ? Path.GetFileNameWithoutExtension(currentFile) : "Untitled",
                     DefaultExt = ".ptproject",
                     AddExtension = true,
                     Filter = "PlotterTool project (*.ptproject)|*.ptproject"
                 };
 
-                if (dlg.ShowDialog() != true) return false;
+                if (dlg.ShowDialog(this) != true) return false;
                 path = dlg.FileName;
             }
 
@@ -81,15 +96,23 @@ namespace PlotterTool
             {
                 var saveFile = new SaveFile
                 {
+                    Version = ProjectVersion,
                     BedWidth = (float)BuildPlate.Width,
                     BedHeight = (float)BuildPlate.Height,
                     Origin = origin,
                     Shapes = ShapeObjects
                 };
 
-                System.IO.File.WriteAllText(path, JsonSerializer.Serialize(saveFile, SaveOptions));
+                string json = JsonSerializer.Serialize(saveFile, SaveOptions);
+
+                // Write next to the target first, then swap it in: a crash mid-write
+                // can't leave a half-written project behind
+                string temp = path + ".tmp";
+                await File.WriteAllTextAsync(temp, json);
+                File.Move(temp, path, overwrite: true);
 
                 currentFile = path;
+                savePath = path;
                 SetDirty(false);
                 return true;
             }
@@ -101,54 +124,27 @@ namespace PlotterTool
                     Message = $"Could not save project:\n{ex.Message}",
                     Icon = MessageBoxIcon.Error
                 });
-
                 return false;
             }
         }
 
         public async void LoadProject(object sender, RoutedEventArgs e)
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog
-            {
-                DefaultExt = ".json",
-                Filter = "PlotterTool project (*.ptproject)|*.ptproject"
-            };
-
-            if (dlg.ShowDialog() != true) return;
             if (!await ConfirmDiscardChangesAsync()) return;
 
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                DefaultExt = ".ptproject",
+                Filter = "PlotterTool project (*.ptproject)|*.ptproject|All files (*.*)|*.*"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            SaveFile? saveFile;
             try
             {
-                var saveFile = JsonSerializer.Deserialize<SaveFile>(
-                    System.IO.File.ReadAllText(dlg.FileName), SaveOptions);
-
-                if (saveFile == null) return;
-
-                Select(null);
-                selectionHistory.Clear();
-                ClearGcodePreview();
-
-                BuildPlate.Width = saveFile.BedWidth;
-                BuildPlate.Height = saveFile.BedHeight;
-                WorkspaceBorder.Width = saveFile.BedWidth + 2;
-                WorkspaceBorder.Height = saveFile.BedHeight + 2;
-                BedWidth.Text = saveFile.BedWidth.ToString();
-                BedHeight.Text = saveFile.BedHeight.ToString();
-
-                origin = saveFile.Origin;
-                if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
-
-                ShapeObjects.Clear();
-                ShapeObjects.AddRange(saveFile.Shapes);
-
-                EditorMode();
-                UpdateExportButton();
-                CommitState();
-                RequestRedraw();
-
-                savePath = dlg.FileName;
-                currentFile = dlg.FileName;
-                SetDirty(false);
+                string json = await File.ReadAllTextAsync(dlg.FileName);
+                saveFile = JsonSerializer.Deserialize<SaveFile>(json, SaveOptions);
+                if (saveFile == null) throw new InvalidDataException("The file is empty.");
             }
             catch (Exception ex)
             {
@@ -158,6 +154,51 @@ namespace PlotterTool
                     Message = $"Could not load project:\n{ex.Message}",
                     Icon = MessageBoxIcon.Error
                 });
+                return;
+            }
+
+            var shapes = (saveFile.Shapes ?? new()).Where(s => s != null).ToList();
+            MigrateShapes(shapes, saveFile.Version);
+
+            Select(null);
+            selectionHistory.Clear();
+            ClearGcodePreview();
+
+            float bw = saveFile.BedWidth > 0 ? saveFile.BedWidth : 200;
+            float bh = saveFile.BedHeight > 0 ? saveFile.BedHeight : 200;
+            BedWidth.Text = Fmt(bw);
+            BedHeight.Text = Fmt(bh);
+            CommitBedSize();   // sizes and positions the plate and its border
+
+            origin = string.IsNullOrEmpty(saveFile.Origin) ? "OriginTopLeft" : saveFile.Origin;
+            if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
+
+            ShapeObjects.Clear();
+            ShapeObjects.AddRange(shapes);
+
+            EditorMode(true);
+            UpdateExportButton();
+            CommitState();
+            RequestRedraw();
+
+            savePath = dlg.FileName;
+            currentFile = dlg.FileName;
+            SetDirty(false);
+        }
+
+        // Converts shapes saved by older versions of the app
+        private static void MigrateShapes(List<ShapeObject> shapes, int version)
+        {
+            foreach (var s in shapes)
+            {
+                // Missing lists in hand-edited or very old files
+                s.points ??= new();
+                s.Holes ??= new();
+
+                // Version 0/1 had FillMode { None, Scanline, Concentric } saved as numbers.
+                // Crosshatch was then inserted at 2, so an old "2" means Concentric.
+                if (version < 2 && (int)s.Fill == 2)
+                    s.Fill = FillMode.Concentric;
             }
         }
 
@@ -165,7 +206,7 @@ namespace PlotterTool
         {
             if (!isDirty) return true;
 
-            var name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            var name = currentFile == null ? "Untitled" : Path.GetFileName(currentFile);
 
             var result = await _dialogs.ShowAsync(new MessageBoxOptions
             {
@@ -196,7 +237,7 @@ namespace PlotterTool
 
         void UpdateTitle()
         {
-            var name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            var name = currentFile == null ? "Untitled" : Path.GetFileName(currentFile);
             Title = $"{(isDirty ? "● " : "")}{name} - PlotterTool";
         }
     }
