@@ -503,9 +503,18 @@
                         </Expander.Header>
 
                         <StackPanel Margin="3,4,3,0">
-                            <Button Content="Generate G-code" Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"/>
-                            <Button x:Name="ExportGcodeButton" Content="Export G-code" Style="{StaticResource SidebarButton}"
-                                    Click="ExportGcode_Clicked" IsEnabled="False"/>
+                            <Button x:Name="GenerateGcodeButton" Content="Generate G-code"
+                                Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"
+                                md:ButtonProgressAssist.Maximum="100"
+                                md:ButtonProgressAssist.Value="0"
+                                md:ButtonProgressAssist.IsIndicatorVisible="False"/>
+                            <Button x:Name="ExportGcodeButton" Content="Export G-code"
+                                Style="{StaticResource SidebarButton}" Click="ExportGcode_Clicked" IsEnabled="False"
+                                md:ButtonProgressAssist.Maximum="100"
+                                md:ButtonProgressAssist.Value="0"
+                                md:ButtonProgressAssist.IsIndicatorVisible="False"/>
+                            <TextBlock x:Name="GcodeStatusText" Text="Not generated yet"
+                                Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander>
                     
