@@ -438,68 +438,82 @@
                     MouseWheel="Workspace_MouseWheel"
                     PaintSurface="ShapeObjectLayer_PaintSurface" />
 
-                <Grid
+                <Border
                     x:Name="Controls"
                     Margin="60,0,60,16"
+                    Padding="8,4"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Bottom"
                     Panel.ZIndex="100"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    CornerRadius="6"
                     Visibility="Hidden">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <Button
-                        x:Name="PreviousPoint"
-                        Grid.Column="0"
-                        Click="PreviousPoint_Click"
-                        Style="{StaticResource ToolButton}"
-                        ToolTip="Previous point">
-                        <materialIcons:MaterialIcon Kind="SkipPrevious" />
-                    </Button>
-                    <Button
-                        x:Name="PauseGcode"
-                        Grid.Column="1"
-                        Click="PauseGcode_Click"
-                        Style="{StaticResource ToolButton}"
-                        ToolTip="Pause">
-                        <materialIcons:MaterialIcon Kind="Pause" />
-                    </Button>
-                    <Button
-                        x:Name="PlayGcode"
-                        Grid.Column="2"
-                        Click="PlayGcode_Click"
-                        Style="{StaticResource ToolButton}"
-                        ToolTip="Play">
-                        <materialIcons:MaterialIcon Kind="Play" />
-                    </Button>
-                    <Button
-                        x:Name="NextPoint"
-                        Grid.Column="3"
-                        Click="NextPoint_Click"
-                        Style="{StaticResource ToolButton}"
-                        ToolTip="Next point">
-                        <materialIcons:MaterialIcon Kind="SkipNext" />
-                    </Button>
+                        <Button
+                            x:Name="PreviousPoint"
+                            Grid.Column="0"
+                            Click="PreviousPoint_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Previous point">
+                            <materialIcons:MaterialIcon Kind="SkipPrevious" />
+                        </Button>
+                        <Button
+                            x:Name="PlayGcode"
+                            Grid.Column="1"
+                            Click="PlayGcode_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Play">
+                            <materialIcons:MaterialIcon Kind="Play" />
+                        </Button>
+                        <Button
+                            x:Name="PauseGcode"
+                            Grid.Column="2"
+                            Click="PauseGcode_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Pause">
+                            <materialIcons:MaterialIcon Kind="Pause" />
+                        </Button>
+                        <Button
+                            x:Name="NextPoint"
+                            Grid.Column="3"
+                            Click="NextPoint_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Next point">
+                            <materialIcons:MaterialIcon Kind="SkipNext" />
+                        </Button>
 
-                    <Border
-                        Grid.Column="4"
-                        Margin="5,2"
-                        Background="{DynamicResource OverlayBrush}"
-                        CornerRadius="3">
                         <Slider
                             x:Name="GcodeSlider"
-                            Margin="8,5"
+                            Grid.Column="4"
+                            Margin="12,0"
                             VerticalAlignment="Center"
                             IsSnapToTickEnabled="True"
                             TickFrequency="1"
                             ValueChanged="GcodeSlider_ValueChanged" />
-                    </Border>
-                </Grid>
+
+                        <TextBlock
+                            Grid.Column="5"
+                            Margin="4,0,8,0"
+                            VerticalAlignment="Center"
+                            FontFamily="Consolas"
+                            Style="{StaticResource StatusText}">
+                            <Run Text="{Binding Value, ElementName=GcodeSlider, StringFormat=F0}" />
+                            <Run Text="/" />
+                            <Run Text="{Binding Maximum, ElementName=GcodeSlider, StringFormat=F0}" />
+                        </TextBlock>
+                    </Grid>
+                </Border>
 
             </Grid>
         </Grid>
