@@ -18,7 +18,8 @@ namespace PlotterTool
                 UpdateSelectedText();
 
                 int n = selectedSet.Count;
-                RectPanel.IsEnabled = n > 0;
+                RectPanel.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+                NoSelectionText.Visibility = n > 0 ? Visibility.Collapsed : Visibility.Visible;
 
                 if (n == 0)
                 {
@@ -30,6 +31,7 @@ namespace PlotterTool
                 var first = (n == 1 && selected != null) ? selected : selectedSet.First();
                 bool sameMode = selectedSet.All(s => s.Fill == first.Fill);
 
+
                 FillModeBox.SelectedIndex = sameMode ? (int)first.Fill : -1;
                 FillSpacingText.Text = Fmt(first.FillSpacing);
                 PenWidthText.Text = Fmt(first.PenWidth);
@@ -38,11 +40,13 @@ namespace PlotterTool
                 DrawOutlineCheck.IsChecked = selectedSet.All(s => s.DrawOutline);
 
                 bool any = !sameMode || first.Fill != FillMode.None;
+                FillOptions.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
                 FillSpacingText.IsEnabled = any;
                 PenWidthText.IsEnabled = any;
-                FillAngleText.IsEnabled = !sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch;
-                InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
-
+                FillAngleText.Visibility = (!sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch)
+                    ? Visibility.Visible : Visibility.Collapsed; InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
+                InsetCountText.Visibility = (!sameMode || first.Fill == FillMode.Inset)
+                    ? Visibility.Visible : Visibility.Collapsed;
                 RotationText.IsEnabled = n == 1;
                 RadiusText.IsEnabled = n == 1 && selected?.Shape == "roundrect";
             }

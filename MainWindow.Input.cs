@@ -677,6 +677,7 @@ namespace PlotterTool
 
         private void ClearWorkspace(object sender, EventArgs e)
         {
+
             ShapeObjects.Clear();
             selectionHistory.Clear();
             selectedSet.Clear();

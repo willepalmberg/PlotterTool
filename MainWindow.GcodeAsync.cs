@@ -17,23 +17,16 @@ namespace PlotterTool
         private bool exporting;
         private string generatedGcode = "";
 
-        // Everything the background thread needs, captured on the UI thread.
-        // (BuildPlate and the text boxes are UI objects and can't be read from another thread.)
         private sealed record GcodeContext(float PlateW, float PlateH, string Origin, string PenUp, string PenDown);
 
         private sealed record GenerateResult(
             List<Toolpath> Toolpaths, List<List<SKPoint>> Points, string Gcode,
             int LineCount, double DrawMm, double TravelMm, SKRect Bounds);
 
-        // One tile in the statistics card
         public sealed record StatItem(MaterialIconKind Icon, string Value, string Label);
 
         private GcodeContext CaptureGcodeContext() =>
             new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand);
-
-        // ═════════════════════════════════════════════════════════
-        //  Generate
-        // ═════════════════════════════════════════════════════════
 
         public async void GenerateGcode_Clicked(object sender, RoutedEventArgs e)
         {
@@ -49,6 +42,8 @@ namespace PlotterTool
                 SetGcodeStatus("Nothing to generate.");
                 return;
             }
+
+            SidebarTabs.SelectedIndex = 1;
 
             generateCts = new CancellationTokenSource();
             var ct = generateCts.Token;
