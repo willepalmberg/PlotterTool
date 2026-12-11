@@ -27,7 +27,6 @@ namespace PlotterTool
         // TODO: Concentric fill funkerar inte korrekt i former med hål förän man skalar eller flyttar formen
         // TODO: Det blir laggigt att flytta former om den har fill påslagen
         // TODO: När man väljer en form visas inte dess properties i panelen.
-        // TODO: Spara och ladda projekt är trasigt
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); bool _closeConfirmed;
         bool _confirming;
