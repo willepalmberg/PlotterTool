@@ -11,7 +11,6 @@ namespace PlotterTool
     public partial class MainWindow : Window
     {
         // TODO: SVG Import/export.
-        // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
         // TODO: Gör så att man kan skala GUI element
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
@@ -24,6 +23,10 @@ namespace PlotterTool
         // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
         // TODO: Antialiasing setting gör ingen effekt
+        // TODO: Formers properties panel laddar inte data
+        // TODO: Concentric fill funkerar inte korrekt i former med hål förän man skalar eller flyttar formen
+        // TODO: Det blir laggigt att flytta former om den har fill påslagen
+        // TODO: När man väljer en form visas inte dess properties i panelen.
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); bool _closeConfirmed;
         bool _confirming;
