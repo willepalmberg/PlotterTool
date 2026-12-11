@@ -6,14 +6,14 @@ namespace PlotterTool.Models
 {
     public partial class MainWindow
     {
-        private static readonly Brush BrushCmd = Frozen("#FFC792EA");
-        private static readonly Brush BrushCoord = Frozen("#FF82AAFF");
-        private static readonly Brush BrushX = Frozen("#FFFF5370");
-        private static readonly Brush BrushY = Frozen("#FFC3E88D");
-        private static readonly Brush BrushComment = Frozen("#FF808080");
-        private static readonly Brush BrushFeed = Frozen("#FF5C6370");
-        private static readonly Brush BrushPenDown = Frozen("#FF7DDB7D");
-        private static readonly Brush BrushPenUp = Frozen("#FFFFC857");
+        static readonly Brush BrushCmd = Frozen("#FFC792EA");
+        static readonly Brush BrushCoord = Frozen("#FF82AAFF");
+        static readonly Brush BrushX = Frozen("#FFFF5370");
+        static readonly Brush BrushY = Frozen("#FFC3E88D");
+        static readonly Brush BrushComment = Frozen("#FF808080");
+        static readonly Brush BrushFeed = Frozen("#FF5C6370");
+        static readonly Brush BrushPenDown = Frozen("#FF7DDB7D");
+        static readonly Brush BrushPenUp = Frozen("#FFFFC857");
 
         public sealed class GcodeLineItem : INotifyPropertyChanged
         {
@@ -26,7 +26,7 @@ namespace PlotterTool.Models
             public string Rest { get; init; } = "";
             public string Comment { get; init; } = "";
 
-            private bool isSelected;
+            bool isSelected;
             public bool IsSelected
             {
                 get => isSelected;
@@ -55,10 +55,8 @@ namespace PlotterTool.Models
             public Brush CommentBrush => isSelected ? Brushes.White : BrushComment;
             public Brush FeedBrush => isSelected ? Brushes.White : BrushFeed;
 
-
             public event PropertyChangedEventHandler? PropertyChanged;
             public override string ToString() => Text;
-
         }
 
         public static GcodeLineItem ParseLine(string line)
@@ -69,7 +67,8 @@ namespace PlotterTool.Models
                     : s;
 
             string code = line, comment = "";
-            int semi = line.IndexOf(';');
+            var semi = line.IndexOf(';');
+
             if (semi >= 0)
             {
                 code = line[..semi];
@@ -78,17 +77,17 @@ namespace PlotterTool.Models
 
             var tokens = code.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            string cmd = tokens.Length > 0 ? tokens[0] : "";
+            var cmd = tokens.Length > 0 ? tokens[0] : "";
             string xPre = "", xNum = "", yPre = "", yNum = "", rest = "";
 
             for (int i = 1; i < tokens.Length; i++)
             {
                 var t = tokens[i];
+
                 if (t.StartsWith('X')) { xPre = " X"; xNum = Fmt(t[1..]); }
                 else if (t.StartsWith('Y')) { yPre = " Y"; yNum = Fmt(t[1..]); }
                 else rest += " " + t;
             }
-
 
             return new GcodeLineItem
             {

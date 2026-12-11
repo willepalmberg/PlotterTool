@@ -8,16 +8,17 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private bool updatingUi = false;
+        bool updatingUi;
 
-        private void UpdatePropertiesPanel()
+        void UpdatePropertiesPanel()
         {
             updatingUi = true;
+
             try
             {
                 UpdateSelectedText();
 
-                int n = selectedSet.Count;
+                var n = selectedSet.Count;
                 RectPanel.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
                 NoSelectionText.Visibility = n > 0 ? Visibility.Collapsed : Visibility.Visible;
 
@@ -25,12 +26,12 @@ namespace PlotterTool
                 {
                     XText.Text = YText.Text = WidthText.Text = HeightText.Text =
                         RotationText.Text = RadiusText.Text = "";
+
                     return;
                 }
 
                 var first = (n == 1 && selected != null) ? selected : selectedSet.First();
-                bool sameMode = selectedSet.All(s => s.Fill == first.Fill);
-
+                var sameMode = selectedSet.All(s => s.Fill == first.Fill);
 
                 FillModeBox.SelectedIndex = sameMode ? (int)first.Fill : -1;
                 FillSpacingText.Text = Fmt(first.FillSpacing);
@@ -39,14 +40,18 @@ namespace PlotterTool
                 InsetCountText.Text = first.InsetCount.ToString();
                 DrawOutlineCheck.IsChecked = selectedSet.All(s => s.DrawOutline);
 
-                bool any = !sameMode || first.Fill != FillMode.None;
+                var any = !sameMode || first.Fill != FillMode.None;
                 FillOptions.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
                 FillSpacingText.IsEnabled = any;
                 PenWidthText.IsEnabled = any;
+
                 FillAngleText.Visibility = (!sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch)
-                    ? Visibility.Visible : Visibility.Collapsed; InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
+                    ? Visibility.Visible : Visibility.Collapsed; 
+InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
+
                 InsetCountText.Visibility = (!sameMode || first.Fill == FillMode.Inset)
                     ? Visibility.Visible : Visibility.Collapsed;
+
                 RotationText.IsEnabled = n == 1;
                 RadiusText.IsEnabled = n == 1 && selected?.Shape == "roundrect";
             }
@@ -54,13 +59,13 @@ namespace PlotterTool
         }
 
         // Uppdatera endast när användaren tryckt ender eller esc
-        private void Field_Commit(object sender, RoutedEventArgs e)
+        void Field_Commit(object sender, RoutedEventArgs e)
         {
             if (sender is TextBox box) CommitField(box);
             UpdateExportButton();
         }
 
-        private void Field_KeyDown(object sender, KeyEventArgs e)
+        void Field_KeyDown(object sender, KeyEventArgs e)
         {
             if (sender is not TextBox box) return;
 
@@ -84,11 +89,11 @@ namespace PlotterTool
             }
         }
 
-        private static bool TryParseFloat(string text, out float v) =>
+        static bool TryParseFloat(string text, out float v) =>
             float.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Float,
                            CultureInfo.InvariantCulture, out v) && float.IsFinite(v);
 
-        private void CommitField(TextBox box)
+        void CommitField(TextBox box)
         {
             if (updatingUi || selectedSet.Count == 0) return;
 
@@ -103,14 +108,13 @@ namespace PlotterTool
             else
                 ApplyGroup(box, v);
 
-
             UpdatePropertiesPanel();
             RequestRedraw();
             CommitState();
         }
 
-        private const double BorderT = 1;
-        private void CommitBedSize()
+        const double BorderT = 1;
+        void CommitBedSize()
         {
             if (!IsLoaded || BuildPlate == null) return;
 
@@ -135,12 +139,9 @@ namespace PlotterTool
             }
         }
 
-        private void Commit_BedSize(object sender, RoutedEventArgs e)
-        {
-            CommitBedSize();
-        }
+        void Commit_BedSize(object sender, RoutedEventArgs e) => CommitBedSize();
 
-        private void FillProps_Changed(object sender, RoutedEventArgs e)
+        void FillProps_Changed(object sender, RoutedEventArgs e)
         {
             if (updatingUi || selectedSet.Count == 0) return;
 
@@ -158,14 +159,15 @@ namespace PlotterTool
             CommitState();
         }
 
-        private void TextProps_Commit(object sender, RoutedEventArgs e)
+        void TextProps_Commit(object sender, RoutedEventArgs e)
         {
             if (updatingTextPanel || selected == null || !selected.isText) return;
             var t = selected;
 
-            string text = TextContent.Text;
-            string family = FontFamilyBox.SelectedItem as string ?? t.FontFamily;
-            float size = float.TryParse(FontSizeText.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var s) && s >= 1f
+            var text = TextContent.Text;
+            var family = FontFamilyBox.SelectedItem as string ?? t.FontFamily;
+
+            var size = float.TryParse(FontSizeText.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var s) && s >= 1f
                 ? s : t.FontSize;
 
             if (text == t.Text && family == t.FontFamily && size == t.FontSize) return;
@@ -180,12 +182,13 @@ namespace PlotterTool
                 RequestRedraw();
                 CommitState();
             }
+
             RefreshTextPanel();
         }
 
-        private bool updatingTextPanel;
+        bool updatingTextPanel;
 
-        private void RefreshTextPanel()
+        void RefreshTextPanel()
         {
             var t = (selectedSet.Count == 1 && selected != null && selected.isText) ? selected : null;
             TextPanel.Visibility = t == null ? Visibility.Collapsed : Visibility.Visible;
@@ -197,7 +200,8 @@ namespace PlotterTool
             FontFamilyBox.SelectedItem = t.FontFamily;
             updatingTextPanel = false;
         }
-        private void FillField_Commit(object sender, RoutedEventArgs e)
+
+        void FillField_Commit(object sender, RoutedEventArgs e)
         {
             if (updatingUi || selectedSet.Count == 0 || sender is not TextBox box) return;
 
@@ -224,7 +228,8 @@ namespace PlotterTool
             RequestRedraw();
             CommitState();
         }
-        private void ApplySingle(ShapeObject s, TextBox box, float v)
+
+        void ApplySingle(ShapeObject s, TextBox box, float v)
         {
             if (box == XText) s.X = v;
             else if (box == YText) s.Y = v;
@@ -234,20 +239,20 @@ namespace PlotterTool
             else if (box == RadiusText && v >= 0) s.Radius = v;
         }
 
-        private void GcodeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        void GcodeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (ShapeObjectLayer == null) return;
             RequestRedraw();
             RequestHighlight();
         }
 
-        private void UpdateSelectedText() =>
+        void UpdateSelectedText() =>
             StatusSelection.Text = selectedSet.Count == 0
             ? "No selection"
             : selectedSet.Count == 1 ? ($"Selected: {selected!.Shape}")
             : $"Selected: {selectedSet.Count} objects";
 
-        private void OpenSettingsClick(object sender, RoutedEventArgs e)
+        void OpenSettingsClick(object sender, RoutedEventArgs e)
         {
             var settingsWindow = new SettingsWindow();
             settingsWindow.Owner = this;

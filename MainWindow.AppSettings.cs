@@ -16,11 +16,11 @@ namespace PlotterTool
         public static event Action? Changed;
         public static void RaiseChanged() => Changed?.Invoke();
 
-        private static string FilePath => Path.Combine(
+        static string FilePath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "PlotterTool", "settings.json");
 
-        private static AppSettings Load()
+        static AppSettings Load()
         {
             try
             {
@@ -28,6 +28,7 @@ namespace PlotterTool
                     return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
             }
             catch { /* corrupt file: fall back to defaults */ }
+
             return new AppSettings();
         }
 

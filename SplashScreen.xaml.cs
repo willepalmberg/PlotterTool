@@ -11,6 +11,7 @@ namespace PlotterTool
             InitializeComponent();
 
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0) };
+
             timer.Tick += (s, e) =>
             {
                 timer.Stop();

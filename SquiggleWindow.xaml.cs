@@ -3,7 +3,6 @@ using System.Windows;
 
 namespace PlotterTool
 {
-
     public partial class SquiggleWindow : Window
     {
         public SquiggleWindow()

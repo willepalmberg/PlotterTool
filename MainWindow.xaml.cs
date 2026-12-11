@@ -10,7 +10,6 @@ namespace PlotterTool
 {
     public partial class MainWindow : Window
     {
-
         // TODO: SVG Import/export.
         // TODO: Statistik som visar hur många punkter, hur lång tid plottern kommer att ta, mm.
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
@@ -26,21 +25,8 @@ namespace PlotterTool
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
         // TODO: Antialiasing setting gör ingen effekt
 
-
-        public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); private bool _closeConfirmed;
-        private bool _confirming;
-
-        private static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
-        private bool redrawRequested;
-
-        private void RequestRedraw() => redrawRequested = true;
-
-        private void OnRendering(object? sender, EventArgs e)
-        {
-            if (!redrawRequested) return;
-            redrawRequested = false;
-            ShapeObjectLayer.InvalidateVisual();
-        }
+        public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); bool _closeConfirmed;
+        bool _confirming;
 
         public MainWindow()
         {
@@ -55,7 +41,20 @@ namespace PlotterTool
             InitMachineControl();
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
+
+        bool redrawRequested;
+
+        void RequestRedraw() => redrawRequested = true;
+
+        void OnRendering(object? sender, EventArgs e)
+        {
+            if (!redrawRequested) return;
+            redrawRequested = false;
+            ShapeObjectLayer.InvalidateVisual();
+        }
+
+        void Window_Loaded(object sender, RoutedEventArgs e)
         {
             FontFamilyBox.ItemsSource = Fonts.SystemFontFamilies
                 .Select(f => f.Source)
@@ -79,9 +78,10 @@ namespace PlotterTool
             _ = ConfirmCloseAsync();
         }
 
-        private async Task ConfirmCloseAsync()
+        async Task ConfirmCloseAsync()
         {
             _confirming = true;
+
             try
             {
                 var result = await _dialogs.ShowAsync(new MessageBoxOptions
@@ -113,6 +113,7 @@ namespace PlotterTool
                 _confirming = false;
             }
         }
+
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);

@@ -12,6 +12,7 @@ namespace PlotterTool
                     if (img[y * w + x] == 0) continue;
 
                     int n = 0, ax = 0, ay = 0, bx = 0, by = 0;
+
                     for (int dy = -1; dy <= 1 && n <= 2; dy++)
                         for (int dx = -1; dx <= 1; dx++)
                         {
@@ -29,35 +30,40 @@ namespace PlotterTool
 
         public static List<PathPoint> Smooth(List<PathPoint> pts, float sigma)
         {
-            int n = pts.Count;
+            var n = pts.Count;
             if (sigma <= 0 || n < 3) return pts;
 
-            bool closed = MathF.Abs(pts[0].X - pts[^1].X) < 1.5f &&
+            var closed = MathF.Abs(pts[0].X - pts[^1].X) < 1.5f &&
                           MathF.Abs(pts[0].Y - pts[^1].Y) < 1.5f;
 
-            int m = closed ? n - 1 : n;
-            int r = (int)MathF.Ceiling(sigma * 3);
+            var m = closed ? n - 1 : n;
+            var r = (int)MathF.Ceiling(sigma * 3);
             var wgt = new float[2 * r + 1];
+
             for (int j = -r; j <= r; j++)
                 wgt[j + r] = MathF.Exp(-(j * j) / (2 * sigma * sigma));
 
             var res = new List<PathPoint>(n);
+
             for (int i = 0; i < m; i++)
             {
                 if (!closed && (i == 0 || i == m - 1)) { res.Add(pts[i]); continue; }
 
                 float sx = 0, sy = 0, sw = 0;
+
                 for (int j = -r; j <= r; j++)
                 {
-                    int idx = i + j;
+                    var idx = i + j;
+
                     if (closed) idx = ((idx % m) + m) % m;
                     else if (idx < 0 || idx >= m) continue;
 
-                    float w = wgt[j + r];
+                    var w = wgt[j + r];
                     sx += pts[idx].X * w;
                     sy += pts[idx].Y * w;
                     sw += w;
                 }
+
                 res.Add(new PathPoint { X = sx / sw, Y = sy / sw });
             }
 
@@ -70,10 +76,11 @@ namespace PlotterTool
             var paths = input.Where(p => p.Count > 0).Select(p => new List<PathPoint>(p)).ToList();
             var alive = Enumerable.Repeat(true, paths.Count).ToArray();
 
-            float cell = Math.Max(tol, 1f);
+            var cell = Math.Max(tol, 1f);
             var grid = new Dictionary<(int, int), List<int>>();
 
             (int, int) Cell(PathPoint p) => ((int)MathF.Floor(p.X / cell), (int)MathF.Floor(p.Y / cell));
+
             static float Dist(PathPoint a, PathPoint b) =>
                 MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
@@ -96,23 +103,24 @@ namespace PlotterTool
                 var end = path[^1];
                 if (path.Count > 1 && Dist(path[0], end) <= tol) return false;
 
-                int best = -1;
-                bool bestAtStart = true;
-                float bestD = float.MaxValue;
+                var best = -1;
+                var bestAtStart = true;
+                var bestD = float.MaxValue;
                 var (cx, cy) = Cell(end);
 
                 for (int dx = -1; dx <= 1; dx++)
                     for (int dy = -1; dy <= 1; dy++)
                     {
                         if (!grid.TryGetValue((cx + dx, cy + dy), out var ids)) continue;
+
                         foreach (int id in ids)
                         {
                             if (id == i || !alive[id]) continue;
 
-                            float ds = Dist(paths[id][0], end);
+                            var ds = Dist(paths[id][0], end);
                             if (ds <= tol && ds < bestD) { best = id; bestD = ds; bestAtStart = true; }
 
-                            float de = Dist(paths[id][^1], end);
+                            var de = Dist(paths[id][^1], end);
                             if (de <= tol && de < bestD) { best = id; bestD = de; bestAtStart = false; }
                         }
                     }
@@ -144,11 +152,13 @@ namespace PlotterTool
             static (int, int) K(PathPoint p) => ((int)p.X, (int)p.Y);
 
             bool merged;
+
             do
             {
                 merged = false;
 
                 var ends = new Dictionary<(int, int), List<(int idx, bool atStart)>>();
+
                 for (int i = 0; i < paths.Count; i++)
                 {
                     foreach (var (pt, atStart) in new[] { (paths[i][0], true), (paths[i][^1], false) })
@@ -189,39 +199,45 @@ namespace PlotterTool
 
             return paths;
         }
+
         public static void Thin(byte[] img, int w, int h, CancellationToken ct = default)
         {
             var toDelete = new List<int>();
             bool changed;
+
             do
             {
                 ct.ThrowIfCancellationRequested();
                 changed = false;
+
                 for (int step = 0; step < 2; step++)
                 {
                     toDelete.Clear();
+
                     for (int y = 1; y < h - 1; y++)
                         for (int x = 1; x < w - 1; x++)
                         {
-                            int i = y * w + x;
+                            var i = y * w + x;
                             if (img[i] == 0) continue;
 
                             int p2 = img[i - w], p3 = img[i - w + 1], p4 = img[i + 1],
                                 p5 = img[i + w + 1], p6 = img[i + w], p7 = img[i + w - 1],
                                 p8 = img[i - 1], p9 = img[i - w - 1];
 
-                            int b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+                            var b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
                             if (b < 2 || b > 6) continue;
 
-                            int a = (p2 == 0 && p3 == 1 ? 1 : 0) + (p3 == 0 && p4 == 1 ? 1 : 0)
+                            var a = (p2 == 0 && p3 == 1 ? 1 : 0) + (p3 == 0 && p4 == 1 ? 1 : 0)
                                   + (p4 == 0 && p5 == 1 ? 1 : 0) + (p5 == 0 && p6 == 1 ? 1 : 0)
                                   + (p6 == 0 && p7 == 1 ? 1 : 0) + (p7 == 0 && p8 == 1 ? 1 : 0)
                                   + (p8 == 0 && p9 == 1 ? 1 : 0) + (p9 == 0 && p2 == 1 ? 1 : 0);
+
                             if (a != 1) continue;
 
-                            bool ok = step == 0
+                            var ok = step == 0
                                 ? (p2 * p4 * p6 == 0 && p4 * p6 * p8 == 0)
                                 : (p2 * p4 * p8 == 0 && p2 * p6 * p8 == 0);
+
                             if (ok) toDelete.Add(i);
                         }
 
@@ -243,7 +259,7 @@ namespace PlotterTool
 
             int Degree(int x, int y)
             {
-                int d = 0;
+                var d = 0;
                 foreach (var (dx, dy) in N8) if (On(x + dx, y + dy)) d++;
                 return d;
             }
@@ -261,12 +277,13 @@ namespace PlotterTool
                     path.Add(new PathPoint { X = cx, Y = cy });
                     if (Degree(cx, cy) != 2) break;
 
-                    bool moved = false;
+                    var moved = false;
+
                     foreach (var (dx, dy) in N8)
                     {
                         int tx = cx + dx, ty = cy + dy;
                         if (!On(tx, ty) || (tx == px && ty == py)) continue;
-                        long k = Key(cy * w + cx, ty * w + tx);
+                        var k = Key(cy * w + cx, ty * w + tx);
                         if (usedEdges.Contains(k)) continue;
 
                         usedEdges.Add(k);
@@ -274,8 +291,10 @@ namespace PlotterTool
                         moved = true;
                         break;
                     }
+
                     if (!moved) break;
                 }
+
                 if (path.Count >= 2) result.Add(path);
             }
 
@@ -283,9 +302,11 @@ namespace PlotterTool
                 for (int x = 0; x < w; x++)
                 {
                     if (!On(x, y) || Degree(x, y) == 2) continue;
+
                     foreach (var (dx, dy) in N8)
                     {
                         int nx = x + dx, ny = y + dy;
+
                         if (On(nx, ny) && !usedEdges.Contains(Key(y * w + x, ny * w + nx)))
                             Walk(x, y, nx, ny);
                     }
@@ -295,9 +316,11 @@ namespace PlotterTool
                 for (int x = 0; x < w; x++)
                 {
                     if (!On(x, y)) continue;
+
                     foreach (var (dx, dy) in N8)
                     {
                         int nx = x + dx, ny = y + dy;
+
                         if (On(nx, ny) && !usedEdges.Contains(Key(y * w + x, ny * w + nx)))
                             Walk(x, y, nx, ny);
                     }

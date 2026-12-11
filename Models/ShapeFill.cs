@@ -6,7 +6,7 @@ namespace PlotterTool
     public static class ShapeFill
     {
         // Keeps G-code size sane if someone sets a tiny spacing on a huge shape
-        private const int MaxLines = 4000;
+        const int MaxLines = 4000;
 
         public static List<List<SKPoint>> GenerateFillPaths(ShapeObject s)
         {
@@ -19,10 +19,10 @@ namespace PlotterTool
 
             float minX = contours.Min(c => c.Min(p => p.X)), maxX = contours.Max(c => c.Max(p => p.X));
             float minY = contours.Min(c => c.Min(p => p.Y)), maxY = contours.Max(c => c.Max(p => p.Y));
-            float diag = MathF.Sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY));
+            var diag = MathF.Sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY));
 
-            float pen = Math.Max(s.PenWidth, 0.05f);
-            float spacing = Math.Max(Math.Max(s.FillSpacing, 0.05f), diag / MaxLines);
+            var pen = Math.Max(s.PenWidth, 0.05f);
+            var spacing = Math.Max(Math.Max(s.FillSpacing, 0.05f), diag / MaxLines);
 
             try
             {
@@ -44,7 +44,7 @@ namespace PlotterTool
             }
         }
 
-        private static List<SKPoint[]> GetWorldContours(ShapeObject s)
+        static List<SKPoint[]> GetWorldContours(ShapeObject s)
         {
             var result = new List<SKPoint[]>();
             var m = SKMatrix.CreateRotationDegrees(s.Rotation, s.Center.X, s.Center.Y);
@@ -59,6 +59,7 @@ namespace PlotterTool
             {
                 var r = s.ToSKRect();
                 var pts = new List<SKPoint>();
+
                 switch (s.Shape)
                 {
                     case "rect":
@@ -68,7 +69,7 @@ namespace PlotterTool
                         });
                         break;
                     case "roundrect":
-                        float rad = Math.Min(s.Radius, Math.Min(r.Width, r.Height) / 2f);
+                        var rad = Math.Min(s.Radius, Math.Min(r.Width, r.Height) / 2f);
                         const int seg = 8;
                         var corners = new (float cx, float cy, float start)[] {
                             (r.Left + rad, r.Top + rad, 180f), (r.Right - rad, r.Top + rad, 270f),
@@ -77,17 +78,19 @@ namespace PlotterTool
                         foreach (var c in corners)
                             for (int i = 0; i <= seg; i++)
                             {
-                                double a = (c.start + 90.0 * i / seg) * Math.PI / 180.0;
+                                var a = (c.start + 90.0 * i / seg) * Math.PI / 180.0;
                                 pts.Add(new SKPoint(c.cx + rad * (float)Math.Cos(a), c.cy + rad * (float)Math.Sin(a)));
                             }
+
                         break;
                     case "circle":
                         const int cSeg = 64;
                         for (int i = 0; i < cSeg; i++)
                         {
-                            double a = 2 * Math.PI * i / cSeg;
+                            var a = 2 * Math.PI * i / cSeg;
                             pts.Add(new SKPoint(r.MidX + r.Width / 2f * (float)Math.Cos(a), r.MidY + r.Height / 2f * (float)Math.Sin(a)));
                         }
+
                         break;
                     case "triangle":
                         pts.AddRange(new[] {
@@ -95,16 +98,18 @@ namespace PlotterTool
                         });
                         break;
                 }
+
                 if (pts.Count >= 3)
                     result.Add(pts.Select(p => m.MapPoint(p)).ToArray());
             }
+
             return result;
         }
 
         // --- SCANLINE (HATCH) FILL ---
         // Even-odd pairing of intersections keeps holes empty. Segments on neighbouring rows
         // are chained into zig-zags so the pen stays down instead of lifting for every line.
-        private static List<List<SKPoint>> GenerateScanlines(List<SKPoint[]> contours, float spacing, float angleDeg, float pen)
+        static List<List<SKPoint>> GenerateScanlines(List<SKPoint[]> contours, float spacing, float angleDeg, float pen)
         {
             float minX = contours.Min(c => c.Min(p => p.X)), maxX = contours.Max(c => c.Max(p => p.X));
             float minY = contours.Min(c => c.Min(p => p.Y)), maxY = contours.Max(c => c.Max(p => p.Y));
@@ -114,12 +119,12 @@ namespace PlotterTool
             var toWorld = SKMatrix.CreateRotationDegrees(angleDeg, cx, cy);
             var rot = contours.Select(c => c.Select(p => toLocal.MapPoint(p)).ToArray()).ToList();
 
-            float rMinY = rot.Min(c => c.Min(p => p.Y));
-            float rMaxY = rot.Max(c => c.Max(p => p.Y));
+            var rMinY = rot.Min(c => c.Min(p => p.Y));
+            var rMaxY = rot.Max(c => c.Max(p => p.Y));
 
             // Outermost lines sit half a pen width inside the edge, so the ink just reaches it
-            float edge = pen / 2f;
-            int rowCount = (int)MathF.Floor((rMaxY - rMinY - 2f * edge) / spacing) + 1;
+            var edge = pen / 2f;
+            var rowCount = (int)MathF.Floor((rMaxY - rMinY - 2f * edge) / spacing) + 1;
             if (rowCount <= 0) return new List<List<SKPoint>>();
 
             var rows = new List<List<(SKPoint a, SKPoint b)>>(rowCount);
@@ -127,7 +132,7 @@ namespace PlotterTool
 
             for (int r = 0; r < rowCount; r++)
             {
-                float y = rMinY + edge + r * spacing;
+                var y = rMinY + edge + r * spacing;
                 xs.Clear();
 
                 foreach (var poly in rot)
@@ -135,24 +140,27 @@ namespace PlotterTool
                     {
                         var p1 = poly[i];
                         var p2 = poly[(i + 1) % poly.Length];
+
                         if ((p1.Y <= y && p2.Y > y) || (p2.Y <= y && p1.Y > y))
                         {
-                            float t = (y - p1.Y) / (p2.Y - p1.Y);
+                            var t = (y - p1.Y) / (p2.Y - p1.Y);
                             xs.Add(p1.X + t * (p2.X - p1.X));
                         }
                     }
 
                 xs.Sort();
                 var row = new List<(SKPoint, SKPoint)>();
+
                 for (int i = 0; i + 1 < xs.Count; i += 2)
                 {
                     float x1 = xs[i] + edge, x2 = xs[i + 1] - edge;
                     if (x2 - x1 > 0.05f) row.Add((new SKPoint(x1, y), new SKPoint(x2, y)));
                 }
+
                 rows.Add(row);
             }
 
-            float linkDist = Math.Max(spacing, pen) * 2f;
+            var linkDist = Math.Max(spacing, pen) * 2f;
             var used = rows.Select(r => new bool[r.Count]).ToList();
             var lines = new List<List<SKPoint>>();
 
@@ -163,14 +171,14 @@ namespace PlotterTool
                     used[r][i] = true;
 
                     var chain = new List<SKPoint> { rows[r][i].a, rows[r][i].b };
-                    int row = r;
+                    var row = r;
 
                     while (row + 1 < rows.Count)
                     {
                         var end = chain[^1];
-                        int best = -1;
-                        bool rev = false;
-                        float bestD = linkDist;
+                        var best = -1;
+                        var rev = false;
+                        var bestD = linkDist;
 
                         for (int j = 0; j < rows[row + 1].Count; j++)
                         {
@@ -180,6 +188,7 @@ namespace PlotterTool
                             if (da < bestD) { bestD = da; best = j; rev = false; }
                             if (db < bestD) { bestD = db; best = j; rev = true; }
                         }
+
                         if (best < 0) break;
 
                         row++;
@@ -198,11 +207,12 @@ namespace PlotterTool
         // --- CONCENTRIC / INSET FILL ---
         // Ring i is the shape minus a stroke of width 2*d around its edges (holes included).
         // Concentric keeps going until the shape is full; Inset stops after maxRings.
-        private static List<List<SKPoint>> GenerateConcentric(List<SKPoint[]> contours, float spacing, float pen, int maxRings)
+        static List<List<SKPoint>> GenerateConcentric(List<SKPoint[]> contours, float spacing, float pen, int maxRings)
         {
             var result = new List<List<SKPoint>>();
 
             using var basePath = new SKPath { FillType = SKPathFillType.EvenOdd };
+
             foreach (var c in contours)
                 basePath.AddPoly(c, true);
 
@@ -216,7 +226,7 @@ namespace PlotterTool
             for (int iter = 0; iter < Math.Min(maxRings, MaxLines); iter++)
             {
                 // First ring half a pen width in, so its ink touches the outline
-                float inset = pen / 2f + iter * spacing;
+                var inset = pen / 2f + iter * spacing;
                 strokePaint.StrokeWidth = inset * 2f;
 
                 using var strokeBand = new SKPath();
@@ -234,7 +244,7 @@ namespace PlotterTool
             return result;
         }
 
-        private static List<List<SKPoint>> ExtractClosedPolys(SKPath path)
+        static List<List<SKPoint>> ExtractClosedPolys(SKPath path)
         {
             const int Steps = 8;
             var polys = new List<List<SKPoint>>();
@@ -247,6 +257,7 @@ namespace PlotterTool
                     cur.Add(cur[0]);
                     polys.Add(cur);
                 }
+
                 cur = null;
             }
 
@@ -271,23 +282,28 @@ namespace PlotterTool
                         for (int i = 1; i <= Steps; i++)
                         {
                             float t = i / (float)Steps, u = 1 - t;
+
                             cur?.Add(new SKPoint(
                                 u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
                                 u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
                         }
+
                         break;
 
                     case SKPathVerb.Conic:
                         {
-                            float w = it.ConicWeight();
+                            var w = it.ConicWeight();
+
                             for (int i = 1; i <= Steps; i++)
                             {
                                 float t = i / (float)Steps, u = 1 - t;
                                 float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+
                                 cur?.Add(new SKPoint(
                                     (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
                                     (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
                             }
+
                             break;
                         }
 
@@ -296,10 +312,12 @@ namespace PlotterTool
                         {
                             float t = i / (float)Steps, u = 1 - t;
                             float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+
                             cur?.Add(new SKPoint(
                                 a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
                                 a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
                         }
+
                         break;
 
                     case SKPathVerb.Close:
@@ -307,6 +325,7 @@ namespace PlotterTool
                         break;
                 }
             }
+
             Finish();
             return polys;
         }

@@ -5,14 +5,13 @@ using System.Windows;
 using System.Windows.Controls;
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
-
 namespace PlotterTool
 {
     public partial class MainWindow
     {
         public string? savePath;
-        private string? currentFile;
-        private bool isDirty;
+        string? currentFile;
+        bool isDirty;
 
         public class SaveFile
         {
@@ -22,7 +21,7 @@ namespace PlotterTool
             public List<ShapeObject> Shapes { get; set; } = new();
         }
 
-        private static readonly JsonSerializerOptions SaveOptions = new()
+        static readonly JsonSerializerOptions SaveOptions = new()
         {
             IncludeFields = true,
             WriteIndented = false
@@ -30,10 +29,12 @@ namespace PlotterTool
 
         // Event-handler wrappers (async void is fine for handlers only)
         public async void SaveProject(object sender, RoutedEventArgs e) => await SaveAsync(saveAs: false);
+
         public async void NewProject(object sender, RoutedEventArgs e) => await NewAsync();
+
         public async void SaveProjectAs(object sender, RoutedEventArgs e) => await SaveAsync(saveAs: true);
 
-        private async Task NewAsync(bool confirmDiscard = true)
+        async Task NewAsync(bool confirmDiscard = true)
         {
             if (confirmDiscard && !await ConfirmDiscardChangesAsync()) return;
 
@@ -58,9 +59,9 @@ namespace PlotterTool
             SetDirty(false);
         }
 
-        private async Task<bool> SaveAsync(bool saveAs)
+        async Task<bool> SaveAsync(bool saveAs)
         {
-            string? path = currentFile;
+            var path = currentFile;
 
             if (saveAs || path == null)
             {
@@ -71,6 +72,7 @@ namespace PlotterTool
                     AddExtension = true,
                     Filter = "PlotterTool project (*.ptproject)|*.ptproject"
                 };
+
                 if (dlg.ShowDialog() != true) return false;
                 path = dlg.FileName;
             }
@@ -84,6 +86,7 @@ namespace PlotterTool
                     Origin = origin,
                     Shapes = ShapeObjects
                 };
+
                 System.IO.File.WriteAllText(path, JsonSerializer.Serialize(saveFile, SaveOptions));
 
                 currentFile = path;
@@ -98,6 +101,7 @@ namespace PlotterTool
                     Message = $"Could not save project:\n{ex.Message}",
                     Icon = MessageBoxIcon.Error
                 });
+
                 return false;
             }
         }
@@ -117,6 +121,7 @@ namespace PlotterTool
             {
                 var saveFile = JsonSerializer.Deserialize<SaveFile>(
                     System.IO.File.ReadAllText(dlg.FileName), SaveOptions);
+
                 if (saveFile == null) return;
 
                 Select(null);
@@ -156,11 +161,12 @@ namespace PlotterTool
             }
         }
 
-        private async Task<bool> ConfirmDiscardChangesAsync()
+        async Task<bool> ConfirmDiscardChangesAsync()
         {
             if (!isDirty) return true;
 
-            string name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            var name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+
             var result = await _dialogs.ShowAsync(new MessageBoxOptions
             {
                 Title = "PlotterTool",
@@ -182,15 +188,15 @@ namespace PlotterTool
             };
         }
 
-        private void SetDirty(bool value)
+        void SetDirty(bool value)
         {
             isDirty = value;
             UpdateTitle();
         }
 
-        private void UpdateTitle()
+        void UpdateTitle()
         {
-            string name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
+            var name = currentFile == null ? "Untitled" : System.IO.Path.GetFileName(currentFile);
             Title = $"{(isDirty ? "● " : "")}{name} - PlotterTool";
         }
     }

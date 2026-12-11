@@ -6,8 +6,8 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private float fitZoom = 1f;
-        private void ApplyView()
+        float fitZoom = 1f;
+        void ApplyView()
         {
             scale.ScaleX = scale.ScaleY = zoom;
             borderScale.ScaleX = borderScale.ScaleY = zoom;
@@ -20,24 +20,20 @@ namespace PlotterTool
             RequestRedraw();
         }
 
-        private void CenterViewPressed(object sender, RoutedEventArgs e)
+        void CenterViewPressed(object sender, RoutedEventArgs e) => CenterView();
+
+        void CenterView()
         {
-            CenterView();
-        }
+            var viewportWidth = Workspace.ActualWidth;
+            var viewportHeight = Workspace.ActualHeight;
+            var bedWidth = BuildPlate.Width;
+            var bedHeight = BuildPlate.Height;
 
-
-        private void CenterView()
-        {
-            double viewportWidth = Workspace.ActualWidth;
-            double viewportHeight = Workspace.ActualHeight;
-            double bedWidth = BuildPlate.Width;
-            double bedHeight = BuildPlate.Height;
-
-            if (viewportWidth <= 0 || viewportHeight <= 0 || bedWidth <= 0 || bedHeight <= 0)
-                return;
+            if (viewportWidth <= 0 || viewportHeight <= 0 || bedWidth <= 0 || bedHeight <= 0) return;
 
             double margin = 40;
-            double fit = Math.Min(
+
+            var fit = Math.Min(
                 (viewportWidth - margin * 2) / bedWidth,
                 (viewportHeight - margin * 2) / bedHeight);
 
@@ -50,27 +46,28 @@ namespace PlotterTool
 
             ApplyView();
         }
-        private void UpdateZoomText()
+
+        void UpdateZoomText()
         {
-            float baseline = fitZoom > 0 ? fitZoom : 1f;
+            var baseline = fitZoom > 0 ? fitZoom : 1f;
             StatusZoom.Text = $"Zoom: {zoom / baseline * 100f:0}%";
         }
 
-
         // Hantera zooming
-        private void Workspace_MouseWheel(object sender, MouseWheelEventArgs e)
+        void Workspace_MouseWheel(object sender, MouseWheelEventArgs e)
         {
-            Point p = e.GetPosition(ShapeObjectLayer);
-            float mx = (float)p.X;
-            float my = (float)p.Y;
+            var p = e.GetPosition(ShapeObjectLayer);
+            var mx = (float)p.X;
+            var my = (float)p.Y;
 
-            float factor = e.Delta > 0 ? 1.1f : 1f / 1.1f;
-            float newZoom = Math.Clamp(zoom * factor, 0.1f, 100f);
-            float ratio = newZoom / zoom;
+            var factor = e.Delta > 0 ? 1.1f : 1f / 1.1f;
+            var newZoom = Math.Clamp(zoom * factor, 0.1f, 100f);
+            var ratio = newZoom / zoom;
 
             pan = new SKPoint(
                 mx - (mx - pan.X) * ratio,
                 my - (my - pan.Y) * ratio);
+
             zoom = newZoom;
 
             ApplyView();

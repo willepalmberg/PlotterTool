@@ -8,13 +8,12 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private const float HandleScreenSize = 8f;
-        private float HandleHalf => HandleScreenSize / 2f / zoom;
-        private const float RotateHandleScreenOffset = 25f;
+        const float HandleScreenSize = 8f;
+        float HandleHalf => HandleScreenSize / 2f / zoom;
+        const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
 
-
-        private readonly SKPaint drawPaint = new()
+        readonly SKPaint drawPaint = new()
         {
             Color = SKColors.Red,
             Style = SKPaintStyle.Stroke,
@@ -22,34 +21,34 @@ namespace PlotterTool
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
-        private readonly SKPaint gridMinorPaint = new()
+        readonly SKPaint gridMinorPaint = new()
         {
             Color = new SKColor(0x5A, 0x5A, 0x5A),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 0,
             IsAntialias = false
         };
-        private readonly SKPaint gridMajorPaint = new()
+        readonly SKPaint gridMajorPaint = new()
         {
             Color = new SKColor(0xBF, 0xBF, 0xBF),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 0,
             IsAntialias = false
         };
-        private readonly SKPaint bedBorderPaint = new()
+        readonly SKPaint bedBorderPaint = new()
         {
             Color = new SKColor(0x50, 0x50, 0x50),
             Style = SKPaintStyle.Stroke,
             IsAntialias = true
         };
 
-        private readonly SKPaint fill = new()
+        readonly SKPaint fill = new()
         {
             Style = SKPaintStyle.Fill,
             Color = SKColors.DodgerBlue.WithAlpha(40)
         };
 
-        private readonly SKPaint border = new()
+        readonly SKPaint border = new()
         {
             Style = SKPaintStyle.Stroke,
             Color = SKColors.DodgerBlue,
@@ -57,7 +56,7 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private readonly SKPaint dash = new()
+        readonly SKPaint dash = new()
         {
             Color = SKColors.DodgerBlue,
             Style = SKPaintStyle.Stroke,
@@ -65,19 +64,19 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private readonly SKPaint paint = new()
+        readonly SKPaint paint = new()
         {
             Style = SKPaintStyle.Stroke,
             IsAntialias = true,
         };
-        private readonly SKPaint handleFillPaint = new()
+        readonly SKPaint handleFillPaint = new()
         {
             Color = SKColors.White,
             Style = SKPaintStyle.Fill,
             IsAntialias = true
         };
 
-        private readonly SKPaint handleOutlinePaint = new()
+        readonly SKPaint handleOutlinePaint = new()
         {
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
@@ -85,39 +84,39 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private readonly SKPaint handleStemPaint = new()
+        readonly SKPaint handleStemPaint = new()
         {
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
             IsAntialias = true
         };
 
-        private readonly SKPaint originPaintX = new()
+        readonly SKPaint originPaintX = new()
         {
             Color = SKColors.Red,
             Style = SKPaintStyle.Stroke,
             IsAntialias = true
         };
 
-        private readonly SKPaint originPaintY = new()
+        readonly SKPaint originPaintY = new()
         {
             Color = SKColors.Green,
             Style = SKPaintStyle.Stroke,
             IsAntialias = true
         };
 
-        private readonly SKPaint originPaintCenter = new()
+        readonly SKPaint originPaintCenter = new()
         {
             Color = SKColors.White,
             Style = SKPaintStyle.Fill,
             IsAntialias = true
         };
 
-        private SKPath? gridMinorPath;
-        private SKPath? gridMajorPath;
-        private float gridCachedW = -1, gridCachedH = -1;
+        SKPath? gridMinorPath;
+        SKPath? gridMajorPath;
+        float gridCachedW = -1, gridCachedH = -1;
 
-        private readonly SKPaint travelPaint = new()
+        readonly SKPaint travelPaint = new()
         {
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
@@ -125,7 +124,7 @@ namespace PlotterTool
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
-        private readonly SKPaint penPaint = new()
+        readonly SKPaint penPaint = new()
         {
             Color = SKColors.LightCyan,
             Style = SKPaintStyle.Fill,
@@ -134,29 +133,29 @@ namespace PlotterTool
             StrokeJoin = SKStrokeJoin.Round
         };
 
-        private int[] cumulative = Array.Empty<int>();
-        private readonly SKPathBuilder doneDrawBuilder = new();
-        private readonly SKPathBuilder doneTravelBuilder = new();
-        private SKPath? doneDraw;
-        private SKPath? doneTravel;
-        private bool doneDirty = true;
-        private int donePaths;
+        int[] cumulative = Array.Empty<int>();
+        readonly SKPathBuilder doneDrawBuilder = new();
+        readonly SKPathBuilder doneTravelBuilder = new();
+        SKPath? doneDraw;
+        SKPath? doneTravel;
+        bool doneDirty = true;
+        int donePaths;
 
-        private SKPathEffect? selectionDashEffect;
-        private float selectionDashZoom = -1;
+        SKPathEffect? selectionDashEffect;
+        float selectionDashZoom = -1;
 
-        private SKSurface? panSurface;
+        SKSurface? panSurface;
 
-        private SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
+        SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
-        private void ShapeObjectLayer_PaintSurface(
+        void ShapeObjectLayer_PaintSurface(
             object sender, SKPaintSurfaceEventArgs e)
         {
             var canvas = e.Surface.Canvas;
 
-            int pw = e.Info.Width;
-            int ph = e.Info.Height;
+            var pw = e.Info.Width;
+            var ph = e.Info.Height;
 
             canvas.Clear(clearColor);
 
@@ -174,13 +173,12 @@ namespace PlotterTool
             }
         }
 
-
         // Ritar den vanliga vyn för editorn
-        private void DrawEditor(SKCanvas canvas, int pw, int ph)
+        void DrawEditor(SKCanvas canvas, int pw, int ph)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-            float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
-            float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
+            var dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
+            var dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -192,10 +190,9 @@ namespace PlotterTool
 
             foreach (var r in ShapeObjects)
             {
-                bool isSel = selectedSet.Contains(r);
+                var isSel = selectedSet.Contains(r);
                 paint.Color = isSel ? selectedColor : shapeColor;
                 paint.StrokeWidth = 1.5f / zoom + (isSel ? .1f : .05f);
-
 
                 if (r.Fill != FillMode.None)
                 {
@@ -232,6 +229,7 @@ namespace PlotterTool
                             Color = isSel ? selectedColor : shapeColor,
                             IsAntialias = true,
                         };
+
                         canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
                     }
 
@@ -256,6 +254,7 @@ namespace PlotterTool
                         new SKPoint(r.Center.X, r.Center.Y - r.Height / 2),
                         new SKPoint(r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2)
                     };
+
                         canvas.DrawPoints(SKPointMode.Polygon, triangle, paint);
                     }
 
@@ -266,11 +265,10 @@ namespace PlotterTool
             if (selectedSet.Count > 0 && !isMarquee)
             {
                 GetSelectionFrame(out var rect, out var rot);
-                bool multi = selectedSet.Count > 1;
+                var multi = selectedSet.Count > 1;
 
                 if (multi)
                 {
-
                     if (selectionDashZoom != zoom)
                     {
                         selectionDashEffect?.Dispose();
@@ -300,11 +298,11 @@ namespace PlotterTool
         }
 
         // Ritar endast gcode preview; ingen select, hendles, mm...
-        private void DrawGcode(SKCanvas canvas, int pw, int ph)
+        void DrawGcode(SKCanvas canvas, int pw, int ph)
         {
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
-            float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
-            float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
+            var dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
+            var dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -314,25 +312,26 @@ namespace PlotterTool
             DrawGrid(canvas);
             DrawOrigin(canvas);
 
-            int v = (int)GcodeSlider.Value;
+            var v = (int)GcodeSlider.Value;
+
             if (exportArrays.Count == 0 || v <= 0)
             {
                 canvas.Restore();
                 return;
             }
 
-            bool showDraw = ShowDrawPaths.IsChecked == true;
-            bool showTravel = ShowTravelPaths.IsChecked == true;
+            var showDraw = ShowDrawPaths.IsChecked == true;
+            var showTravel = ShowTravelPaths.IsChecked == true;
 
             drawPaint.StrokeWidth = 1.5f / zoom + .05f;
             travelPaint.StrokeWidth = 1.15f / zoom;
 
-            int idx = Array.BinarySearch(cumulative, v);
+            var idx = Array.BinarySearch(cumulative, v);
             if (idx < 0) idx = ~idx;
             if (idx >= exportArrays.Count) idx = exportArrays.Count - 1;
 
-            int before = idx == 0 ? 0 : cumulative[idx - 1];
-            int take = Math.Clamp(v - before, 1, exportArrays[idx].Length);
+            var before = idx == 0 ? 0 : cumulative[idx - 1];
+            var take = Math.Clamp(v - before, 1, exportArrays[idx].Length);
 
             if (donePaths > idx)
             {
@@ -341,18 +340,20 @@ namespace PlotterTool
                 donePaths = 0;
                 doneDirty = true;
             }
+
             while (donePaths < idx)
             {
                 var a = exportArrays[donePaths];
                 doneDrawBuilder.AddPoly(a, false);
+
                 if (donePaths > 0)
                 {
                     doneTravelBuilder.MoveTo(exportArrays[donePaths - 1][^1]);
                     doneTravelBuilder.LineTo(a[0]);
                 }
+
                 donePaths++;
                 doneDirty = true;
-
             }
 
             if (doneDirty)
@@ -368,13 +369,14 @@ namespace PlotterTool
 
             if (showTravel)
             {
-                SKPoint originPt = origin switch
+                var originPt = origin switch
                 {
                     "OriginTopLeft" => new SKPoint(0, 0),
                     "OriginTopRight" => new SKPoint((float)BuildPlate.Width, 0),
                     "OriginBottomLeft" => new SKPoint(0, (float)BuildPlate.Height),
                     _ => new SKPoint((float)BuildPlate.Width, (float)BuildPlate.Height)
                 };
+
                 canvas.DrawLine(originPt, exportArrays[0][0], travelPaint);
 
                 if (doneTravel != null) canvas.DrawPath(doneTravel, travelPaint);
@@ -404,9 +406,9 @@ namespace PlotterTool
         }
 
         // rendera handles baserat på ShapeObjects outline
-        private void DrawHandles(SKCanvas canvas, SKRect rect, float rot, bool showRotate)
+        void DrawHandles(SKCanvas canvas, SKRect rect, float rot, bool showRotate)
         {
-            float h = HandleHalf;
+            var h = HandleHalf;
 
             handleOutlinePaint.StrokeWidth = 1.5f / zoom;
             handleStemPaint.StrokeWidth = 1f / zoom;
@@ -422,8 +424,7 @@ namespace PlotterTool
 
             for (int i = 0; i < pts.Length; i++)
             {
-                if (i == 9 && !showRotate)
-                    continue;
+                if (i == 9 && !showRotate) continue;
 
                 var p = pts[i];
 
@@ -445,7 +446,7 @@ namespace PlotterTool
             }
         }
 
-        private void EnsureGridPaths(float w, float h)
+        void EnsureGridPaths(float w, float h)
         {
             if (gridMinorPath != null && gridCachedW == w && gridCachedH == h) return;
 
@@ -461,6 +462,7 @@ namespace PlotterTool
                 b.MoveTo(x, 0);
                 b.LineTo(x, h);
             }
+
             for (int y = 0; y <= (int)h; y++)
             {
                 var b = y % 10 == 0 ? major : minor;
@@ -474,10 +476,10 @@ namespace PlotterTool
             gridCachedH = h;
         }
 
-        private void DrawGrid(SKCanvas canvas)
+        void DrawGrid(SKCanvas canvas)
         {
-            float w = (float)BuildPlate.Width;
-            float h = (float)BuildPlate.Height;
+            var w = (float)BuildPlate.Width;
+            var h = (float)BuildPlate.Height;
             if (w <= 0 || h <= 0) return;
 
             bedBorderPaint.StrokeWidth = 1.5f / zoom;
@@ -491,10 +493,9 @@ namespace PlotterTool
                 canvas.DrawPath(gridMinorPath!, gridMinorPaint);
 
             canvas.DrawPath(gridMajorPath!, gridMajorPaint);
-
         }
 
-        private void DrawOrigin(SKCanvas canvas)
+        void DrawOrigin(SKCanvas canvas)
         {
             canvas.Save();
 
@@ -526,7 +527,7 @@ namespace PlotterTool
             canvas.Restore();
         }
 
-        private void EditorMode(bool c = false)
+        void EditorMode(bool c = false)
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
@@ -536,7 +537,7 @@ namespace PlotterTool
             if (c) CenterView();
         }
 
-        private void GcodeMode()
+        void GcodeMode()
         {
             mode = "gcode";
             PreviewGcodeCheckbox.IsChecked = true;
@@ -549,16 +550,16 @@ namespace PlotterTool
             HighlightGcodeLine();
         }
 
-        private sealed class PathCache
+        sealed class PathCache
         {
             public SKPath Path = null!;
             public float X, Y, W, H, Scale;
             public int Count;
         }
 
-        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, PathCache> pathCache = new();
+        readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, PathCache> pathCache = new();
 
-        private PathCache GetPathCache(ShapeObject r)
+        PathCache GetPathCache(ShapeObject r)
         {
             if (!pathCache.TryGetValue(r, out var c))
             {
@@ -570,15 +571,18 @@ namespace PlotterTool
             {
                 c.Path?.Dispose();
                 using var pb = new SKPathBuilder();
+
                 foreach (var contour in r.ToSKContours())
                     pb.AddPoly(contour, false);
+
                 c.Path = pb.Detach();
                 c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height; c.Scale = r.Scale; c.Count = r.points.Count;
             }
+
             return c;
         }
 
-        private sealed class FillCache
+        sealed class FillCache
         {
             public SKPath Path = null!;
             public float X, Y, W, H, Scale, Rotation, Radius, Spacing, Angle, PenWidth;
@@ -586,9 +590,9 @@ namespace PlotterTool
             public int PointCount, InsetCount;
         }
 
-        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, FillCache> fillCache = new();
+        readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, FillCache> fillCache = new();
 
-        private readonly SKPaint fillPreviewPaint = new()
+        readonly SKPaint fillPreviewPaint = new()
         {
             Style = SKPaintStyle.Stroke,
             StrokeCap = SKStrokeCap.Round,
@@ -596,7 +600,7 @@ namespace PlotterTool
             IsAntialias = true
         };
 
-        private SKPath GetFillCache(ShapeObject r, out float dx, out float dy)
+        SKPath GetFillCache(ShapeObject r, out float dx, out float dy)
         {
             var c = fillCache.GetValue(r, _ => new FillCache());
 
@@ -610,9 +614,11 @@ namespace PlotterTool
             {
                 c.Path?.Dispose();
                 using var pb = new SKPathBuilder();
+
                 foreach (var line in ShapeFill.GenerateFillPaths(r))
                     if (line.Count >= 2)
                         pb.AddPoly(line.ToArray(), false);
+
                 c.Path = pb.Detach();
 
                 c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height;
@@ -627,7 +633,7 @@ namespace PlotterTool
             return c.Path;
         }
 
-        private void InvalidateShapeCache(ShapeObject s)
+        void InvalidateShapeCache(ShapeObject s)
         {
             pathCache.Remove(s);
             fillCache.Remove(s);

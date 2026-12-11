@@ -23,25 +23,25 @@ namespace PlotterTool
             bool EditorOnly = false,
             Func<bool>? CanRun = null);
 
-        private static readonly (ModifierKeys Mod, string Name)[] ModOrder =
+        static readonly (ModifierKeys Mod, string Name)[] ModOrder =
         {
             (ModifierKeys.Control, "CTRL"),
             (ModifierKeys.Shift,   "SHIFT"),
             (ModifierKeys.Alt,     "ALT"),
         };
 
-        private static readonly Dictionary<ModifierKeys, string> ModifierTitles = new()
+        static readonly Dictionary<ModifierKeys, string> ModifierTitles = new()
         {
             [ModifierKeys.Control] = "Actions",
             [ModifierKeys.Shift] = "Modify",
             [ModifierKeys.Alt] = "Alt",
         };
 
-        private readonly ObservableCollection<HintItem> Hints = new();
-        private List<HotKey> hotKeys = null!;
-        private (ModifierKeys, bool, bool) lastHintState;
+        readonly ObservableCollection<HintItem> Hints = new();
+        List<HotKey> hotKeys = null!;
+        (ModifierKeys, bool, bool) lastHintState;
 
-        private void InitHotKeys()
+        void InitHotKeys()
         {
             const ModifierKeys C = ModifierKeys.Control, S = ModifierKeys.Shift, N = ModifierKeys.None;
             var arrows = new[] { Key.Left, Key.Right, Key.Up, Key.Down };
@@ -86,22 +86,22 @@ namespace PlotterTool
             RefreshHints();
         }
 
-        private bool NudgeAllowed() => !InteractionActive && selectedSet.Count > 0;
+        bool NudgeAllowed() => !InteractionActive && selectedSet.Count > 0;
 
-        private void Nudge(Key key, float step)
+        void Nudge(Key key, float step)
         {
-            float dx = key == Key.Left ? -step : key == Key.Right ? step : 0f;
-            float dy = key == Key.Up ? -step : key == Key.Down ? step : 0f;
+            var dx = key == Key.Left ? -step : key == Key.Right ? step : 0f;
+            var dy = key == Key.Up ? -step : key == Key.Down ? step : 0f;
             NudgeSelected(dx, dy);
         }
 
-        private static ModifierKeys HeldMods =>
+        static ModifierKeys HeldMods =>
             Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt);
 
-        private void RefreshHints()
+        void RefreshHints()
         {
-            bool editor = mode == "editor";
-            bool typing = Keyboard.FocusedElement is TextBox;
+            var editor = mode == "editor";
+            var typing = Keyboard.FocusedElement is TextBox;
             var held = HeldMods;
 
             var state = (held, editor, typing);
@@ -119,6 +119,7 @@ namespace PlotterTool
             foreach (var (mod, name) in ModOrder.Where(m => !held.HasFlag(m.Mod)))
             {
                 if (!available.Any(h => h.Mods == (held | mod))) continue;
+
                 Hints.Add(new HintItem
                 {
                     Key = name,
@@ -134,6 +135,5 @@ namespace PlotterTool
                     Label = g.Key
                 });
         }
-
     }
 }

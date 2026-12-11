@@ -5,18 +5,18 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private SKColor shapeColor = SKColors.Cyan;
-        private SKColor selectedColor = SKColors.Red;
+        SKColor shapeColor = SKColors.Cyan;
+        SKColor selectedColor = SKColors.Red;
 
         // Call once from the constructor, right after InitializeComponent()
-        private void InitTheme()
+        void InitTheme()
         {
             ThemeService.Attach(this);
             AppSettings.Changed += OnSettingsChanged;
             ThemeService.Apply(AppSettings.Current);   // raises Changed -> ApplyCanvasTheme
         }
 
-        private void OnSettingsChanged()
+        void OnSettingsChanged()
         {
             Dispatcher.Invoke(() =>
             {
@@ -26,10 +26,10 @@ namespace PlotterTool
         }
 
         // Skia does not use WPF resources, so its colours have to be pushed in manually
-        private void ApplyCanvasTheme()
+        void ApplyCanvasTheme()
         {
             var s = ThemeService.Applied;
-            bool dark = ThemeService.IsDark(s);
+            var dark = ThemeService.IsDark(s);
             var primary = ThemeService.Primary(s).ToSKColor();
             var secondary = ThemeService.Secondary(s).ToSKColor();
 

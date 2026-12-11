@@ -10,15 +10,15 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private List<ShapeObject> ShapeObjects = new List<ShapeObject>();
-        private bool booleanBusy;
+        List<ShapeObject> ShapeObjects = new List<ShapeObject>();
+        bool booleanBusy;
 
-        private void AddShapeObject(string ShapeObject, float radius = 0f, string text = "New text")
+        void AddShapeObject(string ShapeObject, float radius = 0f, string text = "New text")
         {
             EditorMode(false);
             float offset = selected == null ? 0 : 10;
-            float x = (selected?.X ?? 20) + offset;
-            float y = (selected?.Y ?? 20) + offset;
+            var x = (selected?.X ?? 20) + offset;
+            var y = (selected?.Y ?? 20) + offset;
 
             if (ShapeObject == "text")
             {
@@ -41,8 +41,7 @@ namespace PlotterTool
             CommitState();
         }
 
-
-        private void AddTextShape(string text, float x, float y, float fontSize = 12f)
+        void AddTextShape(string text, float x, float y, float fontSize = 12f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
 
@@ -57,7 +56,7 @@ namespace PlotterTool
             CommitState();
         }
 
-        private bool RebuildText(ShapeObject t)
+        bool RebuildText(ShapeObject t)
         {
             var n = BuildTextObject(t.Text, t.FontFamily, t.FontSize);
             if (n == null) return false;
@@ -79,8 +78,7 @@ namespace PlotterTool
             return true;
         }
 
-
-        private static ShapeObject? BuildTextObject(string text, string family, float size)
+        static ShapeObject? BuildTextObject(string text, string family, float size)
         {
             var contours = BuildTextContours(text, family, size);
             var merged = ShapeObject.MergeParts(ShapeObject.FromContours(contours));
@@ -93,9 +91,7 @@ namespace PlotterTool
             return merged;
         }
 
-
-
-        private static List<List<PathPoint>> BuildTextContours(string text, string family, float size)
+        static List<List<PathPoint>> BuildTextContours(string text, string family, float size)
         {
             using var typeface = SKTypeface.FromFamilyName(family) ?? SKTypeface.Default;
             using var font = new SKFont(typeface, size);
@@ -106,25 +102,31 @@ namespace PlotterTool
             for (int i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Length == 0) continue;
-                float dy = i * font.Spacing;
+                var dy = i * font.Spacing;
 
                 using var linePath = font.GetTextPath(lines[i], SKPoint.Empty);
+
                 foreach (var c in Flatten(linePath))
                 {
                     var simple = SimplifyContour(c.Select(p => new SKPoint(p.X, p.Y)).ToArray(), 0.02f, true);
                     result.Add(simple.Select(p => new PathPoint { X = p.X, Y = p.Y + dy }).ToList());
                 }
             }
+
             return result;
         }
 
-        private void AddRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("rect");
-        private void AddRoundedRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("roundrect", 2);
-        private void AddCircle_Click(object s, RoutedEventArgs e) => AddShapeObject("circle");
-        private void AddTriangle_Click(object s, RoutedEventArgs e) => AddShapeObject("triangle");
-        private void AddText_Click(object s, RoutedEventArgs e) => AddShapeObject("text", text: "New text");
+        void AddRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("rect");
 
-        private void ImportImage_Click(object sender, RoutedEventArgs e)
+        void AddRoundedRectangle_Click(object s, RoutedEventArgs e) => AddShapeObject("roundrect", 2);
+
+        void AddCircle_Click(object s, RoutedEventArgs e) => AddShapeObject("circle");
+
+        void AddTriangle_Click(object s, RoutedEventArgs e) => AddShapeObject("triangle");
+
+        void AddText_Click(object s, RoutedEventArgs e) => AddShapeObject("text", text: "New text");
+
+        void ImportImage_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new EdgeDetectionWindow { Owner = this, TargetWidth = BuildPlate.Width, TargetHeight = BuildPlate.Height };
             if (dlg.ShowDialog() != true) return;
@@ -134,6 +136,7 @@ namespace PlotterTool
             var paths = new List<ShapeObject>();
 
             ShapeObject? last = null;
+
             foreach (var pts in dlg.Result)
             {
                 if (pts.Count < 2) continue;
@@ -149,7 +152,7 @@ namespace PlotterTool
             CommitState();
         }
 
-        private void CopySelected(object sender, RoutedEventArgs e)
+        void CopySelected(object sender, RoutedEventArgs e)
         {
             if (selectedSet.Count == 0) return;
 
@@ -171,55 +174,57 @@ namespace PlotterTool
             CommitState();
         }
 
-        private void DeleteSelected(object sender, RoutedEventArgs e)
+        void DeleteSelected(object sender, RoutedEventArgs e)
         {
             foreach (var s in selectedSet.ToList())
             {
                 ShapeObjects.Remove(s);
                 selectionHistory.Remove(s);
             }
+
             Select(null);
             UpdateExportButton();
             CommitState();
         }
 
-        private void SnappingToggle(object sender, RoutedEventArgs e)
+        void SnappingToggle(object sender, RoutedEventArgs e)
         {
             snappingEnabled = !snappingEnabled;
             ToggledIcon.Kind = snappingEnabled ? MaterialIconKind.MagnetOn : MaterialIconKind.Magnet;
         }
 
-        private void ApplyGroup(TextBox box, float v)
+        void ApplyGroup(TextBox box, float v)
         {
             GetSelectionFrame(out var r, out _);
 
             if (box == XText || box == YText)
             {
-                float dx = box == XText ? v - r.Left : 0f;
-                float dy = box == YText ? v - r.Top : 0f;
+                var dx = box == XText ? v - r.Left : 0f;
+                var dy = box == YText ? v - r.Top : 0f;
                 foreach (var s in selectedSet) { s.X += dx; s.Y += dy; }
             }
             else if ((box == WidthText || box == HeightText) && v > 0 && r.Width > 0 && r.Height > 0)
             {
-                float sx = box == WidthText ? v / r.Width : 1f;
-                float sy = box == HeightText ? v / r.Height : 1f;
+                var sx = box == WidthText ? v / r.Width : 1f;
+                var sy = box == HeightText ? v / r.Height : 1f;
                 ScaleGroup(r, sx, sy);
             }
         }
 
-        private void ScaleGroup(SKRect f, float sx, float sy)
+        void ScaleGroup(SKRect f, float sx, float sy)
         {
             foreach (var s in selectedSet)
             {
                 float ow = s.Width * s.Scale, oh = s.Height * s.Scale;
-                float ncx = f.Left + (s.X + ow / 2f - f.Left) * sx;
-                float ncy = f.Top + (s.Y + oh / 2f - f.Top) * sy;
+                var ncx = f.Left + (s.X + ow / 2f - f.Left) * sx;
+                var ncy = f.Top + (s.Y + oh / 2f - f.Top) * sy;
 
-                float rot = ((s.Rotation % 180f) + 180f) % 180f;
+                var rot = ((s.Rotation % 180f) + 180f) % 180f;
                 float nw, nh;
+
                 if (rot < 1f || rot > 179f) { nw = ow * sx; nh = oh * sy; }
                 else if (Math.Abs(rot - 90f) < 1f) { nw = ow * sy; nh = oh * sx; }
-                else { float k = MathF.Sqrt(sx * sy); nw = ow * k; nh = oh * k; }
+                else { var k = MathF.Sqrt(sx * sy); nw = ow * k; nh = oh * k; }
 
                 s.Width = nw / s.Scale;
                 s.Height = nh / s.Scale;
@@ -228,10 +233,11 @@ namespace PlotterTool
             }
         }
 
-        private void FlipHorizontal(object sender, RoutedEventArgs e) => FlipSelected(horizontal: true);
-        private void FlipVertical(object sender, RoutedEventArgs e) => FlipSelected(horizontal: false);
+        void FlipHorizontal(object sender, RoutedEventArgs e) => FlipSelected(horizontal: true);
 
-        private void FlipSelected(bool horizontal)
+        void FlipVertical(object sender, RoutedEventArgs e) => FlipSelected(horizontal: false);
+
+        void FlipSelected(bool horizontal)
         {
             if (selectedSet.Count == 0) return;
 
@@ -251,24 +257,29 @@ namespace PlotterTool
                     s.FlipVertical();
                     s.Y = (2f * f.MidY - c.Y) - s.Height * s.Scale / 2f;
                 }
+
                 InvalidateShapeCache(s);
             }
 
             RequestRedraw();
         }
 
-        private void Union(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Union);
-        private void Difference(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Difference);
-        private void Intersection(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Intersect);
+        void Union(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Union);
 
-        private async void BooleanOperation(SKPathOp op)
+        void Difference(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Difference);
+
+        void Intersection(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Intersect);
+
+        async void BooleanOperation(SKPathOp op)
         {
             if (booleanBusy) return;
 
             var hist = new HashSet<ShapeObject>(selectionHistory);
+
             var items = selectionHistory.Where(selectedSet.Contains)
                 .Concat(ShapeObjects.Where(s => selectedSet.Contains(s) && !hist.Contains(s)))
                 .ToList();
+
             if (items.Count < 2) return;
 
             booleanBusy = true;
@@ -327,9 +338,8 @@ namespace PlotterTool
             CommitState();
         }
 
-
         // Konverterar shapeobjects till punkter och linjer
-        private static List<List<PathPoint>> Flatten(SKPath path)
+        static List<List<PathPoint>> Flatten(SKPath path)
         {
             const int CurveSteps = 16;
             var contours = new List<List<PathPoint>>();
@@ -349,6 +359,7 @@ namespace PlotterTool
                     if (SKPoint.Distance(cur[0], cur[^1]) > 1e-4f) cur.Add(cur[0]);
                     contours.Add(cur.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList());
                 }
+
                 cur = null;
             }
 
@@ -374,23 +385,28 @@ namespace PlotterTool
                         for (int i = 1; i <= CurveSteps; i++)
                         {
                             float t = i / (float)CurveSteps, u = 1 - t;
+
                             Add(new SKPoint(
                                 u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
                                 u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
                         }
+
                         break;
 
                     case SKPathVerb.Conic:
                         {
-                            float w = it.ConicWeight();
+                            var w = it.ConicWeight();
+
                             for (int i = 1; i <= CurveSteps; i++)
                             {
                                 float t = i / (float)CurveSteps, u = 1 - t;
                                 float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+
                                 Add(new SKPoint(
                                     (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
                                     (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
                             }
+
                             break;
                         }
 
@@ -399,10 +415,12 @@ namespace PlotterTool
                         {
                             float t = i / (float)CurveSteps, u = 1 - t;
                             float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+
                             Add(new SKPoint(
                                 a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
                                 a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
                         }
+
                         break;
 
                     case SKPathVerb.Close:
@@ -410,18 +428,21 @@ namespace PlotterTool
                         break;
                 }
             }
+
             Finish();
 
             return contours;
         }
 
         // Union / Intersect: Alla former slås ihop till en form, eller bara den gemensamma delen behålls.
-        private static SKPath? ReduceBalanced(List<SKPath> input, SKPathOp op)
+        static SKPath? ReduceBalanced(List<SKPath> input, SKPathOp op)
         {
             var cur = input.ToList();
+
             while (cur.Count > 1)
             {
                 var next = new List<SKPath>((cur.Count + 1) / 2);
+
                 for (int i = 0; i < cur.Count; i += 2)
                 {
                     if (i + 1 == cur.Count) { next.Add(cur[i]); break; }
@@ -430,13 +451,15 @@ namespace PlotterTool
                     if (merged == null) return null;
                     next.Add(merged);
                 }
+
                 cur = next;
             }
+
             return cur[0];
         }
 
         // Difference: Första formen minus alla andra former. Alla former måste överlappa för att det ska ge något resultat.
-        private static SKPath? SubtractAll(List<SKPath> input)
+        static SKPath? SubtractAll(List<SKPath> input)
         {
             if (input.Count == 1) return input[0];
 
@@ -446,13 +469,15 @@ namespace PlotterTool
             return input[0].Op(rest, SKPathOp.Difference);
         }
 
-        private static SKPath BuildOpPath(ShapeObject s, float tolerance)
+        static SKPath BuildOpPath(ShapeObject s, float tolerance)
         {
             if (!s.isPath) return s.ToSKPath();
 
             using var b = new SKPathBuilder();
+
             foreach (var c in s.ToSKContours())
                 b.AddPoly(SimplifyPolyline(c, tolerance), true);
+
             var path = b.Detach();
 
             if (s.Rotation != 0f)
@@ -460,12 +485,13 @@ namespace PlotterTool
                 var r = s.ToSKRect();
                 path.Transform(SKMatrix.CreateRotationDegrees(s.Rotation, r.MidX, r.MidY));
             }
+
             return path;
         }
 
-        private static SKPoint[] SimplifyPolyline(SKPoint[] pts, float tol)
+        static SKPoint[] SimplifyPolyline(SKPoint[] pts, float tol)
         {
-            int n = pts.Length;
+            var n = pts.Length;
             if (n < 3) return pts;
 
             var keep = new bool[n];
@@ -478,16 +504,17 @@ namespace PlotterTool
                 var (a, b) = stack.Pop();
                 var A = pts[a];
                 float dx = pts[b].X - A.X, dy = pts[b].Y - A.Y;
-                float len2 = dx * dx + dy * dy;
+                var len2 = dx * dx + dy * dy;
 
-                float maxD = 0f;
-                int idx = -1;
+                var maxD = 0f;
+                var idx = -1;
+
                 for (int i = a + 1; i < b; i++)
                 {
                     float px = pts[i].X - A.X, py = pts[i].Y - A.Y;
-                    float t = len2 < 1e-12f ? 0f : Math.Clamp((px * dx + py * dy) / len2, 0f, 1f);
+                    var t = len2 < 1e-12f ? 0f : Math.Clamp((px * dx + py * dy) / len2, 0f, 1f);
                     float ex = px - t * dx, ey = py - t * dy;
-                    float d = MathF.Sqrt(ex * ex + ey * ey);
+                    var d = MathF.Sqrt(ex * ex + ey * ey);
                     if (d > maxD) { maxD = d; idx = i; }
                 }
 
@@ -502,7 +529,7 @@ namespace PlotterTool
             return pts.Where((_, i) => keep[i]).ToArray();
         }
 
-        private static SKPoint[] SimplifyContour(SKPoint[] pts, float tol, bool closed)
+        static SKPoint[] SimplifyContour(SKPoint[] pts, float tol, bool closed)
         {
             if (pts.Length < 4) return pts;
 
@@ -512,11 +539,12 @@ namespace PlotterTool
                 ? pts
                 : pts.Append(pts[0]).ToArray();
 
-            int far = 1;
-            float best = 0f;
+            var far = 1;
+            var best = 0f;
+
             for (int i = 1; i < loop.Length - 1; i++)
             {
-                float d = SKPoint.DistanceSquared(loop[0], loop[i]);
+                var d = SKPoint.DistanceSquared(loop[0], loop[i]);
                 if (d > best) { best = d; far = i; }
             }
 

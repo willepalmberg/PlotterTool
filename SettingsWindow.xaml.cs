@@ -11,7 +11,7 @@ namespace PlotterTool
 
     public partial class SettingsWindow : Window
     {
-        private static readonly ColorOption[] Palette =
+        static readonly ColorOption[] Palette =
         {
             new("Red", "#F44336"),         new("Pink", "#E91E63"),
             new("Purple", "#9C27B0"),      new("Deep purple", "#673AB7"),
@@ -22,7 +22,7 @@ namespace PlotterTool
             new("Orange", "#FF9800"),      new("Deep orange", "#FF5722"),
         };
 
-        private bool loading = true;
+        bool loading = true;
 
         public SettingsWindow()
         {
@@ -33,7 +33,7 @@ namespace PlotterTool
             ThemeService.Attach(this);
         }
 
-        private void LoadFromSettings()
+        void LoadFromSettings()
         {
             loading = true;
             var s = AppSettings.Current;
@@ -47,7 +47,7 @@ namespace PlotterTool
             loading = false;
         }
 
-        private void Setting_Changed(object sender, RoutedEventArgs e)
+        void Setting_Changed(object sender, RoutedEventArgs e)
         {
             if (loading) return;
 
@@ -61,7 +61,7 @@ namespace PlotterTool
             s.Save();
         }
 
-        private void Reset_Click(object sender, RoutedEventArgs e)
+        void Reset_Click(object sender, RoutedEventArgs e)
         {
             AppSettings.ResetToDefaults();
             LoadFromSettings();
@@ -69,6 +69,6 @@ namespace PlotterTool
             AppSettings.Current.Save();
         }
 
-        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+        void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
 }

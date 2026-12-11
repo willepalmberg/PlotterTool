@@ -12,39 +12,34 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        private SerialPort? serialPort;
-        private bool machineConnected;
-        private string baudrate = "115200";
-        private string portName = "";
-        private CancellationTokenSource? readCts;
-        private DispatcherTimer? statusTimer;
+        SerialPort? serialPort;
+        bool machineConnected;
+        string baudrate = "115200";
+        string portName = "";
+        CancellationTokenSource? readCts;
+        DispatcherTimer? statusTimer;
 
+        readonly SemaphoreSlim commandLock = new(1, 1);
+        readonly object writeLock = new();
+        TaskCompletionSource<string>? pendingReply;
 
-        private readonly SemaphoreSlim commandLock = new(1, 1);
-        private readonly object writeLock = new();
-        private TaskCompletionSource<string>? pendingReply;
+        CancellationTokenSource? streamCts;
+        volatile bool isStreaming;
+        bool isPaused;
 
+        float jogStep = 10f;
+        float jogFeed = 2000f;
+        string penUpCommand = "M5";
+        string penDownCommand = "M3 S100";
 
-        private CancellationTokenSource? streamCts;
-        private volatile bool isStreaming;
-        private bool isPaused;
+        readonly List<string> consoleHistory = new();
+        int historyIndex;
+        const int MaxLogChars = 60_000;
 
+        static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
+        static readonly TimeSpan HomingTimeout = TimeSpan.FromMinutes(2);
 
-        private float jogStep = 10f;
-        private float jogFeed = 2000f;
-        private string penUpCommand = "M5";
-        private string penDownCommand = "M3 S100";
-
-
-        private readonly List<string> consoleHistory = new();
-        private int historyIndex;
-        private const int MaxLogChars = 60_000;
-
-        private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
-        private static readonly TimeSpan HomingTimeout = TimeSpan.FromMinutes(2);
-
-
-        private void InitMachineControl()
+        void InitMachineControl()
         {
             UpdateSerialPorts();
 
@@ -62,7 +57,7 @@ namespace PlotterTool
             UpdateMachineUi();
         }
 
-        private async Task ConnectMachine()
+        async Task ConnectMachine()
         {
             if (machineConnected)
             {
@@ -80,6 +75,7 @@ namespace PlotterTool
             }
 
             ConnectButton.IsEnabled = false;
+
             try
             {
                 LogMessage($"Opening {portName} at {baud} baud...");
@@ -90,6 +86,7 @@ namespace PlotterTool
                     ReadTimeout = 500,
                     WriteTimeout = 3000
                 };
+
                 port.Open();
 
                 serialPort = port;
@@ -113,6 +110,7 @@ namespace PlotterTool
             catch (Exception ex)
             {
                 DisconnectMachine();
+
                 await ShowError("Connection failed",
                     $"Failed to connect to {portName} at {baudrate} baud.\n\nError: {ex.Message}");
             }
@@ -122,7 +120,7 @@ namespace PlotterTool
             }
         }
 
-        private void DisconnectMachine()
+        void DisconnectMachine()
         {
             statusTimer?.Stop();
             streamCts?.Cancel();
@@ -143,7 +141,7 @@ namespace PlotterTool
             UpdateMachineUi();
         }
 
-        private void UpdateMachineUi()
+        void UpdateMachineUi()
         {
             ConnectButton.Content = machineConnected ? "Disconnect" : "Connect";
             PortBox.IsEnabled = !machineConnected;
@@ -159,11 +157,12 @@ namespace PlotterTool
             }
         }
 
-        private void ReadLoop(SerialPort port, CancellationToken ct)
+        void ReadLoop(SerialPort port, CancellationToken ct)
         {
             while (!ct.IsCancellationRequested)
             {
                 string line;
+
                 try
                 {
                     line = port.ReadLine().Trim();
@@ -180,6 +179,7 @@ namespace PlotterTool
                             LogMessage("Connection lost: " + ex.Message);
                             DisconnectMachine();
                         });
+
                     return;
                 }
 
@@ -191,8 +191,8 @@ namespace PlotterTool
                     continue;
                 }
 
-                bool isOk = line.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
-                bool isError = line.StartsWith("error", StringComparison.OrdinalIgnoreCase);
+                var isOk = line.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
+                var isError = line.StartsWith("error", StringComparison.OrdinalIgnoreCase);
 
                 if (!(isOk && isStreaming))
                     Dispatcher.BeginInvoke(() => LogMessage("< " + line));
@@ -205,13 +205,15 @@ namespace PlotterTool
             }
         }
 
-        private async Task<string> SendCommandAsync(string line, TimeSpan? timeout = null,
+        async Task<string> SendCommandAsync(string line, TimeSpan? timeout = null,
                                                     CancellationToken ct = default, bool log = true)
         {
             await commandLock.WaitAsync(ct);
+
             try
             {
                 var port = serialPort;
+
                 if (port is not { IsOpen: true })
                     throw new InvalidOperationException("Not connected.");
 
@@ -230,13 +232,15 @@ namespace PlotterTool
             }
         }
 
-        private void SendRealtime(byte b, bool log = true)
+        void SendRealtime(byte b, bool log = true)
         {
             var port = serialPort;
             if (port is not { IsOpen: true }) return;
+
             try
             {
                 lock (writeLock) port.Write(new[] { b }, 0, 1);
+
                 if (log) LogMessage(b switch
                 {
                     (byte)'!' => "> [feed hold]",
@@ -251,16 +255,17 @@ namespace PlotterTool
             }
         }
 
-        private async Task<bool> TrySendAsync(string line, TimeSpan? timeout = null)
+        async Task<bool> TrySendAsync(string line, TimeSpan? timeout = null)
         {
             if (isStreaming)
             {
                 LogMessage("Busy: a job is running. Pause or stop it first.");
                 return false;
             }
+
             try
             {
-                string reply = await SendCommandAsync(line, timeout);
+                var reply = await SendCommandAsync(line, timeout);
                 return reply.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
             }
             catch (Exception ex)
@@ -270,53 +275,57 @@ namespace PlotterTool
             }
         }
 
-        private void ShowStatus(string report)
+        void ShowStatus(string report)
         {
             var parts = report.Trim('<', '>').Split('|');
-            string text = parts[0];
+            var text = parts[0];
 
-            string? pos = parts.FirstOrDefault(p => p.StartsWith("WPos:") || p.StartsWith("MPos:"));
+            var pos = parts.FirstOrDefault(p => p.StartsWith("WPos:") || p.StartsWith("MPos:"));
+
             if (pos != null)
             {
                 var v = pos[5..].Split(',');
                 string[] axes = { "X", "Y", "Z" };
+
                 for (int i = 0; i < Math.Min(v.Length, 3); i++)
                     text += $"   {axes[i]} {v[i]}";
             }
+
             MachineStatusText.Text = text;
         }
 
-        private async void Connect_Click(object sender, RoutedEventArgs e) => await ConnectMachine();
+        async void Connect_Click(object sender, RoutedEventArgs e) => await ConnectMachine();
 
-        private async void Jog_Click(object sender, RoutedEventArgs e)
+        async void Jog_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not FrameworkElement { Tag: string tag }) return;
             var d = tag.Split(',');
-            float dx = float.Parse(d[0], CultureInfo.InvariantCulture) * jogStep;
-            float dy = float.Parse(d[1], CultureInfo.InvariantCulture) * jogStep;
+            var dx = float.Parse(d[0], CultureInfo.InvariantCulture) * jogStep;
+            var dy = float.Parse(d[1], CultureInfo.InvariantCulture) * jogStep;
 
             await TrySendAsync(Gc($"$J=G21 G91 X{dx:0.###} Y{dy:0.###} F{jogFeed:0}"));
         }
 
-        private async void Home_Click(object sender, RoutedEventArgs e) =>
+        async void Home_Click(object sender, RoutedEventArgs e) =>
             await TrySendAsync("$H", HomingTimeout);
 
-        private async void Unlock_Click(object sender, RoutedEventArgs e) =>
+        async void Unlock_Click(object sender, RoutedEventArgs e) =>
             await TrySendAsync("$X");
 
-        private async void SetZero_Click(object sender, RoutedEventArgs e) =>
+        async void SetZero_Click(object sender, RoutedEventArgs e) =>
             await TrySendAsync("G10 L20 P1 X0 Y0");
 
-        private async void GoToZero_Click(object sender, RoutedEventArgs e)
+        async void GoToZero_Click(object sender, RoutedEventArgs e)
         {
             if (await TrySendAsync(penUpCommand))
                 await TrySendAsync("G90 G0 X0 Y0");
         }
 
-        private async void PenUp_Click(object sender, RoutedEventArgs e) => await TrySendAsync(penUpCommand);
-        private async void PenDown_Click(object sender, RoutedEventArgs e) => await TrySendAsync(penDownCommand);
+        async void PenUp_Click(object sender, RoutedEventArgs e) => await TrySendAsync(penUpCommand);
 
-        private void MachineSetting_Changed(object sender, RoutedEventArgs e)
+        async void PenDown_Click(object sender, RoutedEventArgs e) => await TrySendAsync(penDownCommand);
+
+        void MachineSetting_Changed(object sender, RoutedEventArgs e)
         {
             if (SerialTryParseFloat(JogStepText.Text, out float step) && step > 0) jogStep = step;
             if (SerialTryParseFloat(JogFeedText.Text, out float feed) && feed > 0) jogFeed = feed;
@@ -328,7 +337,8 @@ namespace PlotterTool
             PenUpText.Text = penUpCommand;
             PenDownText.Text = penDownCommand;
         }
-        private IReadOnlyList<string> GetGcodeLines()
+
+        IReadOnlyList<string> GetGcodeLines()
         {
             if (exportPoints.Count == 0) return Array.Empty<string>();
 
@@ -339,11 +349,12 @@ namespace PlotterTool
             return BuildGcode().Split('\n').Select(l => l.TrimEnd('\r')).ToList();
         }
 
-        private async void RunGcode_Click(object sender, RoutedEventArgs e)
+        async void RunGcode_Click(object sender, RoutedEventArgs e)
         {
             if (isStreaming || !machineConnected) return;
 
             IReadOnlyList<string> lines;
+
             try { lines = GetGcodeLines(); }
             catch (Exception ex) { await ShowError("Can't send G-code", ex.Message); return; }
 
@@ -363,20 +374,24 @@ namespace PlotterTool
 
             var sw = Stopwatch.StartNew();
             string? failure = null;
+
             try
             {
                 for (int i = 0; i < lines.Count; i++)
                 {
-                    string line = StripComment(lines[i]);
+                    var line = StripComment(lines[i]);
+
                     if (line.Length > 0)
                     {
-                        string reply = await SendCommandAsync(line, Timeout.InfiniteTimeSpan, ct, log: false);
+                        var reply = await SendCommandAsync(line, Timeout.InfiniteTimeSpan, ct, log: false);
+
                         if (reply.StartsWith("error", StringComparison.OrdinalIgnoreCase))
                         {
                             failure = $"line {i + 1} \"{line}\" → {reply}";
                             break;
                         }
                     }
+
                     StreamProgress.Value = (i + 1.0) / lines.Count;
                 }
             }
@@ -396,14 +411,14 @@ namespace PlotterTool
                 : $"Job aborted: {failure}");
         }
 
-        private void PauseResume_Click(object sender, RoutedEventArgs e)
+        void PauseResume_Click(object sender, RoutedEventArgs e)
         {
             isPaused = !isPaused;
             SendRealtime((byte)(isPaused ? '!' : '~'));
             UpdateMachineUi();
         }
 
-        private void Stop_Click(object sender, RoutedEventArgs e)
+        void Stop_Click(object sender, RoutedEventArgs e)
         {
             streamCts?.Cancel();
             SendRealtime(0x18);
@@ -413,16 +428,15 @@ namespace PlotterTool
             LogMessage("Stopped. If it was moving, GRBL may be in alarm: Unlock ($X) or Home, then raise the pen.");
         }
 
-        private static string StripComment(string line)
+        static string StripComment(string line)
         {
             line = Regex.Replace(line, @"\(.*?\)", "");
-            int semi = line.IndexOf(';');
+            var semi = line.IndexOf(';');
             if (semi >= 0) line = line[..semi];
             return line.Trim();
         }
 
-
-        private async void ConsoleInput_KeyDown(object sender, KeyEventArgs e)
+        async void ConsoleInput_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Up && consoleHistory.Count > 0)
             {
@@ -432,6 +446,7 @@ namespace PlotterTool
                 e.Handled = true;
                 return;
             }
+
             if (e.Key == Key.Down && consoleHistory.Count > 0)
             {
                 historyIndex = Math.Min(consoleHistory.Count, historyIndex + 1);
@@ -440,10 +455,11 @@ namespace PlotterTool
                 e.Handled = true;
                 return;
             }
+
             if (e.Key != Key.Enter) return;
             e.Handled = true;
 
-            string cmd = ConsoleInput.Text.Trim();
+            var cmd = ConsoleInput.Text.Trim();
             if (cmd.Length == 0) return;
             ConsoleInput.Clear();
             consoleHistory.Add(cmd);
@@ -454,28 +470,34 @@ namespace PlotterTool
                 SendRealtime((byte)cmd[0]);
                 return;
             }
+
             await TrySendAsync(cmd);
         }
 
-        private void LogMessage(string message)
+        void LogMessage(string message)
         {
             ConsoleLog.AppendText(message + "\n");
+
             if (ConsoleLog.Text.Length > MaxLogChars)
                 ConsoleLog.Text = ConsoleLog.Text[^(MaxLogChars / 2)..];
+
             ConsoleLog.ScrollToEnd();
         }
 
-        private void UpdateSerialPorts()
+        void UpdateSerialPorts()
         {
-            string? previous = PortBox.SelectedItem?.ToString()?.Split(" - ")[0].Trim();
+            var previous = PortBox.SelectedItem?.ToString()?.Split(" - ")[0].Trim();
             var portNames = SerialPort.GetPortNames().Distinct().OrderBy(n => n).ToArray();
 
             var captions = new List<string>();
+
             try
             {
                 using var searcher = new ManagementObjectSearcher(
                     "SELECT Caption FROM Win32_PnPEntity WHERE Caption LIKE '%(COM%'");
+
                 using var results = searcher.Get();
+
                 captions = results.Cast<ManagementBaseObject>()
                     .Select(mo => mo["Caption"]?.ToString())
                     .OfType<string>()
@@ -490,24 +512,24 @@ namespace PlotterTool
                 .ToList();
 
             PortBox.ItemsSource = portList;
-            int keep = previous == null ? -1 : portList.FindIndex(p => p.Split(" - ")[0] == previous);
+            var keep = previous == null ? -1 : portList.FindIndex(p => p.Split(" - ")[0] == previous);
             PortBox.SelectedIndex = keep >= 0 ? keep : (portList.Count > 0 ? 0 : -1);
         }
 
-        private void RefreshPorts_Click(object sender, RoutedEventArgs e) => UpdateSerialPorts();
+        void RefreshPorts_Click(object sender, RoutedEventArgs e) => UpdateSerialPorts();
 
-        private void PortBox_DropDownOpened(object? sender, EventArgs e)
+        void PortBox_DropDownOpened(object? sender, EventArgs e)
         {
             if (!machineConnected) UpdateSerialPorts();
         }
 
-        private static string Gc(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
+        static string Gc(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
 
-        private static bool SerialTryParseFloat(string text, out float value) =>
+        static bool SerialTryParseFloat(string text, out float value) =>
             float.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) ||
             float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
 
-        private Task ShowError(string title, string message) =>
+        Task ShowError(string title, string message) =>
             _dialogs.ShowAsync(new FluentDialogs.Models.MessageBoxOptions
             {
                 Title = title,

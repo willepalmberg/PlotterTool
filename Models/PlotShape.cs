@@ -16,29 +16,28 @@ namespace PlotterTool.Models
     {
         public float X, Y, Width = 20, Height = 20, Scale = 1f;
         public string Shape = "rect";
-        public float Radius = 0f;
-        public float Rotation = 0f;
-        public bool isPath = false;
+        public float Radius;
+        public float Rotation;
+        public bool isPath;
         public string Text = "";
-        public bool isText = false;
+        public bool isText;
         public string FontFamily = "Arial";
         public float FontSize = 12f;
         public List<PathPoint> points = new List<PathPoint>();
         public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();
         public FillMode Fill { get; set; } = FillMode.None;
-        public float FillSpacing { get; set; } = 0.5f;
-        public float FillAngle { get; set; } = 0f;
-        public bool DrawOutline { get; set; } = true;
-        public float PenWidth { get; set; } = 0.5f;
-        public int InsetCount { get; set; } = 3;
+        public float FillSpacing { get; set; } = 1.0f;   // mm between lines
+        public float FillAngle { get; set; } = 0f;       // degrees (for Scanline)
+        public bool DrawOutline { get; set; } = true;    // whether to keep the outer border
+        public float PenWidth { get; set; } = 0.5f;   // mm, edge clearance and preview thickness
+        public int InsetCount { get; set; } = 3;      // rings for Inset
 
         // Skapar en rektangel runt objectet för handles
         public SKRect ToSKRect() =>
             new SKRect(X, Y, X + Width * Scale, Y + Height * Scale);
 
         static float NormalizeAngle(float a) => ((a % 360f) + 360f) % 360f;
-
 
         // Skapar ett ShapeObject från en linjemed flera punkter och
         // hittar totala brädden och höjden
@@ -56,6 +55,7 @@ namespace PlotterTool.Models
                 Height = Math.Max(maxY - minY, 0.01f),
                 points = pts.Select(p => new PathPoint { X = p.X - minX, Y = p.Y - minY }).ToList()
             };
+
             s.baseW = s.Width;
             s.baseH = s.Height;
             return s;
@@ -63,8 +63,9 @@ namespace PlotterTool.Models
 
         public List<SKPoint[]> ToSKContours()
         {
-            float sx = Width * Scale / baseW;
-            float sy = Height * Scale / baseH;
+            var sx = Width * Scale / baseW;
+            var sy = Height * Scale / baseH;
+
             SKPoint[] Map(List<PathPoint> l) =>
                 l.Select(p => new SKPoint(X + p.X * sx, Y + p.Y * sy)).ToArray();
 
@@ -75,8 +76,8 @@ namespace PlotterTool.Models
 
         public SKPoint[] ToSKPoints()
         {
-            float sx = Width * Scale / baseW;
-            float sy = Height * Scale / baseH;
+            var sx = Width * Scale / baseW;
+            var sy = Height * Scale / baseH;
             return points.Select(p => new SKPoint(X + p.X * sx, Y + p.Y * sy)).ToArray();
         }
 
@@ -133,15 +134,15 @@ namespace PlotterTool.Models
             var r = ToSKRect();
             var c = Center;
 
-            double a = -Rotation * Math.PI / 180.0;
-            float cos = (float)Math.Cos(a);
-            float sin = (float)Math.Sin(a);
+            var a = -Rotation * Math.PI / 180.0;
+            var cos = (float)Math.Cos(a);
+            var sin = (float)Math.Sin(a);
 
-            float dx = px - c.X;
-            float dy = py - c.Y;
+            var dx = px - c.X;
+            var dy = py - c.Y;
 
-            float rx = c.X + dx * cos - dy * sin;
-            float ry = c.Y + dx * sin + dy * cos;
+            var rx = c.X + dx * cos - dy * sin;
+            var ry = c.Y + dx * sin + dy * cos;
 
             return r.Contains(rx, ry);
         }
@@ -182,7 +183,7 @@ namespace PlotterTool.Models
             }).ToList()).ToList(),
         };
 
-        private void MirrorX(List<PathPoint> l)
+        void MirrorX(List<PathPoint> l)
         {
             for (int i = 0; i < l.Count; i++)
             {
@@ -191,7 +192,7 @@ namespace PlotterTool.Models
             }
         }
 
-        private void MirrorY(List<PathPoint> l)
+        void MirrorY(List<PathPoint> l)
         {
             for (int i = 0; i < l.Count; i++)
             {
@@ -238,28 +239,32 @@ namespace PlotterTool.Models
                 Height = Math.Max(maxY - minY, 0.01f),
                 points = Shift(parts[0], parts[0].points)
             };
+
             r.baseW = r.Width;
             r.baseH = r.Height;
 
             foreach (var h in parts[0].Holes) r.Holes.Add(Shift(parts[0], h));
+
             for (int i = 1; i < parts.Count; i++)
             {
                 r.Holes.Add(Shift(parts[i], parts[i].points));
                 foreach (var h in parts[i].Holes) r.Holes.Add(Shift(parts[i], h));
             }
+
             return r;
         }
 
         public static List<ShapeObject> FromContours(List<List<PathPoint>> input)
         {
             var cs = input.Where(c => c.Count >= 3).Select(c => new List<PathPoint>(c)).ToList();
-            int n = cs.Count;
+            var n = cs.Count;
             var result = new List<ShapeObject>();
             if (n == 0) return result;
 
             var area = new float[n];
             var bmin = new SKPoint[n];
             var bmax = new SKPoint[n];
+
             for (int i = 0; i < n; i++)
             {
                 area[i] = SignedArea(cs[i]);
@@ -269,17 +274,22 @@ namespace PlotterTool.Models
 
             var parent = new int[n];
             var depth = new int[n];
+
             for (int i = 0; i < n; i++)
             {
                 parent[i] = -1;
+
                 for (int j = 0; j < n; j++)
                 {
                     if (j == i || MathF.Abs(area[j]) <= MathF.Abs(area[i])) continue;
+
                     if (bmin[j].X > bmin[i].X || bmin[j].Y > bmin[i].Y ||
                         bmax[j].X < bmax[i].X || bmax[j].Y < bmax[i].Y) continue;
+
                     if (!MostlyInside(cs[i], cs[j])) continue;
 
                     depth[i]++;
+
                     if (parent[i] < 0 || MathF.Abs(area[j]) < MathF.Abs(area[parent[i]]))
                         parent[i] = j;
                 }
@@ -294,8 +304,8 @@ namespace PlotterTool.Models
                 if (depth[i] % 2 != 0) continue;
 
                 float minX = bmin[i].X, minY = bmin[i].Y;
-                float w = Math.Max(bmax[i].X - minX, 0.01f);
-                float h = Math.Max(bmax[i].Y - minY, 0.01f);
+                var w = Math.Max(bmax[i].X - minX, 0.01f);
+                var h = Math.Max(bmax[i].Y - minY, 0.01f);
 
                 List<PathPoint> Shift(List<PathPoint> l) =>
                     l.Select(p => new PathPoint { X = p.X - minX, Y = p.Y - minY }).ToList();
@@ -313,46 +323,54 @@ namespace PlotterTool.Models
                         .Select(k => Shift(cs[k]))
                         .ToList()
                 };
+
                 s.baseW = w;
                 s.baseH = h;
                 result.Add(s);
             }
+
             return result;
         }
 
-        private static float SignedArea(List<PathPoint> c)
+        static float SignedArea(List<PathPoint> c)
         {
             float a = 0;
+
             for (int i = 0; i < c.Count; i++)
             {
                 var p = c[i];
                 var q = c[(i + 1) % c.Count];
                 a += p.X * q.Y - q.X * p.Y;
             }
+
             return a / 2f;
         }
 
-        private static bool MostlyInside(List<PathPoint> inner, List<PathPoint> outer)
+        static bool MostlyInside(List<PathPoint> inner, List<PathPoint> outer)
         {
             int samples = Math.Min(5, inner.Count), hits = 0;
+
             for (int k = 0; k < samples; k++)
             {
                 var p = inner[k * (inner.Count - 1) / Math.Max(samples - 1, 1)];
                 if (PointInPoly(outer, p.X, p.Y)) hits++;
             }
+
             return hits * 2 > samples;
         }
-        private static bool PointInPoly(List<PathPoint> poly, float x, float y)
+
+        static bool PointInPoly(List<PathPoint> poly, float x, float y)
         {
-            bool inside = false;
+            var inside = false;
+
             for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
             {
                 if ((poly[i].Y > y) != (poly[j].Y > y) &&
                     x < (poly[j].X - poly[i].X) * (y - poly[i].Y) / (poly[j].Y - poly[i].Y) + poly[i].X)
                     inside = !inside;
             }
+
             return inside;
         }
-
     }
 }

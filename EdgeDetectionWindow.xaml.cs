@@ -11,14 +11,13 @@ namespace PlotterTool
 {
     public partial class EdgeDetectionWindow : Window
     {
-        private Cv.Mat? source;
+        Cv.Mat? source;
         public int ImageWidth { get; private set; }
         public double TargetWidth { get; set; } = 200;
         public double TargetHeight { get; set; } = 200;
         public double TargetMargin { get; set; } = 5;
 
-        private bool isResetting;
-
+        bool isResetting;
 
         public List<List<PathPoint>> Result { get; private set; } = new();
 
@@ -30,7 +29,7 @@ namespace PlotterTool
 
         // När LoadImage knappen klickas på öppnas en file explorer för att välja bild
         // Ladda sedan in bilden
-        private void LoadImage_Click(object sender, RoutedEventArgs e)
+        void LoadImage_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new OpenFileDialog
             {
@@ -48,7 +47,7 @@ namespace PlotterTool
             Run();
         }
 
-        private void SetBusy(bool busy)
+        void SetBusy(bool busy)
         {
             LoadingOverlay.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             ImportButton.IsEnabled = !busy;
@@ -68,7 +67,7 @@ namespace PlotterTool
             }
         }
 
-        private void Setting_Changed(
+        void Setting_Changed(
             object sender,
             RoutedPropertyChangedEventArgs<double> e)
         {
@@ -76,13 +75,13 @@ namespace PlotterTool
             Run();
         }
 
-        private void Option_Changed(object sender, RoutedEventArgs e)
+        void Option_Changed(object sender, RoutedEventArgs e)
         {
             if (!IsLoaded || isResetting) return;
             Run();
         }
 
-        private CancellationTokenSource? cts;
+        CancellationTokenSource? cts;
 
         private record Settings(
             int Blur, double Low, double High, double Epsilon, int MinLen, float JoinTol,
@@ -91,11 +90,11 @@ namespace PlotterTool
         private record Output(
             List<List<PathPoint>> Paths, Cv.Mat Canvas, int Removed);
 
-        private Task? running;
+        Task? running;
 
         // Körs varje gång en inställning ändras
         // Kör edge detection och processing samt visar en preview av linjerna och punkterna
-        private async void Run()
+        async void Run()
         {
             if (source == null || source.Empty()) return;
 
@@ -112,8 +111,8 @@ namespace PlotterTool
                 ShowPointsCheck.IsChecked == true,
                 (float)SmoothSlider.Value,
                 MethodCombo.SelectedIndex,
-                (int)BlockSizeSlider.Value); ;
-
+                (int)BlockSizeSlider.Value); 
+;
 
             var src = source.Clone();
 
@@ -125,7 +124,6 @@ namespace PlotterTool
                 var task = Task.Run(() => Process(src, s, ct), ct);
                 running = task;
                 var output = await task;
-
 
                 if (ct.IsCancellationRequested)
                 {
@@ -142,7 +140,6 @@ namespace PlotterTool
             }
             catch (OperationCanceledException)
             {
-
             }
             catch (Exception ex)
             {
@@ -156,7 +153,7 @@ namespace PlotterTool
         }
 
         // Kollar om en linje är en sluten form eller om den ska ha ändar
-        private static bool IsClosed(List<PathPoint> p, float tol = 2f)
+        static bool IsClosed(List<PathPoint> p, float tol = 2f)
         {
             if (p.Count < 3) return false;
             float dx = p[0].X - p[^1].X, dy = p[0].Y - p[^1].Y;
@@ -164,11 +161,12 @@ namespace PlotterTool
         }
 
         // Processing för att optimisera och finslipa linjerna
-        private static (int rawLen, List<PathPoint> pts) Refine(List<PathPoint> p, Settings s)
+        static (int rawLen, List<PathPoint> pts) Refine(List<PathPoint> p, Settings s)
         {
-            bool closed = IsClosed(p);
+            var closed = IsClosed(p);
 
             var work = new List<PathPoint>(p);
+
             if (closed && work.Count > 1 && work[0].X == work[^1].X && work[0].Y == work[^1].Y)
                 work.RemoveAt(work.Count - 1);
 
@@ -187,11 +185,11 @@ namespace PlotterTool
         }
 
         // Körs när användaren byter detection-metod
-        private void Method_Changed(object sender, SelectionChangedEventArgs e)
+        void Method_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (!IsLoaded) return;
 
-            int method = MethodCombo.SelectedIndex;
+            var method = MethodCombo.SelectedIndex;
 
             CannyPanel.Visibility = method == 0
                 ? Visibility.Visible
@@ -204,9 +202,8 @@ namespace PlotterTool
             Run();
         }
 
-
         // Återställer alla inställningar
-        private void Reset_Click(object sender, RoutedEventArgs e)
+        void Reset_Click(object sender, RoutedEventArgs e)
         {
             isResetting = true;
 
@@ -232,19 +229,16 @@ namespace PlotterTool
             Run();
         }
 
-
         // Hanterar bilder som dras in i fönstret
-        private void Window_Drop(object sender, DragEventArgs e)
+        void Window_Drop(object sender, DragEventArgs e)
         {
-            if (!e.Data.GetDataPresent(DataFormats.FileDrop))
-                return;
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
 
             var files = (string[])e.Data.GetData(DataFormats.FileDrop);
 
-            if (files.Length == 0)
-                return;
+            if (files.Length == 0) return;
 
-            string file = files[0];
+            var file = files[0];
 
             string[] extensions =
             {
@@ -259,12 +253,12 @@ namespace PlotterTool
 
             using var original = Cv.Cv2.ImRead(file, Cv.ImreadModes.Grayscale);
 
-            if (original.Empty())
-                return;
+            if (original.Empty()) return;
 
             source = new Cv.Mat();
 
-            Cv.Cv2.Resize(
+            Cv.Cv2
+                .Resize(
                 original,
                 source,
                 new Cv.Size(),
@@ -279,9 +273,9 @@ namespace PlotterTool
         }
 
         // Huvud processing funktionen som sköter preprocessing av input bilden och edge detection
-        private static Output Process(Cv.Mat source, Settings s, CancellationToken ct)
+        static Output Process(Cv.Mat source, Settings s, CancellationToken ct)
         {
-            int k = s.Blur * 2 + 1;
+            var k = s.Blur * 2 + 1;
             using var blurred = new Cv.Mat();
             Cv.Cv2.GaussianBlur(source, blurred, new Cv.Size(k, k), 0);
             ct.ThrowIfCancellationRequested();
@@ -303,10 +297,12 @@ namespace PlotterTool
                 Cv.Cv2.ConvertScaleAbs(magnetude, edges);
             }
             else if (s.Method == 2)
-                Cv.Cv2.AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.MeanC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
+                Cv.Cv2
+                    .AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.MeanC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
 
             else if (s.Method == 3)
-                Cv.Cv2.AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.GaussianC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
+                Cv.Cv2
+                    .AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.GaussianC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
 
             else
                 Cv.Cv2.Threshold(blurred, edges, 0, 255, Cv.ThresholdTypes.Otsu);
@@ -318,10 +314,12 @@ namespace PlotterTool
             if (s.Skeleton)
             {
                 using var merged = s.Merge > 0 ? new Cv.Mat() : edges.Clone();
+
                 if (s.Merge > 0)
                 {
                     using var kernel = Cv.Cv2.GetStructuringElement(
                         Cv.MorphShapes.Ellipse, new Cv.Size(3, 3));
+
                     Cv.Cv2.Dilate(edges, merged, kernel, iterations: s.Merge);
                 }
 
@@ -341,7 +339,8 @@ namespace PlotterTool
             }
             else
             {
-                Cv.Cv2.FindContours(edges, out Cv.Point[][] contours, out _,
+                Cv.Cv2
+                    .FindContours(edges, out Cv.Point[][] contours, out _,
                     Cv.RetrievalModes.List, Cv.ContourApproximationModes.ApproxNone);
 
                 var asPaths = contours
@@ -357,6 +356,7 @@ namespace PlotterTool
                     .Select(p => Refine(p, s))
                     .ToList();
             }
+
             ct.ThrowIfCancellationRequested();
 
             var kept = candidates
@@ -364,13 +364,12 @@ namespace PlotterTool
                 .Select(c => c.pts)
                 .ToList();
 
-
             var canvas = DrawPreview(candidates, s, edges);
             return new Output(kept, canvas, candidates.Count - kept.Count);
         }
 
         // Skapar en preview bild baserat på edge detection bilden och de processade linjerna samt punkter
-        private static Cv.Mat DrawPreview(
+        static Cv.Mat DrawPreview(
             List<(int rawLen, List<PathPoint> pts)> candidates, Settings s, Cv.Mat background)
         {
             using var gray = new Cv.Mat();
@@ -392,10 +391,11 @@ namespace PlotterTool
             return canvas;
         }
 
-        private static void DrawPath(Cv.Mat canvas, List<PathPoint> pts,
+        static void DrawPath(Cv.Mat canvas, List<PathPoint> pts,
                                      Cv.Scalar lineColor, Cv.Scalar? vertexColor)
         {
             var cvPts = pts.Select(p => new Cv.Point((int)MathF.Round(p.X), (int)MathF.Round(p.Y))).ToArray();
+
             if (cvPts.Length >= 2)
                 Cv.Cv2.Polylines(canvas, new[] { cvPts }, false, lineColor, 1, Cv.LineTypes.Link8);
 
@@ -405,7 +405,7 @@ namespace PlotterTool
         }
 
         // Importerar alla linjer till huvudapplikationen och skalar ner till plattans storlek
-        private void Import_Click(object sender, RoutedEventArgs e)
+        void Import_Click(object sender, RoutedEventArgs e)
         {
             if (Result.Count == 0)
             {
@@ -427,7 +427,7 @@ namespace PlotterTool
         }
 
         // Skalar alla linjer och punkter till bäddens storlek
-        private static List<List<PathPoint>> ScaleToBed(
+        static List<List<PathPoint>> ScaleToBed(
     List<List<PathPoint>> paths, double targetW, double targetH, double margin)
         {
             var result = new List<List<PathPoint>>();
@@ -435,7 +435,7 @@ namespace PlotterTool
 
             double minX = double.PositiveInfinity, minY = double.PositiveInfinity;
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity;
-            bool any = false;
+            var any = false;
 
             foreach (var path in paths)
                 foreach (var p in path)
@@ -449,22 +449,23 @@ namespace PlotterTool
 
             if (!any) return result;
 
-            double width = maxX - minX;
-            double height = maxY - minY;
-            double availW = targetW - 2 * margin;
-            double availH = targetH - 2 * margin;
+            var width = maxX - minX;
+            var height = maxY - minY;
+            var availW = targetW - 2 * margin;
+            var availH = targetH - 2 * margin;
 
-            double ratioX = width > 0 ? availW / width : double.PositiveInfinity;
-            double ratioY = height > 0 ? availH / height : double.PositiveInfinity;
-            double ratio = Math.Min(ratioX, ratioY);
+            var ratioX = width > 0 ? availW / width : double.PositiveInfinity;
+            var ratioY = height > 0 ? availH / height : double.PositiveInfinity;
+            var ratio = Math.Min(ratioX, ratioY);
             if (double.IsInfinity(ratio)) ratio = 1;
 
-            double offsetX = (targetW - width * ratio) / 2;
-            double offsetY = (targetH - height * ratio) / 2;
+            var offsetX = (targetW - width * ratio) / 2;
+            var offsetY = (targetH - height * ratio) / 2;
 
             foreach (var path in paths)
             {
                 var scaled = new List<PathPoint>(path.Count);
+
                 foreach (var p in path)
                 {
                     scaled.Add(new PathPoint
@@ -473,6 +474,7 @@ namespace PlotterTool
                         Y = (float)(offsetY + (p.Y - minY) * ratio)
                     });
                 }
+
                 result.Add(scaled);
             }
 

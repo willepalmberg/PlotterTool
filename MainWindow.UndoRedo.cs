@@ -16,43 +16,45 @@ namespace PlotterTool
         //  Ctrl+Shift+H / V      Flip horisontellt / vertikalt
         //  Ctrl+0                Centrera vyn
 
-        private sealed class UndoState
+        sealed class UndoState
         {
             public List<ShapeObject> Shapes = new();
             public int[] Selected = Array.Empty<int>();
             public int Primary = -1;
         }
 
-        private const int MaxUndo = 100;
-        private readonly List<UndoState> undoStack = new();
-        private readonly Stack<UndoState> redoStack = new();
-        private UndoState currentState = new();
+        const int MaxUndo = 100;
+        readonly List<UndoState> undoStack = new();
+        readonly Stack<UndoState> redoStack = new();
+        UndoState currentState = new();
 
-        private bool InteractionActive =>
+        bool InteractionActive =>
             isDraggingSelected || isDraggingGroup || isResizing || isRotating || isMarquee;
 
-        private void InitUndoRedo()
+        void InitUndoRedo()
         {
             currentState = CaptureState();
             UpdateUndoButtons();
         }
 
-        private UndoState CaptureState()
+        UndoState CaptureState()
         {
             var st = new UndoState
             {
                 Shapes = ShapeObjects.Select(s => s.Clone()).ToList(),
                 Primary = selected == null ? -1 : ShapeObjects.IndexOf(selected)
             };
+
             st.Selected = ShapeObjects
                 .Select((s, i) => (s, i))
                 .Where(t => selectedSet.Contains(t.s))
                 .Select(t => t.i)
                 .ToArray();
+
             return st;
         }
 
-        private static bool SameShape(ShapeObject a, ShapeObject b)
+        static bool SameShape(ShapeObject a, ShapeObject b)
         {
             if (a.X != b.X || a.Y != b.Y || a.Width != b.Width || a.Height != b.Height ||
                 a.Scale != b.Scale || a.Shape != b.Shape || a.Radius != b.Radius ||
@@ -66,18 +68,21 @@ namespace PlotterTool
                 var q = b.points[i];
                 if (p.X != q.X || p.Y != q.Y) return false;
             }
+
             return true;
         }
 
-        private bool SceneMatches(UndoState st)
+        bool SceneMatches(UndoState st)
         {
             if (ShapeObjects.Count != st.Shapes.Count) return false;
+
             for (int i = 0; i < ShapeObjects.Count; i++)
                 if (!SameShape(ShapeObjects[i], st.Shapes[i])) return false;
+
             return true;
         }
 
-        private void CommitState()
+        void CommitState()
         {
             var now = CaptureState();
 
@@ -96,7 +101,7 @@ namespace PlotterTool
             SetDirty(true);
         }
 
-        private void Undo()
+        void Undo()
         {
             if (undoStack.Count == 0 || InteractionActive) return;
 
@@ -107,7 +112,7 @@ namespace PlotterTool
             RestoreState(currentState);
         }
 
-        private void Redo()
+        void Redo()
         {
             if (redoStack.Count == 0 || InteractionActive) return;
 
@@ -117,7 +122,7 @@ namespace PlotterTool
             RestoreState(currentState);
         }
 
-        private void RestoreState(UndoState st)
+        void RestoreState(UndoState st)
         {
             ShapeObjects.Clear();
             foreach (var s in st.Shapes) ShapeObjects.Add(s.Clone());
@@ -149,18 +154,18 @@ namespace PlotterTool
             RequestRedraw();
         }
 
-        private void UpdateUndoButtons()
+        void UpdateUndoButtons()
         {
             if (UndoButton == null || RedoButton == null) return;
             UndoButton.IsEnabled = undoStack.Count > 0;
             RedoButton.IsEnabled = redoStack.Count > 0;
         }
 
-        private void UndoClick(object sender, RoutedEventArgs e) => Undo();
-        private void RedoClick(object sender, RoutedEventArgs e) => Redo();
+        void UndoClick(object sender, RoutedEventArgs e) => Undo();
 
+        void RedoClick(object sender, RoutedEventArgs e) => Redo();
 
-        private void NudgeSelected(float dx, float dy)
+        void NudgeSelected(float dx, float dy)
         {
             foreach (var s in selectedSet)
             {

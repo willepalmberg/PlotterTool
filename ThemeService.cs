@@ -18,8 +18,8 @@ namespace PlotterTool
         // not necessarily AppSettings.Current). The canvas reads its colours from this.
         public static AppSettings Applied { get; private set; } = AppSettings.Current;
 
-        private static bool _watchingSystem;
-        private static bool? _lastSystemDark;
+        static bool _watchingSystem;
+        static bool? _lastSystemDark;
 
         public static bool IsDark(AppSettings s) => (s.Mode ?? "").ToLowerInvariant() switch
         {
@@ -28,26 +28,27 @@ namespace PlotterTool
             _ => !WindowsUsesLightTheme()
         };
 
-        private static DarkNetTheme ToDarkNet(AppSettings s) => (s.Mode ?? "").ToLowerInvariant() switch
+        static DarkNetTheme ToDarkNet(AppSettings s) => (s.Mode ?? "").ToLowerInvariant() switch
         {
             "light" => DarkNetTheme.Light,
             "dark" => DarkNetTheme.Dark,
             _ => DarkNetTheme.Auto
         };
 
-        private static bool WindowsUsesLightTheme()
+        static bool WindowsUsesLightTheme()
         {
             try
             {
                 using var key = Registry.CurrentUser.OpenSubKey(
                     @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+
                 return key?.GetValue("AppsUseLightTheme") is not int v || v != 0;
             }
             catch { return true; }
         }
 
         // A bad hex string in settings.json must not crash theming
-        private static Color ParseColor(string? hex, string fallback)
+        static Color ParseColor(string? hex, string fallback)
         {
             try
             {
@@ -55,20 +56,22 @@ namespace PlotterTool
                     return (Color)ColorConverter.ConvertFromString(hex);
             }
             catch { }
+
             return (Color)ColorConverter.ConvertFromString(fallback);
         }
 
         public static Color Primary(AppSettings s) => ParseColor(s.PrimaryColor, "#FF5722");
+
         public static Color Secondary(AppSettings s) => ParseColor(s.SecondaryColor, "#03A9F4");
 
         [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         public static void SetTitleBarDark(Window w, bool dark)
         {
             var hwnd = new WindowInteropHelper(w).Handle;
             if (hwnd == IntPtr.Zero) return;
-            int v = dark ? 1 : 0;
+            var v = dark ? 1 : 0;
             DwmSetWindowAttribute(hwnd, 20, ref v, sizeof(int));   // DWMWA_USE_IMMERSIVE_DARK_MODE
         }
 
@@ -83,6 +86,7 @@ namespace PlotterTool
         {
             var app = Application.Current;
             if (app == null) return;
+
             if (!app.Dispatcher.CheckAccess())
             {
                 app.Dispatcher.Invoke(() => Apply(s));
@@ -92,7 +96,7 @@ namespace PlotterTool
             Applied = s;
             WatchSystemTheme();
 
-            bool dark = IsDark(s);
+            var dark = IsDark(s);
             var primary = Primary(s);
             var secondary = Secondary(s);
 
@@ -133,7 +137,7 @@ namespace PlotterTool
         }
 
         // Re-apply when Windows switches light/dark while Mode == "System"
-        private static void WatchSystemTheme()
+        static void WatchSystemTheme()
         {
             if (_watchingSystem) return;
             _watchingSystem = true;
@@ -142,7 +146,7 @@ namespace PlotterTool
             SystemEvents.UserPreferenceChanged += (_, e) =>
             {
                 if (e.Category != UserPreferenceCategory.General) return;
-                bool nowDark = !WindowsUsesLightTheme();
+                var nowDark = !WindowsUsesLightTheme();
                 if (nowDark == _lastSystemDark) return;
                 _lastSystemDark = nowDark;
 
@@ -153,7 +157,7 @@ namespace PlotterTool
             };
         }
 
-        private static bool IsSystem(AppSettings s) =>
+        static bool IsSystem(AppSettings s) =>
             !string.Equals(s.Mode, "Light", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(s.Mode, "Dark", StringComparison.OrdinalIgnoreCase);
     }
