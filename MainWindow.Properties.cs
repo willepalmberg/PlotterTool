@@ -26,9 +26,31 @@ namespace PlotterTool
                 {
                     XText.Text = YText.Text = WidthText.Text = HeightText.Text =
                         RotationText.Text = RadiusText.Text = "";
-
+                    RefreshTextPanel();
                     return;
                 }
+
+                if (n == 1 && selected != null)
+                {
+                    XText.Text = Fmt(selected.X);
+                    YText.Text = Fmt(selected.Y);
+                    WidthText.Text = Fmt(selected.Width);
+                    HeightText.Text = Fmt(selected.Height);
+                    RotationText.Text = Fmt(selected.Rotation);
+                    RadiusText.Text = Fmt(selected.Radius);
+                }
+                else
+                {
+                    GetSelectionFrame(out var r, out _);
+                    XText.Text = Fmt(r.Left);
+                    YText.Text = Fmt(r.Top);
+                    WidthText.Text = Fmt(r.Width);
+                    HeightText.Text = Fmt(r.Height);
+                    RotationText.Text = "";
+                    RadiusText.Text = "";
+                }
+
+                RefreshTextPanel();
 
                 var first = (n == 1 && selected != null) ? selected : selectedSet.First();
                 var sameMode = selectedSet.All(s => s.Fill == first.Fill);
@@ -46,7 +68,7 @@ namespace PlotterTool
                 PenWidthText.IsEnabled = any;
 
                 FillAngleText.Visibility = (!sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch)
-                    ? Visibility.Visible : Visibility.Collapsed; 
+                    ? Visibility.Visible : Visibility.Collapsed;
                 InsetCountText.Visibility = (!sameMode || first.Fill == FillMode.Inset)
                     ? Visibility.Visible : Visibility.Collapsed;
 
