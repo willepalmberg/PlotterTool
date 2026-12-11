@@ -182,10 +182,6 @@ namespace PlotterTool
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
 
-            bool dark = ThemeService.IsDark(AppSettings.Current);
-            var gridColor = dark ? new SKColor(200, 200, 200, 25) : new SKColor(0, 0, 0, 30);
-            var shapeColor = dark ? SKColors.Cyan : new SKColor(33, 33, 33);
-
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
             canvas.Translate(pan.X, pan.Y);
@@ -203,14 +199,15 @@ namespace PlotterTool
 
                 if (r.Fill != FillMode.None)
                 {
-                    using var fillStroke = new SKPaint
-                    {
-                        Color = (isSel ? selectedColor : shapeColor).WithAlpha(200),
-                        Style = SKPaintStyle.Stroke,
-                        StrokeWidth = 1.0f / zoom,
-                        IsAntialias = true
-                    };
-                    canvas.DrawPath(GetFillCache(r), fillStroke);
+                    var fillPath = GetFillCache(r, out float fdx, out float fdy);
+
+                    fillPreviewPaint.Color = (isSel ? selectedColor : shapeColor).WithAlpha(110);
+                    fillPreviewPaint.StrokeWidth = Math.Max(r.PenWidth, 1f / zoom);
+
+                    canvas.Save();
+                    canvas.Translate(fdx, fdy);
+                    canvas.DrawPath(fillPath, fillPreviewPaint);
+                    canvas.Restore();
                 }
 
                 if (r.DrawOutline || r.Fill == FillMode.None)
@@ -308,10 +305,6 @@ namespace PlotterTool
             if (ShapeObjectLayer.ActualWidth <= 0 || ShapeObjectLayer.ActualHeight <= 0) return;
             float dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
             float dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
-
-            bool dark = ThemeService.IsDark(AppSettings.Current);
-            var gridColor = dark ? new SKColor(200, 200, 200, 25) : new SKColor(0, 0, 0, 30);
-            var shapeColor = dark ? SKColors.White : new SKColor(33, 33, 33);
 
             canvas.Save();
             canvas.Scale(dpiX, dpiY);
@@ -588,43 +581,56 @@ namespace PlotterTool
         private sealed class FillCache
         {
             public SKPath Path = null!;
-            public float X, Y, W, H, Scale, Rotation, Radius, Spacing, Angle;
+            public float X, Y, W, H, Scale, Rotation, Radius, Spacing, Angle, PenWidth;
             public FillMode Mode;
-            public int PointCount;
+            public int PointCount, InsetCount;
         }
 
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, FillCache> fillCache = new();
 
-        private SKPath GetFillCache(ShapeObject r)
+        private readonly SKPaint fillPreviewPaint = new()
         {
-            if (!fillCache.TryGetValue(r, out var c))
-            {
-                c = new FillCache();
-                fillCache.Add(r, c);
-            }
+            Style = SKPaintStyle.Stroke,
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round,
+            IsAntialias = true
+        };
+
+        private SKPath GetFillCache(ShapeObject r, out float dx, out float dy)
+        {
+            var c = fillCache.GetValue(r, _ => new FillCache());
 
             if (c.Path == null ||
-                c.X != r.X || c.Y != r.Y ||
                 c.W != r.Width || c.H != r.Height ||
                 c.Scale != r.Scale || c.Rotation != r.Rotation ||
                 c.Radius != r.Radius || c.Mode != r.Fill ||
                 c.Spacing != r.FillSpacing || c.Angle != r.FillAngle ||
+                c.PenWidth != r.PenWidth || c.InsetCount != r.InsetCount ||
                 c.PointCount != r.points.Count)
             {
                 c.Path?.Dispose();
                 using var pb = new SKPathBuilder();
                 foreach (var line in ShapeFill.GenerateFillPaths(r))
-                {
                     if (line.Count >= 2)
                         pb.AddPoly(line.ToArray(), false);
-                }
                 c.Path = pb.Detach();
+
                 c.X = r.X; c.Y = r.Y; c.W = r.Width; c.H = r.Height;
                 c.Scale = r.Scale; c.Rotation = r.Rotation; c.Radius = r.Radius;
                 c.Mode = r.Fill; c.Spacing = r.FillSpacing; c.Angle = r.FillAngle;
+                c.PenWidth = r.PenWidth; c.InsetCount = r.InsetCount;
                 c.PointCount = r.points.Count;
             }
+
+            dx = r.X - c.X;
+            dy = r.Y - c.Y;
             return c.Path;
+        }
+
+        private void InvalidateShapeCache(ShapeObject s)
+        {
+            pathCache.Remove(s);
+            fillCache.Remove(s);
         }
     }
 }

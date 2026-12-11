@@ -150,7 +150,7 @@ namespace PlotterTool
                 if (s.Fill != FillMode.None)
                 {
                     bool rings = s.Fill is FillMode.Concentric or FillMode.Inset;
-                    foreach (var l in GetFillLines(s))
+                    foreach (var l in ShapeFill.GenerateFillPaths(s))
                         if (l.Count >= 2)
                             raw.Add(rings ? FitArcsToPolyline(l) : ToLineToolpath(l));
                 }

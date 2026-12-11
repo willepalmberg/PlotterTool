@@ -27,27 +27,21 @@ namespace PlotterTool
                     return;
                 }
 
-                // Inside UpdatePropertiesPanel(), after setting RotationText / RadiusText:
-                if (n == 1 && selected != null)
-                {
-                    FillModeBox.SelectedIndex = (int)selected.Fill;
-                    FillSpacingText.Text = Fmt(selected.FillSpacing);
-                    FillAngleText.Text = Fmt(selected.FillAngle);
-                    DrawOutlineCheck.IsChecked = selected.DrawOutline;
-                    FillAngleText.IsEnabled = selected.Fill == FillMode.Scanline;
-                    FillSpacingText.IsEnabled = selected.Fill != FillMode.None;
-                }
-                else
-                {
-                    var first = selectedSet.First();
-                    bool sameMode = selectedSet.All(s => s.Fill == first.Fill);
-                    FillModeBox.SelectedIndex = sameMode ? (int)first.Fill : -1;
-                    FillSpacingText.Text = Fmt(first.FillSpacing);
-                    FillAngleText.Text = Fmt(first.FillAngle);
-                    DrawOutlineCheck.IsChecked = selectedSet.All(s => s.DrawOutline);
-                    FillAngleText.IsEnabled = true;
-                    FillSpacingText.IsEnabled = true;
-                }
+                var first = (n == 1 && selected != null) ? selected : selectedSet.First();
+                bool sameMode = selectedSet.All(s => s.Fill == first.Fill);
+
+                FillModeBox.SelectedIndex = sameMode ? (int)first.Fill : -1;
+                FillSpacingText.Text = Fmt(first.FillSpacing);
+                PenWidthText.Text = Fmt(first.PenWidth);
+                FillAngleText.Text = Fmt(first.FillAngle);
+                InsetCountText.Text = first.InsetCount.ToString();
+                DrawOutlineCheck.IsChecked = selectedSet.All(s => s.DrawOutline);
+
+                bool any = !sameMode || first.Fill != FillMode.None;
+                FillSpacingText.IsEnabled = any;
+                PenWidthText.IsEnabled = any;
+                FillAngleText.IsEnabled = !sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch;
+                InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
 
                 RotationText.IsEnabled = n == 1;
                 RadiusText.IsEnabled = n == 1 && selected?.Shape == "roundrect";
@@ -68,7 +62,8 @@ namespace PlotterTool
 
             if (e.Key == Key.Enter)
             {
-                if (box == FillSpacingText || box == FillAngleText)
+                if (box == FillSpacingText || box == FillAngleText ||
+                        box == PenWidthText || box == InsetCountText)
                     FillField_Commit(box, e);
                 else
                     CommitField(box);
@@ -145,12 +140,7 @@ namespace PlotterTool
         {
             if (updatingUi || selectedSet.Count == 0) return;
 
-            var mode = FillModeBox.SelectedIndex switch
-            {
-                1 => FillMode.Scanline,
-                2 => FillMode.Concentric,
-                _ => FillMode.None
-            };
+            var mode = FillModeBox.SelectedIndex >= 0 ? (FillMode)FillModeBox.SelectedIndex : FillMode.None;
 
             foreach (var s in selectedSet)
             {
@@ -217,8 +207,12 @@ namespace PlotterTool
             {
                 if (box == FillSpacingText && v >= 0.05f)
                     s.FillSpacing = v;
+                else if (box == PenWidthText && v >= 0.05f)
+                    s.PenWidth = v;
                 else if (box == FillAngleText)
                     s.FillAngle = ((v + 180f) % 360f + 360f) % 360f - 180f;
+                else if (box == InsetCountText)
+                    s.InsetCount = Math.Clamp((int)MathF.Round(v), 1, 100);
             }
 
             UpdatePropertiesPanel();

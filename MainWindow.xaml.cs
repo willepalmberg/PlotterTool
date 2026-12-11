@@ -129,10 +129,11 @@ namespace PlotterTool
             bedBorderPaint.Dispose();
             gridMinorPath?.Dispose();
             gridMajorPath?.Dispose();
-            AppSettings.Changed -= OnSettingsChanged;
-            CompositionTarget.Rendering -= OnRendering;
+            fillPreviewPaint.Dispose();
             panSurface?.Dispose();
             panSurface = null;
+            AppSettings.Changed -= OnSettingsChanged;
+            CompositionTarget.Rendering -= OnRendering;
         }
     }
 }

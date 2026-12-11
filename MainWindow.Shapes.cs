@@ -73,6 +73,9 @@ namespace PlotterTool
             t.Height = n.Height * ky;
             t.X = c.X - t.Width * t.Scale / 2f;
             t.Y = c.Y - t.Height * t.Scale / 2f;
+
+            InvalidateShapeCache(t);
+
             return true;
         }
 
@@ -248,6 +251,7 @@ namespace PlotterTool
                     s.FlipVertical();
                     s.Y = (2f * f.MidY - c.Y) - s.Height * s.Scale / 2f;
                 }
+                InvalidateShapeCache(s);
             }
 
             RequestRedraw();
