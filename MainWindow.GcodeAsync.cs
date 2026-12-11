@@ -1,4 +1,5 @@
-﻿using MaterialDesignThemes.Wpf;
+﻿using Material.Icons;
+using MaterialDesignThemes.Wpf;
 using PlotterTool.Models;
 using SkiaSharp;
 using System.Diagnostics;
@@ -22,7 +23,10 @@ namespace PlotterTool
 
         private sealed record GenerateResult(
             List<Toolpath> Toolpaths, List<List<SKPoint>> Points, string Gcode,
-            int LineCount, double DrawMm, double TravelMm);
+            int LineCount, double DrawMm, double TravelMm, SKRect Bounds);
+
+        // One tile in the statistics card
+        public sealed record StatItem(MaterialIconKind Icon, string Value, string Label);
 
         private GcodeContext CaptureGcodeContext() =>
             new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand);
@@ -80,11 +84,8 @@ namespace PlotterTool
                 PreviewGcodeCheckbox.IsChecked = true;
                 RequestRedraw();
 
-                var est = TimeSpan.FromMinutes(result.DrawMm / FeedDraw + result.TravelMm / FeedTravel);
-                SetGcodeStatus(
-                    $"{result.Toolpaths.Count:N0} paths · {result.LineCount:N0} lines · " +
-                    $"draw {result.DrawMm / 1000:0.##} m · travel {result.TravelMm / 1000:0.##} m · " +
-                    $"≈ {est:h\\:mm\\:ss} · built in {sw.Elapsed.TotalSeconds:0.0} s");
+                ShowGcodeStats(result, sw.Elapsed);
+                SetGcodeStatus("Ready to export or send.");
             }
             catch (OperationCanceledException)
             {
@@ -136,6 +137,7 @@ namespace PlotterTool
             var p3 = new ThrottledProgress(progress, 0.85, 0.92);
             var points = new List<List<SKPoint>>(optimized.Count);
             double drawMm = 0, travelMm = 0;
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
             SKPoint pen = MachineZeroInWorld(ctx);
 
             for (int i = 0; i < optimized.Count; i++)
@@ -149,6 +151,11 @@ namespace PlotterTool
                 travelMm += SKPoint.Distance(pen, pts[0]);
                 for (int k = 1; k < pts.Length; k++)
                     drawMm += SKPoint.Distance(pts[k - 1], pts[k]);
+                foreach (var q in pts)
+                {
+                    if (q.X < minX) minX = q.X; if (q.X > maxX) maxX = q.X;
+                    if (q.Y < minY) minY = q.Y; if (q.Y > maxY) maxY = q.Y;
+                }
                 pen = pts[^1];
             }
 
@@ -157,7 +164,8 @@ namespace PlotterTool
             int lines = gcode.Count(c => c == '\n');
 
             progress.Report((1.0, "Finishing…"));
-            return new GenerateResult(optimized, points, gcode, lines, drawMm, travelMm);
+            var bounds = points.Count > 0 ? new SKRect(minX, minY, maxX, maxY) : SKRect.Empty;
+            return new GenerateResult(optimized, points, gcode, lines, drawMm, travelMm, bounds);
         }
 
         private static Toolpath LinesToToolpath(List<SKPoint> pts)
@@ -368,6 +376,53 @@ namespace PlotterTool
         }
 
         private void SetGcodeStatus(string text) => GcodeStatusText.Text = text;
+
+        // ═════════════════════════════════════════════════════════
+        //  Statistics card
+        // ═════════════════════════════════════════════════════════
+
+        private void ShowGcodeStats(GenerateResult r, TimeSpan buildTime)
+        {
+            // Rough estimate: distance / feed. Acceleration and pen moves make the real time longer.
+            var est = TimeSpan.FromMinutes(r.DrawMm / FeedDraw + r.TravelMm / FeedTravel);
+            double total = r.DrawMm + r.TravelMm;
+            double drawShare = total > 0 ? r.DrawMm / total : 1;
+
+            GcodeStatsList.ItemsSource = new[]
+            {
+                new StatItem(MaterialIconKind.ClockOutline, FormatDuration(est), "Estimated time"),
+                new StatItem(MaterialIconKind.Ruler, $"{r.Bounds.Width:0.#} × {r.Bounds.Height:0.#} mm", "Drawing size"),
+                new StatItem(MaterialIconKind.Draw, FormatLength(r.DrawMm), "Drawn"),
+                new StatItem(MaterialIconKind.ArrowTopRight, FormatLength(r.TravelMm), "Travel"),
+                new StatItem(MaterialIconKind.PenOff, r.Toolpaths.Count.ToString("N0"), "Pen lifts"),
+                new StatItem(MaterialIconKind.FormatListNumbered, r.LineCount.ToString("N0"), "G-code lines"),
+                new StatItem(MaterialIconKind.FileOutline, FormatBytes(r.Gcode.Length), "File size"),
+                new StatItem(MaterialIconKind.TimerOutline, $"{buildTime.TotalSeconds:0.0} s", "Generated in"),
+            };
+
+            // Bar showing how much of the pen's movement is drawing vs travelling
+            DrawShareColumn.Width = new GridLength(Math.Max(drawShare, 0.001), GridUnitType.Star);
+            TravelShareColumn.Width = new GridLength(Math.Max(1 - drawShare, 0.001), GridUnitType.Star);
+            DrawShareText.Text = $"{drawShare:P0} drawing · {1 - drawShare:P0} travel";
+
+            GcodeStatsPanel.Visibility = Visibility.Visible;
+        }
+
+        private void HideGcodeStats() => GcodeStatsPanel.Visibility = Visibility.Collapsed;
+
+        private static string FormatLength(double mm) =>
+            mm >= 1000 ? $"{mm / 1000:0.00} m" : $"{mm:0} mm";
+
+        private static string FormatDuration(TimeSpan t) =>
+            t.TotalMinutes < 1 ? $"{t.Seconds} s"
+            : t.TotalHours < 1 ? $"{t.Minutes} min {t.Seconds:00} s"
+            : $"{(int)t.TotalHours} h {t.Minutes:00} min";
+
+        // G-code is plain ASCII, so characters = bytes
+        private static string FormatBytes(long bytes) =>
+            bytes < 1024 ? $"{bytes} B"
+            : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0} KB"
+            : $"{bytes / (1024.0 * 1024.0):0.0} MB";
 
         // Maps step progress (done / total) into a slice of the overall bar and limits
         // reports to ~20 per second, so the UI thread isn't flooded

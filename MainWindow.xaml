@@ -515,6 +515,52 @@
                                 md:ButtonProgressAssist.IsIndicatorVisible="False"/>
                             <TextBlock x:Name="GcodeStatusText" Text="Not generated yet"
                                 Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
+                            <Border x:Name="GcodeStatsPanel" Visibility="Collapsed" Margin="0,6,0,0" Padding="10,8"
+        CornerRadius="4" Background="{DynamicResource MaterialDesignCardBackground}"
+        BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                                <StackPanel>
+                                    <ItemsControl x:Name="GcodeStatsList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <materialIcons:MaterialIcon Kind="{Binding Icon}" Width="18" Height="18"
+                                                    Margin="0,2,8,0" VerticalAlignment="Top"
+                                                    Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Value}" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource MaterialDesignBody}"
+                                       TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Label}" FontSize="11"
+                                       Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Drawing vs travel share -->
+                                    <Grid Height="6" Margin="0,8,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition x:Name="DrawShareColumn" Width="*"/>
+                                            <ColumnDefinition x:Name="TravelShareColumn" Width="0"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="3,0,0,3"/>
+                                        <Border Grid.Column="1" Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="0,3,3,0"/>
+                                    </Grid>
+                                    <TextBlock x:Name="DrawShareText" FontSize="11"
+                   Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                </StackPanel>
+                            </Border>
+
                         </StackPanel>
                     </Expander>
                     

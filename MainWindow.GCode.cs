@@ -692,6 +692,7 @@ namespace PlotterTool
             exportPoints.Clear();
             exportArrays.Clear();
             exportToolpaths.Clear();
+            HideGcodeStats();
             generatedGcode = "";
             gcodeItems = new();
             GcodeList.ItemsSource = null;
