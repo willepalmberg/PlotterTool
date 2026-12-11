@@ -47,8 +47,6 @@ namespace PlotterTool
 
                 FillAngleText.Visibility = (!sameMode || first.Fill is FillMode.Scanline or FillMode.Crosshatch)
                     ? Visibility.Visible : Visibility.Collapsed; 
-InsetCountText.IsEnabled = !sameMode || first.Fill == FillMode.Inset;
-
                 InsetCountText.Visibility = (!sameMode || first.Fill == FillMode.Inset)
                     ? Visibility.Visible : Visibility.Collapsed;
 

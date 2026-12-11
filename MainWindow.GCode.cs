@@ -216,7 +216,7 @@ namespace PlotterTool
             {
                 // Try fitting the longest circular arc starting at i
                 var bestEnd = -1;
-                var bestCenter = default;
+                var bestCenter = default(SKPoint);
                 var bestCw = true;
 
                 for (int end = i + 3; end < n; end++)
