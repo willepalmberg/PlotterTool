@@ -118,181 +118,12 @@ namespace PlotterTool
         public string? _lastExportDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
 
-        // Omvandlar alla shape objects till punkter och linjer samt sorterar ut för korta linjer
-        // Optimiserar även ordningen av objekten
-        public void GenerateGcode_Clicked(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                GenerateGcode();
-                generatedSignature = ComputeShapeSignature();
-                UpdateExportButton();
-                GcodeMode();
-
-                RequestRedraw();
-                PreviewGcodeCheckbox.IsChecked = true;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.ToString());
-            }
-        }
-
-        public void GenerateGcode()
-        {
-            var raw = new List<Toolpath>();
-
-            foreach (var s in ShapeObjects)
-            {
-                if (s.DrawOutline || s.Fill == FillMode.None)
-                    raw.AddRange(GetShapeToolpaths(s));
-
-                if (s.Fill != FillMode.None)
-                {
-                    bool rings = s.Fill is FillMode.Concentric or FillMode.Inset;
-                    foreach (var l in ShapeFill.GenerateFillPaths(s))
-                        if (l.Count >= 2)
-                            raw.Add(rings ? FitArcsToPolyline(l) : ToLineToolpath(l));
-                }
-            }
-
-            exportToolpaths = OptimizeToolpaths(raw);
-            exportPoints = exportToolpaths.Select(tp => tp.FlattenForPreview().ToList()).ToList();
-            RebuildPlaybackCache();
-        }
-
         private static Toolpath ToLineToolpath(List<SKPoint> pts)
         {
             var tp = new Toolpath { Start = pts[0] };
             for (int i = 1; i < pts.Count; i++)
                 tp.Segments.Add(new ToolpathSegment { End = pts[i] });
             return tp;
-        }
-
-        public void ExportGcode_Clicked(object sender, RoutedEventArgs e)
-        {
-            ExportGcode();
-        }
-
-        // Omvandlar kordinaterna till GCode format samt skriver allt till en GCode fil
-        public void ExportGcode()
-        {
-            if (exportPoints == null || exportPoints.Count == 0) return;
-
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Title = "Export G-code",
-                Filter = "G-code files (*.gcode)|*.gcode|NC files (*.nc)|*.nc|All files (*.*)|*.*",
-                DefaultExt = ".gcode",
-                AddExtension = true,
-                OverwritePrompt = true,
-                FileName = $"out_{DateTime.Now:yyyyMMdd_HHmmss}.gcode",
-                InitialDirectory = !string.IsNullOrEmpty(_lastExportDir) && Directory.Exists(_lastExportDir)
-                    ? _lastExportDir
-                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
-            };
-
-            if (dialog.ShowDialog() != true) return;
-
-            File.WriteAllText(dialog.FileName, BuildGcode());
-            _lastExportDir = Path.GetDirectoryName(dialog.FileName) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        }
-
-        private string BuildGcode()
-        {
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine("G21 ; Set units to mm");
-            sb.AppendLine("G90 ; Set absolute positioning");
-            sb.AppendLine(penUpCommand);
-            sb.AppendLine();
-
-            bool flipX = origin == "OriginTopRight" || origin == "OriginBottomRight";
-            bool flipY = origin == "OriginBottomLeft" || origin == "OriginBottomRight";
-            bool invertArcDir = (flipX == flipY);
-
-            foreach (var tp in exportToolpaths)
-            {
-                if (tp == null || tp.Segments.Count == 0) continue;
-
-                var startM = ToMachine(tp.Start);
-                sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
-                sb.AppendLine(penDownCommand + " ; Pen Down");
-
-                SKPoint curWorld = tp.Start;
-                SKPoint curM = startM;
-
-                foreach (var seg in tp.Segments)
-                {
-                    var endM = ToMachine(seg.End);
-
-                    if (!seg.IsArc)
-                    {
-                        sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
-                    }
-                    else
-                    {
-                        var centerM = ToMachine(seg.Center);
-                        float iOffset = centerM.X - curM.X;
-                        float jOffset = centerM.Y - curM.Y;
-
-                        bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
-                        string cmd = machineCw ? "G02" : "G03";
-
-                        sb.AppendLine($"{cmd} X{F(endM.X)} Y{F(endM.Y)} I{F(iOffset)} J{F(jOffset)} F{FeedDraw}");
-                    }
-
-                    curWorld = seg.End;
-                    curM = endM;
-                }
-
-                sb.AppendLine(penUpCommand + " ; Pen Up");
-                sb.AppendLine();
-            }
-            return sb.ToString();
-        }
-
-        private List<Toolpath> OptimizeToolpaths(List<Toolpath> paths)
-        {
-            var optimized = new List<Toolpath>();
-            var remaining = paths.Where(p => p != null && p.Segments.Count > 0).ToList();
-            if (remaining.Count == 0) return optimized;
-
-            optimized.Add(remaining[0]);
-            remaining.RemoveAt(0);
-
-            while (remaining.Count > 0)
-            {
-                SKPoint currentEnd = optimized[^1].End;
-                int bestIndex = 0;
-                bool bestReverse = false;
-                float bestDistance = float.PositiveInfinity;
-
-                for (int i = 0; i < remaining.Count; i++)
-                {
-                    float dStart = SKPoint.Distance(currentEnd, remaining[i].Start);
-                    float dEnd = SKPoint.Distance(currentEnd, remaining[i].End);
-
-                    if (dStart < bestDistance)
-                    {
-                        bestDistance = dStart;
-                        bestIndex = i;
-                        bestReverse = false;
-                    }
-                    if (dEnd < bestDistance)
-                    {
-                        bestDistance = dEnd;
-                        bestIndex = i;
-                        bestReverse = true;
-                    }
-                }
-
-                var next = remaining[bestIndex];
-                remaining.RemoveAt(bestIndex);
-                if (bestReverse) next.Reverse();
-                optimized.Add(next);
-            }
-
-            return optimized;
         }
 
         private static List<Toolpath> GetShapeToolpaths(ShapeObject s)
@@ -861,6 +692,7 @@ namespace PlotterTool
             exportPoints.Clear();
             exportArrays.Clear();
             exportToolpaths.Clear();
+            generatedGcode = "";
             gcodeItems = new();
             GcodeList.ItemsSource = null;
             UpdateExportButton();

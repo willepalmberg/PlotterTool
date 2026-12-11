@@ -1,0 +1,399 @@
+﻿using MaterialDesignThemes.Wpf;
+using PlotterTool.Models;
+using SkiaSharp;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace PlotterTool
+{
+    public partial class MainWindow
+    {
+        private CancellationTokenSource? generateCts;
+        private bool exporting;
+        private string generatedGcode = "";
+
+        // Everything the background thread needs, captured on the UI thread.
+        // (BuildPlate and the text boxes are UI objects and can't be read from another thread.)
+        private sealed record GcodeContext(float PlateW, float PlateH, string Origin, string PenUp, string PenDown);
+
+        private sealed record GenerateResult(
+            List<Toolpath> Toolpaths, List<List<SKPoint>> Points, string Gcode,
+            int LineCount, double DrawMm, double TravelMm);
+
+        private GcodeContext CaptureGcodeContext() =>
+            new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand);
+
+        // ═════════════════════════════════════════════════════════
+        //  Generate
+        // ═════════════════════════════════════════════════════════
+
+        public async void GenerateGcode_Clicked(object sender, RoutedEventArgs e)
+        {
+            // While generating, the button is a Cancel button
+            if (generateCts != null)
+            {
+                generateCts.Cancel();
+                return;
+            }
+
+            if (ShapeObjects.Count == 0)
+            {
+                SetGcodeStatus("Nothing to generate.");
+                return;
+            }
+
+            generateCts = new CancellationTokenSource();
+            var ct = generateCts.Token;
+
+            // Snapshot: the user can keep editing while the background thread works.
+            // The signature is taken now, so edits made meanwhile keep Export disabled.
+            var shapes = ShapeObjects.Select(s => s.Clone()).ToList();
+            int signature = ComputeShapeSignature();
+            var ctx = CaptureGcodeContext();
+
+            var progress = new Progress<(double value, string text)>(p =>
+                ShowButtonProgress(GenerateGcodeButton, p.value, p.text, "Cancel"));
+
+            BeginButtonProgress(GenerateGcodeButton, "Cancel");
+            ExportGcodeButton.IsEnabled = false;
+            var sw = Stopwatch.StartNew();
+
+            try
+            {
+                var result = await Task.Run(() => GenerateCore(shapes, ctx, progress, ct), ct);
+
+                exportToolpaths = result.Toolpaths;
+                exportPoints = result.Points;
+                generatedGcode = result.Gcode;
+                generatedSignature = signature;
+                RebuildPlaybackCache();
+
+                // Let the status repaint before the (UI-thread) list is filled
+                SetGcodeStatus("Loading preview…");
+                await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Background);
+
+                GcodeMode();
+                PreviewGcodeCheckbox.IsChecked = true;
+                RequestRedraw();
+
+                var est = TimeSpan.FromMinutes(result.DrawMm / FeedDraw + result.TravelMm / FeedTravel);
+                SetGcodeStatus(
+                    $"{result.Toolpaths.Count:N0} paths · {result.LineCount:N0} lines · " +
+                    $"draw {result.DrawMm / 1000:0.##} m · travel {result.TravelMm / 1000:0.##} m · " +
+                    $"≈ {est:h\\:mm\\:ss} · built in {sw.Elapsed.TotalSeconds:0.0} s");
+            }
+            catch (OperationCanceledException)
+            {
+                SetGcodeStatus("Generation cancelled.");
+            }
+            catch (Exception ex)
+            {
+                SetGcodeStatus("Generation failed.");
+                await ShowError("G-code generation failed", ex.Message);
+            }
+            finally
+            {
+                generateCts.Dispose();
+                generateCts = null;
+                EndButtonProgress(GenerateGcodeButton, "Generate G-code");
+                UpdateExportButton();
+            }
+        }
+
+        // Runs on a background thread: only static code and the snapshot, no UI access
+        private static GenerateResult GenerateCore(List<ShapeObject> shapes, GcodeContext ctx,
+            IProgress<(double, string)> progress, CancellationToken ct)
+        {
+            // 0–50 %: outlines and fills
+            var raw = new List<Toolpath>();
+            var p1 = new ThrottledProgress(progress, 0.0, 0.5);
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                p1.Report(i, shapes.Count, $"Tracing shape {i + 1} of {shapes.Count}");
+
+                var s = shapes[i];
+                if (s.DrawOutline || s.Fill == FillMode.None)
+                    raw.AddRange(GetShapeToolpaths(s));
+
+                if (s.Fill != FillMode.None)
+                {
+                    bool rings = s.Fill is FillMode.Concentric or FillMode.Inset;
+                    foreach (var l in ShapeFill.GenerateFillPaths(s))
+                        if (l.Count >= 2)
+                            raw.Add(rings ? FitArcsToPolyline(l) : LinesToToolpath(l));
+                }
+            }
+
+            // 50–85 %: travel optimisation (the slow part with many fill lines)
+            var optimized = OptimizeToolpaths(raw, new ThrottledProgress(progress, 0.5, 0.85), ct);
+
+            // 85–92 %: preview points and length statistics
+            var p3 = new ThrottledProgress(progress, 0.85, 0.92);
+            var points = new List<List<SKPoint>>(optimized.Count);
+            double drawMm = 0, travelMm = 0;
+            SKPoint pen = MachineZeroInWorld(ctx);
+
+            for (int i = 0; i < optimized.Count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                p3.Report(i, optimized.Count, "Building preview");
+
+                var pts = optimized[i].FlattenForPreview();
+                points.Add(pts.ToList());
+
+                travelMm += SKPoint.Distance(pen, pts[0]);
+                for (int k = 1; k < pts.Length; k++)
+                    drawMm += SKPoint.Distance(pts[k - 1], pts[k]);
+                pen = pts[^1];
+            }
+
+            // 92–100 %: G-code text
+            string gcode = BuildGcode(optimized, ctx, new ThrottledProgress(progress, 0.92, 1.0), ct);
+            int lines = gcode.Count(c => c == '\n');
+
+            progress.Report((1.0, "Finishing…"));
+            return new GenerateResult(optimized, points, gcode, lines, drawMm, travelMm);
+        }
+
+        private static Toolpath LinesToToolpath(List<SKPoint> pts)
+        {
+            var tp = new Toolpath { Start = pts[0] };
+            for (int i = 1; i < pts.Count; i++)
+                tp.Segments.Add(new ToolpathSegment { End = pts[i] });
+            return tp;
+        }
+
+        private static SKPoint MachineZeroInWorld(GcodeContext ctx) => ctx.Origin switch
+        {
+            "OriginTopRight" => new SKPoint(ctx.PlateW, 0),
+            "OriginBottomLeft" => new SKPoint(0, ctx.PlateH),
+            "OriginBottomRight" => new SKPoint(ctx.PlateW, ctx.PlateH),
+            _ => new SKPoint(0, 0)
+        };
+
+        private static List<Toolpath> OptimizeToolpaths(List<Toolpath> paths,
+            ThrottledProgress? progress = null, CancellationToken ct = default)
+        {
+            var optimized = new List<Toolpath>();
+            var remaining = paths.Where(p => p != null && p.Segments.Count > 0).ToList();
+            int total = remaining.Count;
+            if (total == 0) return optimized;
+
+            optimized.Add(remaining[0]);
+            remaining.RemoveAt(0);
+
+            while (remaining.Count > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                progress?.Report(optimized.Count, total, $"Optimizing travel: {optimized.Count:N0} / {total:N0} paths");
+
+                SKPoint currentEnd = optimized[^1].End;
+                int bestIndex = 0;
+                bool bestReverse = false;
+                float bestDistance = float.PositiveInfinity;
+
+                for (int i = 0; i < remaining.Count; i++)
+                {
+                    float dStart = SKPoint.Distance(currentEnd, remaining[i].Start);
+                    float dEnd = SKPoint.Distance(currentEnd, remaining[i].End);
+
+                    if (dStart < bestDistance) { bestDistance = dStart; bestIndex = i; bestReverse = false; }
+                    if (dEnd < bestDistance) { bestDistance = dEnd; bestIndex = i; bestReverse = true; }
+                }
+
+                var next = remaining[bestIndex];
+                remaining.RemoveAt(bestIndex);
+                if (bestReverse) next.Reverse();
+                optimized.Add(next);
+            }
+
+            return optimized;
+        }
+
+        // ═════════════════════════════════════════════════════════
+        //  G-code text
+        // ═════════════════════════════════════════════════════════
+
+        // Existing callers (FillGcodeList, MachineControl.GetGcodeLines) get the generated text
+        private string BuildGcode() => generatedGcode;
+
+        private static string BuildGcode(List<Toolpath> toolpaths, GcodeContext ctx,
+            ThrottledProgress? progress = null, CancellationToken ct = default)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("G21 ; Set units to mm");
+            sb.AppendLine("G90 ; Set absolute positioning");
+            sb.AppendLine(ctx.PenUp);
+            sb.AppendLine();
+
+            bool flipX = ctx.Origin is "OriginTopRight" or "OriginBottomRight";
+            bool flipY = ctx.Origin is "OriginBottomLeft" or "OriginBottomRight";
+            bool invertArcDir = flipX == flipY;
+
+            SKPoint ToM(SKPoint p) => new(flipX ? ctx.PlateW - p.X : p.X, flipY ? ctx.PlateH - p.Y : p.Y);
+
+            for (int t = 0; t < toolpaths.Count; t++)
+            {
+                ct.ThrowIfCancellationRequested();
+                progress?.Report(t, toolpaths.Count, $"Writing G-code: {t:N0} / {toolpaths.Count:N0} paths");
+
+                var tp = toolpaths[t];
+                if (tp == null || tp.Segments.Count == 0) continue;
+
+                var startM = ToM(tp.Start);
+                sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
+                sb.AppendLine(ctx.PenDown + " ; Pen Down");
+
+                SKPoint curM = startM;
+                foreach (var seg in tp.Segments)
+                {
+                    var endM = ToM(seg.End);
+
+                    if (!seg.IsArc)
+                    {
+                        sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
+                    }
+                    else
+                    {
+                        var centerM = ToM(seg.Center);
+                        bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
+                        sb.AppendLine($"{(machineCw ? "G02" : "G03")} X{F(endM.X)} Y{F(endM.Y)} " +
+                                      $"I{F(centerM.X - curM.X)} J{F(centerM.Y - curM.Y)} F{FeedDraw}");
+                    }
+                    curM = endM;
+                }
+
+                sb.AppendLine(ctx.PenUp + " ; Pen Up");
+                sb.AppendLine();
+            }
+            return sb.ToString();
+        }
+
+        // ═════════════════════════════════════════════════════════
+        //  Export
+        // ═════════════════════════════════════════════════════════
+
+        public async void ExportGcode_Clicked(object sender, RoutedEventArgs e)
+        {
+            if (exporting || generateCts != null || generatedGcode.Length == 0) return;
+
+            string fallbackDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export G-code",
+                Filter = "G-code files (*.gcode)|*.gcode|NC files (*.nc)|*.nc|All files (*.*)|*.*",
+                DefaultExt = ".gcode",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = $"out_{DateTime.Now:yyyyMMdd_HHmmss}.gcode",
+                InitialDirectory = !string.IsNullOrEmpty(_lastExportDir) && Directory.Exists(_lastExportDir)
+                    ? _lastExportDir : fallbackDir
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
+            string path = dialog.FileName;
+            string text = generatedGcode;
+
+            exporting = true;
+            GenerateGcodeButton.IsEnabled = false;
+            BeginButtonProgress(ExportGcodeButton, "Exporting");
+            var progress = new Progress<(double value, string text)>(p =>
+                ShowButtonProgress(ExportGcodeButton, p.value, p.text, "Exporting"));
+
+            try
+            {
+                await Task.Run(() => WriteGcodeFile(path, text, progress));
+                _lastExportDir = Path.GetDirectoryName(path) ?? fallbackDir;
+                SetGcodeStatus($"Saved {Path.GetFileName(path)} ({text.Length / 1024.0:N0} KB)");
+            }
+            catch (Exception ex)
+            {
+                SetGcodeStatus("Export failed.");
+                await ShowError("Export failed", ex.Message);
+            }
+            finally
+            {
+                exporting = false;
+                GenerateGcodeButton.IsEnabled = true;
+                EndButtonProgress(ExportGcodeButton, "Export G-code");
+                UpdateExportButton();
+            }
+        }
+
+        // Written in chunks so large files can report progress. UTF-8 without BOM:
+        // some senders choke on a BOM in front of the first G-code line.
+        private static void WriteGcodeFile(string path, string text, IProgress<(double, string)> progress)
+        {
+            const int Chunk = 256 * 1024;
+            var p = new ThrottledProgress(progress, 0, 1);
+
+            using var w = new StreamWriter(path, false, new UTF8Encoding(false));
+            for (int i = 0; i < text.Length; i += Chunk)
+            {
+                w.Write(text.AsSpan(i, Math.Min(Chunk, text.Length - i)));
+                p.Report(i, text.Length, $"Writing {Path.GetFileName(path)}");
+            }
+            progress.Report((1.0, $"Writing {Path.GetFileName(path)}"));
+        }
+
+        // ═════════════════════════════════════════════════════════
+        //  Progress UI
+        // ═════════════════════════════════════════════════════════
+
+        private static void BeginButtonProgress(Button b, string label)
+        {
+            ButtonProgressAssist.SetValue(b, 0);
+            ButtonProgressAssist.SetIsIndicatorVisible(b, true);
+            b.Content = label;
+        }
+
+        private void ShowButtonProgress(Button b, double fraction, string status, string label)
+        {
+            double pct = Math.Clamp(fraction, 0, 1) * 100;
+            ButtonProgressAssist.SetValue(b, pct);
+            b.Content = $"{label} · {pct:0}%";
+            GcodeStatusText.Text = status;
+        }
+
+        private static void EndButtonProgress(Button b, string label)
+        {
+            ButtonProgressAssist.SetIsIndicatorVisible(b, false);
+            ButtonProgressAssist.SetValue(b, 0);
+            b.Content = label;
+        }
+
+        private void SetGcodeStatus(string text) => GcodeStatusText.Text = text;
+
+        // Maps step progress (done / total) into a slice of the overall bar and limits
+        // reports to ~20 per second, so the UI thread isn't flooded
+        private sealed class ThrottledProgress
+        {
+            private readonly IProgress<(double, string)> inner;
+            private readonly double from, to;
+            private readonly Stopwatch clock = Stopwatch.StartNew();
+            private long lastMs = -1000;
+
+            public ThrottledProgress(IProgress<(double, string)> inner, double from, double to)
+            {
+                this.inner = inner;
+                this.from = from;
+                this.to = to;
+            }
+
+            public void Report(int done, int total, string text)
+            {
+                long now = clock.ElapsedMilliseconds;
+                if (now - lastMs < 50) return;
+                lastMs = now;
+
+                double f = total <= 0 ? 0 : (double)done / total;
+                inner.Report((from + (to - from) * f, text));
+            }
+        }
+    }
+}
