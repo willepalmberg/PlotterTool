@@ -47,6 +47,12 @@
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="36" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style
@@ -303,8 +309,19 @@
                     Click="ShowGridCheckbox_Click"
                     IsChecked="True"
                     Style="{StaticResource ToolToggle}"
-                    ToolTip="Show grid">
-                    <materialIcons:MaterialIcon Kind="Grid" />
+                    ToolTip="Toggle grid">
+                    <materialIcons:MaterialIcon>
+                        <materialIcons:MaterialIcon.Style>
+                            <Style TargetType="materialIcons:MaterialIcon">
+                                <Setter Property="Kind" Value="GridOff" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+                                        <Setter Property="Kind" Value="Grid" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </materialIcons:MaterialIcon.Style>
+                    </materialIcons:MaterialIcon>
                 </ToggleButton>
                 <Button
                     Click="CenterViewPressed"
@@ -728,7 +745,6 @@
                                 Text="Not generated yet"
                                 TextWrapping="Wrap" />
 
-                            <!--  Statistics card, shown after generation  -->
                             <Border
                                 x:Name="GcodeStatsPanel"
                                 Margin="0,4,0,0"
@@ -776,7 +792,6 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <!--  Drawing vs travel share  -->
                                     <Grid Height="6" Margin="0,8,0,3">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition x:Name="DrawShareColumn" Width="*" />
@@ -799,32 +814,93 @@
                                 Margin="0,16,0,4"
                                 Style="{StaticResource GroupHeader}"
                                 Text="Preview" />
-                            <CheckBox
-                                x:Name="PreviewGcodeCheckbox"
-                                Click="PreviewGcodeCheckbox_Click"
-                                Content="Preview G-code"
-                                Style="{StaticResource SidebarCheck}" />
-                            <CheckBox
-                                x:Name="ShowDrawPaths"
-                                Margin="18,3,0,3"
-                                Click="UpdateGcodeVisualSetting_Click"
-                                Content="Show draw paths"
-                                IsChecked="True"
-                                Style="{StaticResource SidebarCheck}" />
-                            <CheckBox
-                                x:Name="ShowTravelPaths"
-                                Margin="18,3,0,3"
-                                Click="UpdateGcodeVisualSetting_Click"
-                                Content="Show travel paths"
-                                IsChecked="True"
-                                Style="{StaticResource SidebarCheck}" />
-                            <CheckBox
-                                x:Name="ShowPen"
-                                Margin="18,3,0,3"
-                                Click="UpdateGcodeVisualSetting_Click"
-                                Content="Show pen"
-                                IsChecked="True"
-                                Style="{StaticResource SidebarCheck}" />
+
+                            <Border
+                                Padding="10,8"
+                                Background="{DynamicResource MaterialDesignCardBackground}"
+                                BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <StackPanel>
+
+                                    <CheckBox
+                                        x:Name="PreviewGcodeCheckbox"
+                                        Click="PreviewGcodeCheckbox_Click"
+                                        FontWeight="SemiBold"
+                                        IsEnabled="{Binding IsEnabled, ElementName=ExportGcodeButton}"
+                                        Style="{StaticResource SidebarCheck}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialIcons:MaterialIcon
+                                                Width="18"
+                                                Height="18"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                Kind="EyeOutline" />
+                                            <TextBlock VerticalAlignment="Center" Text="Preview G-code" />
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <Border
+                                        Height="1"
+                                        Margin="0,6"
+                                        Background="{DynamicResource MaterialDesignDivider}" />
+
+                                    <StackPanel Margin="6,0,0,0" IsEnabled="{Binding IsChecked, ElementName=PreviewGcodeCheckbox}">
+
+                                        <CheckBox
+                                            x:Name="ShowDrawPaths"
+                                            Click="UpdateGcodeVisualSetting_Click"
+                                            IsChecked="True"
+                                            Style="{StaticResource SidebarCheck}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border
+                                                    Width="12"
+                                                    Height="4"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Background="{DynamicResource PrimaryHueMidBrush}"
+                                                    CornerRadius="2" />
+                                                <TextBlock VerticalAlignment="Center" Text="Show draw paths" />
+                                            </StackPanel>
+                                        </CheckBox>
+
+                                        <CheckBox
+                                            x:Name="ShowTravelPaths"
+                                            Click="UpdateGcodeVisualSetting_Click"
+                                            IsChecked="True"
+                                            Style="{StaticResource SidebarCheck}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border
+                                                    Width="12"
+                                                    Height="4"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Background="{DynamicResource SecondaryHueMidBrush}"
+                                                    CornerRadius="2" />
+                                                <TextBlock VerticalAlignment="Center" Text="Show travel paths" />
+                                            </StackPanel>
+                                        </CheckBox>
+
+                                        <CheckBox
+                                            x:Name="ShowPen"
+                                            Click="UpdateGcodeVisualSetting_Click"
+                                            IsChecked="True"
+                                            Style="{StaticResource SidebarCheck}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border
+                                                    Width="12"
+                                                    Height="4"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Background="{DynamicResource SecondaryHueMidBrush}"
+                                                    CornerRadius="2" />
+                                                <TextBlock VerticalAlignment="Center" Text="Show pen" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
                         </StackPanel>
                     </ScrollViewer>
