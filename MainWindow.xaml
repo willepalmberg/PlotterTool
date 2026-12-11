@@ -20,7 +20,6 @@
         <Style TargetType="materialIcons:MaterialIcon">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
-
         </Style>
 
         <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -43,13 +42,24 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="8,8"/>
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+        </Style>
 
+        <Style x:Key="PropCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}">
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
 
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+        </Style>
+
+        <!-- Plain heading for groups inside a tab (no expander) -->
+        <Style x:Key="GroupHeader" TargetType="TextBlock" BasedOn="{StaticResource SectionHeader}">
+            <Setter Property="Margin" Value="3,14,3,4"/>
         </Style>
 
         <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -66,7 +76,7 @@
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
             <Setter Property="Background" Value="#FFEF5350"/>
-            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#FFEF5350"/>
             <Setter Property="Margin" Value="0,3"/>
             <Setter Property="FontSize" Value="14"/>
@@ -78,22 +88,25 @@
             <Setter Property="Margin" Value="0,3"/>
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
         </Style>
-        
 
         <Style x:Key="StatusText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="12,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Opacity" Value="0.8"/>
-
         </Style>
-        
-        
 
         <Style x:Key="ToolbarDivider" TargetType="Border">
             <Setter Property="Width" Value="1"/>
             <Setter Property="Margin" Value="8,6"/>
             <Setter Property="Background" Value="{DynamicResource MaterialDesignDivider}"/>
+        </Style>
+
+        <!-- Icon above a small label, for the sidebar tab headers -->
+        <Style x:Key="TabHeaderText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
 
     </Window.Resources>
@@ -109,28 +122,28 @@
             <ColumnDefinition Width="300"/>
         </Grid.ColumnDefinitions>
 
+        <!-- ═══════════════════════ Toolbar ═══════════════════════ -->
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="6,4"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
 
                 <Button x:Name="OpenSettingsButton" Style="{StaticResource ToolButton}" Click="OpenSettingsClick"
-                    ToolTip="Open settings" IsEnabled="true">
+                        ToolTip="Open settings">
                     <materialIcons:MaterialIcon Kind="Settings"/>
                 </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}"/>
 
                 <Button x:Name="NewButton" Style="{StaticResource ToolButton}" Click="NewProject"
-                    ToolTip="New project (Ctrl+N)" IsEnabled="true">
+                        ToolTip="New project (Ctrl+N)">
                     <materialIcons:MaterialIcon Kind="FilePlus"/>
                 </Button>
-
                 <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" Click="SaveProject"
-                    ToolTip="Save project (Ctrl+S)" IsEnabled="true">
+                        ToolTip="Save project (Ctrl+S)">
                     <materialIcons:MaterialIcon Kind="ContentSave"/>
                 </Button>
                 <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" Click="LoadProject"
-                    ToolTip="Open project (Ctrl+O)" IsEnabled="true">
+                        ToolTip="Open project (Ctrl+O)">
                     <materialIcons:MaterialIcon Kind="Folder"/>
                 </Button>
 
@@ -193,9 +206,24 @@
                     </Button>
                 </StackPanel>
 
+                <Border Style="{StaticResource ToolbarDivider}"/>
+
+                <!-- View controls (moved from the sidebar) -->
+                <ToggleButton x:Name="ShowGridCheckbox" Style="{StaticResource ToolToggle}" IsChecked="True"
+                              Click="ShowGridCheckbox_Click" ToolTip="Show grid">
+                    <materialIcons:MaterialIcon Kind="Grid"/>
+                </ToggleButton>
+                <Button Style="{StaticResource ToolButton}" Click="CenterViewPressed" ToolTip="Center view">
+                    <materialIcons:MaterialIcon Kind="FitToScreenOutline"/>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ClearWorkspace" ToolTip="Clear workspace">
+                    <materialIcons:MaterialIcon Kind="DeleteSweepOutline"/>
+                </Button>
+
             </StackPanel>
         </Border>
 
+        <!-- ═══════════════════════ Canvas + G-code list ═══════════════════════ -->
         <Grid Grid.Row="1" Grid.Column="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="GcodeTextColumn" Width="0"/>
@@ -314,58 +342,80 @@
 
             </Grid>
         </Grid>
+
+        <!-- ═══════════════════════ Sidebar ═══════════════════════ -->
         <Border Grid.Row="1" Grid.Column="1"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1,0,0,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="10,6,10,10">
+            <TabControl x:Name="SidebarTabs" Style="{StaticResource MaterialDesignUniformTabControl}">
 
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="Properties" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
+                <!-- ─────────────── DESIGN ─────────────── -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel>
+                            <materialIcons:MaterialIcon Kind="VectorSquareEdit" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Design" Style="{StaticResource TabHeaderText}"/>
+                        </StackPanel>
+                    </TabItem.Header>
 
-                        <StackPanel x:Name="RectPanel" IsEnabled="False" Margin="0,4,0,0">
-                            <UniformGrid Columns="2">
-                                <TextBox x:Name="XText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="X" md:TextFieldAssist.SuffixText="mm"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
-                                <TextBox x:Name="YText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="Y" md:TextFieldAssist.SuffixText="mm"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10,6,10,10">
 
-                                <TextBox x:Name="WidthText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="Width" md:TextFieldAssist.SuffixText="mm"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
-                                <TextBox x:Name="HeightText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="Height" md:TextFieldAssist.SuffixText="mm"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                            <TextBlock x:Name="NoSelectionText" Text="Select a shape to edit it"
+                                       Style="{StaticResource StatusText}" Margin="3,24"
+                                       HorizontalAlignment="Center"/>
 
-                                <TextBox x:Name="RotationText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="Rotation" md:TextFieldAssist.SuffixText="°"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
-                                <TextBox x:Name="RadiusText" Style="{StaticResource PropBox}" Text="0"
-                                         md:HintAssist.Hint="Corner radius" md:TextFieldAssist.SuffixText="mm"
-                                         LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
-                            </UniformGrid>
+                            <StackPanel x:Name="RectPanel" Visibility="Collapsed">
 
-                            <Expander x:Name="TextPanel" IsExpanded="True" Margin="0,0,0,4" Visibility="Collapsed">
-                                <Expander.Header>
-                                    <TextBlock Text="Text" Style="{StaticResource SectionHeader}"/>
-                                </Expander.Header>
+                                <TextBlock Text="Properties" Style="{StaticResource GroupHeader}" Margin="3,6,3,4"/>
+                                <UniformGrid Columns="2">
+                                    <TextBox x:Name="XText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="X" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                    <TextBox x:Name="YText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="Y" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
 
-                                <StackPanel Margin="0,4,0,0">
+                                    <TextBox x:Name="WidthText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="Width" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                    <TextBox x:Name="HeightText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="Height" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+
+                                    <TextBox x:Name="RotationText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="Rotation" md:TextFieldAssist.SuffixText="°"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                    <TextBox x:Name="RadiusText" Style="{StaticResource PropBox}" Text="0"
+                                             md:HintAssist.Hint="Corner radius" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="Field_Commit" KeyDown="Field_KeyDown"/>
+                                </UniformGrid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <ToggleButton x:Name="LockAspectToggle" Style="{StaticResource ToolToggle}"
+                                                  ToolTip="Lock aspect ratio">
+                                        <materialIcons:MaterialIcon Kind="Link"/>
+                                    </ToggleButton>
+                                    <Button Style="{StaticResource ToolButton}" Click="CopySelected" ToolTip="Duplicate selected">
+                                        <materialIcons:MaterialIcon Kind="ContentCopy"/>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Click="DeleteSelected" ToolTip="Delete selected">
+                                        <materialIcons:MaterialIcon Kind="Trash"/>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Text (only shown for text objects) -->
+                                <StackPanel x:Name="TextPanel" Visibility="Collapsed">
+                                    <TextBlock Text="Text" Style="{StaticResource GroupHeader}"/>
+
                                     <TextBox x:Name="TextContent" Style="{StaticResource PropBox}"
-                                        md:HintAssist.Hint="Text"
-                                        AcceptsReturn="True" TextWrapping="Wrap"
-                                        MinHeight="60" VerticalScrollBarVisibility="Auto"
-                                        PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+                                             md:HintAssist.Hint="Text"
+                                             AcceptsReturn="True" TextWrapping="Wrap"
+                                             MinHeight="60" VerticalScrollBarVisibility="Auto"
+                                             PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
 
-                                    <ComboBox x:Name="FontFamilyBox"
-                                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                          Margin="3" FontSize="13" Padding="8,8" Foreground="{DynamicResource MaterialDesignBody}"
-
-                                          md:HintAssist.Hint="Font"
-                                          SelectionChanged="TextProps_Commit">
+                                    <ComboBox x:Name="FontFamilyBox" Style="{StaticResource PropCombo}"
+                                              md:HintAssist.Hint="Font"
+                                              SelectionChanged="TextProps_Commit">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15"/>
@@ -374,22 +424,17 @@
                                     </ComboBox>
 
                                     <TextBox x:Name="FontSizeText" Style="{StaticResource PropBox}"
-                                        md:HintAssist.Hint="Font size" md:TextFieldAssist.SuffixText="mm"
-                                        PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
+                                             md:HintAssist.Hint="Font size" md:TextFieldAssist.SuffixText="mm"
+                                             PreviewKeyDown="TextProps_KeyDown" LostFocus="TextProps_Commit"/>
                                 </StackPanel>
-                            </Expander>
 
-                            <Expander x:Name="FillPanel" IsExpanded="True" Margin="0,0,0,4">
-                                <Expander.Header>
-                                    <TextBlock Text="Fill" Style="{StaticResource SectionHeader}"/>
-                                </Expander.Header>
-                                <StackPanel Margin="0,4,0,0">
+                                <!-- Fill -->
+                                <StackPanel x:Name="FillPanel">
+                                    <TextBlock Text="Fill" Style="{StaticResource GroupHeader}"/>
 
                                     <!-- Order must match the FillMode enum: the code uses (int)Fill as the index -->
-                                    <ComboBox x:Name="FillModeBox" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                  Margin="3" FontSize="13" Padding="8,8" SelectedIndex="0"
-                  Foreground="{DynamicResource MaterialDesignBody}"
-                  md:HintAssist.Hint="Fill" SelectionChanged="FillProps_Changed">
+                                    <ComboBox x:Name="FillModeBox" Style="{StaticResource PropCombo}" SelectedIndex="0"
+                                              md:HintAssist.Hint="Fill" SelectionChanged="FillProps_Changed">
                                         <ComboBoxItem Content="None"/>
                                         <ComboBoxItem Content="Scanline"/>
                                         <ComboBoxItem Content="Crosshatch"/>
@@ -397,47 +442,135 @@
                                         <ComboBoxItem Content="Inset"/>
                                     </ComboBox>
 
-                                    <UniformGrid Columns="2">
-                                        <TextBox x:Name="FillSpacingText" Style="{StaticResource PropBox}"
-                     md:HintAssist.Hint="Spacing" md:TextFieldAssist.SuffixText="mm"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                        <TextBox x:Name="PenWidthText" Style="{StaticResource PropBox}"
-                     md:HintAssist.Hint="Pen width" md:TextFieldAssist.SuffixText="mm"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                        <TextBox x:Name="FillAngleText" Style="{StaticResource PropBox}"
-                     md:HintAssist.Hint="Angle" md:TextFieldAssist.SuffixText="°"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                        <TextBox x:Name="InsetCountText" Style="{StaticResource PropBox}"
-                     md:HintAssist.Hint="Rings"
-                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
-                                    </UniformGrid>
+                                    <!-- Hidden while Fill is None -->
+                                    <StackPanel x:Name="FillOptions">
+                                        <UniformGrid Columns="2">
+                                            <TextBox x:Name="FillSpacingText" Style="{StaticResource PropBox}"
+                                                     md:HintAssist.Hint="Spacing" md:TextFieldAssist.SuffixText="mm"
+                                                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
+                                            <TextBox x:Name="PenWidthText" Style="{StaticResource PropBox}"
+                                                     md:HintAssist.Hint="Pen width" md:TextFieldAssist.SuffixText="mm"
+                                                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
+                                            <TextBox x:Name="FillAngleText" Style="{StaticResource PropBox}"
+                                                     md:HintAssist.Hint="Angle" md:TextFieldAssist.SuffixText="°"
+                                                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
+                                            <TextBox x:Name="InsetCountText" Style="{StaticResource PropBox}"
+                                                     md:HintAssist.Hint="Rings"
+                                                     LostFocus="FillField_Commit" KeyDown="Field_KeyDown"/>
+                                        </UniformGrid>
 
-                                    <CheckBox x:Name="DrawOutlineCheck" Content="Draw outline" Style="{StaticResource SidebarCheck}"
-                  Margin="3" IsChecked="True" Click="FillProps_Changed"/>
+                                        <CheckBox x:Name="DrawOutlineCheck" Content="Draw outline"
+                                                  Style="{StaticResource SidebarCheck}" Margin="3"
+                                                  IsChecked="True" Click="FillProps_Changed"/>
+                                    </StackPanel>
                                 </StackPanel>
-                            </Expander>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <ToggleButton x:Name="LockAspectToggle" Style="{StaticResource ToolToggle}"
-                                              ToolTip="Lock aspect ratio">
-                                    <materialIcons:MaterialIcon Kind="Link"/>
-                                </ToggleButton>
-                                <Button Style="{StaticResource ToolButton}" Click="CopySelected" ToolTip="Duplicate selected">
-                                    <materialIcons:MaterialIcon Kind="ContentCopy"/>
-                                </Button>
-                                <Button Style="{StaticResource ToolButton}" Click="DeleteSelected" ToolTip="Delete selected">
-                                    <materialIcons:MaterialIcon Kind="Trash"/>
-                                </Button>
                             </StackPanel>
                         </StackPanel>
-                    </Expander>
+                    </ScrollViewer>
+                </TabItem>
 
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="Machine Settings" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
+                <!-- ─────────────── G-CODE ─────────────── -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel>
+                            <materialIcons:MaterialIcon Kind="FileCodeOutline" HorizontalAlignment="Center"/>
+                            <TextBlock Text="G-code" Style="{StaticResource TabHeaderText}"/>
+                        </StackPanel>
+                    </TabItem.Header>
 
-                        <StackPanel Margin="0,4,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="13,10,13,10">
+
+                            <Button x:Name="GenerateGcodeButton" Content="Generate G-code"
+                                    Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"
+                                    md:ButtonProgressAssist.Maximum="100"
+                                    md:ButtonProgressAssist.Value="0"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="False"/>
+                            <Button x:Name="ExportGcodeButton" Content="Export G-code"
+                                    Style="{StaticResource SidebarButton}" Click="ExportGcode_Clicked" IsEnabled="False"
+                                    md:ButtonProgressAssist.Maximum="100"
+                                    md:ButtonProgressAssist.Value="0"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="False"/>
+
+                            <TextBlock x:Name="GcodeStatusText" Text="Not generated yet"
+                                       Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
+
+                            <!-- Statistics card, shown after generation -->
+                            <Border x:Name="GcodeStatsPanel" Visibility="Collapsed" Margin="0,4,0,0" Padding="10,8"
+                                    CornerRadius="4" Background="{DynamicResource MaterialDesignCardBackground}"
+                                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                                <StackPanel>
+                                    <ItemsControl x:Name="GcodeStatsList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <materialIcons:MaterialIcon Kind="{Binding Icon}" Width="18" Height="18"
+                                                                                Margin="0,2,8,0" VerticalAlignment="Top"
+                                                                                Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Value}" FontSize="14" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource MaterialDesignBody}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Label}" FontSize="11"
+                                                                   Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Drawing vs travel share -->
+                                    <Grid Height="6" Margin="0,8,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition x:Name="DrawShareColumn" Width="*"/>
+                                            <ColumnDefinition x:Name="TravelShareColumn" Width="0"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="3,0,0,3"/>
+                                        <Border Grid.Column="1" Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="0,3,3,0"/>
+                                    </Grid>
+                                    <TextBlock x:Name="DrawShareText" FontSize="11"
+                                               Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Preview" Style="{StaticResource GroupHeader}" Margin="0,16,0,4"/>
+                            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview G-code" Style="{StaticResource SidebarCheck}"
+                                      Click="PreviewGcodeCheckbox_Click"/>
+                            <CheckBox x:Name="ShowDrawPaths" Content="Show draw paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowTravelPaths" Content="Show travel paths" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+                            <CheckBox x:Name="ShowPen" Content="Show pen" Style="{StaticResource SidebarCheck}"
+                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ─────────────── MACHINE ─────────────── -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel>
+                            <materialIcons:MaterialIcon Kind="Printer3d" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Machine" Style="{StaticResource TabHeaderText}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10,6,10,10">
+
+                            <!-- Bed -->
+                            <TextBlock Text="Bed" Style="{StaticResource GroupHeader}" Margin="3,6,3,4"/>
                             <UniformGrid Columns="2">
                                 <TextBox x:Name="BedWidth" Style="{StaticResource PropBox}" Text="200"
                                          md:HintAssist.Hint="Bed width" md:TextFieldAssist.SuffixText="mm"
@@ -453,7 +586,8 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock x:Name="OriginText" Text="Origin" FontSize="14" VerticalAlignment="Center" Style="{StaticResource SectionHeader}"/>
+                                <TextBlock x:Name="OriginText" Text="Origin" VerticalAlignment="Center"
+                                           Style="{StaticResource SectionHeader}" FontWeight="Normal"/>
 
                                 <Border Grid.Column="1" Width="64" Height="64"
                                         BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="3">
@@ -473,224 +607,136 @@
                                     </Grid>
                                 </Border>
                             </Grid>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="Viewport" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="3,4,3,0">
-                            <Button Content="Center view" Style="{StaticResource SidebarButton}" Click="CenterViewPressed"/>
-
-                            <CheckBox x:Name="ShowGridCheckbox" Content="Show grid" Style="{StaticResource SidebarCheck}"
-                                      Click="ShowGridCheckbox_Click" IsChecked="True"/>
-                            <CheckBox x:Name="PreviewGcodeCheckbox" Content="Preview G-code" Style="{StaticResource SidebarCheck}"
-                                      Click="PreviewGcodeCheckbox_Click"/>
-                            <CheckBox x:Name="ShowDrawPaths" Content="Show draw paths" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                            <CheckBox x:Name="ShowTravelPaths" Content="Show travel paths" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                            <CheckBox x:Name="ShowPen" Content="Show pen" Style="{StaticResource SidebarCheck}"
-                                      Click="UpdateGcodeVisualSetting_Click" IsChecked="True" Margin="18,3,0,3"/>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="G-code" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="3,4,3,0">
-                            <Button x:Name="GenerateGcodeButton" Content="Generate G-code"
-                                Style="{StaticResource PrimaryButton}" Click="GenerateGcode_Clicked"
-                                md:ButtonProgressAssist.Maximum="100"
-                                md:ButtonProgressAssist.Value="0"
-                                md:ButtonProgressAssist.IsIndicatorVisible="False"/>
-                            <Button x:Name="ExportGcodeButton" Content="Export G-code"
-                                Style="{StaticResource SidebarButton}" Click="ExportGcode_Clicked" IsEnabled="False"
-                                md:ButtonProgressAssist.Maximum="100"
-                                md:ButtonProgressAssist.Value="0"
-                                md:ButtonProgressAssist.IsIndicatorVisible="False"/>
-                            <TextBlock x:Name="GcodeStatusText" Text="Not generated yet"
-                                Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
-                            <Border x:Name="GcodeStatsPanel" Visibility="Collapsed" Margin="0,6,0,0" Padding="10,8"
-        CornerRadius="4" Background="{DynamicResource MaterialDesignCardBackground}"
-        BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
-                                <StackPanel>
-                                    <ItemsControl x:Name="GcodeStatsList">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <UniformGrid Columns="2"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,4">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialIcons:MaterialIcon Kind="{Binding Icon}" Width="18" Height="18"
-                                                    Margin="0,2,8,0" VerticalAlignment="Top"
-                                                    Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                                                    <StackPanel Grid.Column="1">
-                                                        <TextBlock Text="{Binding Value}" FontSize="14" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource MaterialDesignBody}"
-                                       TextTrimming="CharacterEllipsis"/>
-                                                        <TextBlock Text="{Binding Label}" FontSize="11"
-                                       Foreground="{DynamicResource MaterialDesignBodyLight}"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-
-                                    <!-- Drawing vs travel share -->
-                                    <Grid Height="6" Margin="0,8,0,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition x:Name="DrawShareColumn" Width="*"/>
-                                            <ColumnDefinition x:Name="TravelShareColumn" Width="0"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="3,0,0,3"/>
-                                        <Border Grid.Column="1" Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="0,3,3,0"/>
-                                    </Grid>
-                                    <TextBlock x:Name="DrawShareText" FontSize="11"
-                   Foreground="{DynamicResource MaterialDesignBodyLight}"/>
-                                </StackPanel>
-                            </Border>
-
-                        </StackPanel>
-                    </Expander>
-                    
-
-                    <Button Content="Clear workspace" Style="{StaticResource DangerButton}" Click="ClearWorkspace"
-                            Margin="3,14,3,0"/>
-
-                    <Expander IsExpanded="True" Margin="0,0,0,4">
-                        <Expander.Header>
-                            <TextBlock Text="Machine control" Style="{StaticResource SectionHeader}"/>
-                        </Expander.Header>
-
-                        <StackPanel Margin="3,4,3,0">
 
                             <!-- Connection -->
+                            <TextBlock Text="Connection" Style="{StaticResource GroupHeader}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="PortBox"
-      Style="{StaticResource MaterialDesignOutlinedComboBox}"
-      Margin="0,3,3,3" FontSize="13" Padding="8,8"
-      Foreground="{DynamicResource MaterialDesignBody}"
-      md:HintAssist.Hint="Port"
-      DropDownOpened="PortBox_DropDownOpened"/>
+                                <ComboBox x:Name="PortBox" Style="{StaticResource PropCombo}"
+                                          md:HintAssist.Hint="Port"
+                                          DropDownOpened="PortBox_DropDownOpened"/>
                                 <Button Grid.Column="1" Style="{StaticResource ToolButton}"
-    Click="RefreshPorts_Click" ToolTip="Refresh ports">
+                                        Click="RefreshPorts_Click" ToolTip="Refresh ports">
                                     <materialIcons:MaterialIcon Kind="Refresh"/>
                                 </Button>
                             </Grid>
 
-                            <ComboBox x:Name="BaudBox"
-  Style="{StaticResource MaterialDesignOutlinedComboBox}"
-  Margin="0,3" FontSize="13" Padding="8,8"
-  Foreground="{DynamicResource MaterialDesignBody}"
-  md:HintAssist.Hint="Baud rate"/>
+                            <ComboBox x:Name="BaudBox" Style="{StaticResource PropCombo}"
+                                      md:HintAssist.Hint="Baud rate"/>
 
                             <Button x:Name="ConnectButton" Content="Connect"
-Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
+                                    Style="{StaticResource PrimaryButton}" Margin="3,3" Click="Connect_Click"/>
 
                             <TextBlock x:Name="MachineStatusText" Text="Disconnected"
-   Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
+                                       Style="{StaticResource StatusText}" Margin="3,6" TextWrapping="Wrap"/>
 
                             <!-- Everything below is enabled only while connected -->
                             <StackPanel x:Name="MachinePanel" IsEnabled="False">
 
+                                <!-- Jog -->
+                                <TextBlock Text="Jog" Style="{StaticResource GroupHeader}"/>
                                 <UniformGrid Columns="2">
                                     <TextBox x:Name="JogStepText" Style="{StaticResource PropBox}"
-         md:HintAssist.Hint="Jog step" md:TextFieldAssist.SuffixText="mm"
-         LostFocus="MachineSetting_Changed"/>
+                                             md:HintAssist.Hint="Jog step" md:TextFieldAssist.SuffixText="mm"
+                                             LostFocus="MachineSetting_Changed"/>
                                     <TextBox x:Name="JogFeedText" Style="{StaticResource PropBox}"
-         md:HintAssist.Hint="Feed" md:TextFieldAssist.SuffixText="mm/min"
-         LostFocus="MachineSetting_Changed"/>
+                                             md:HintAssist.Hint="Feed" md:TextFieldAssist.SuffixText="mm/min"
+                                             LostFocus="MachineSetting_Changed"/>
                                 </UniformGrid>
 
-                                <UniformGrid Columns="3" HorizontalAlignment="Center" Margin="0,6,0,0">
-                                    <Border/>
-                                    <Button Style="{StaticResource ToolButton}" Tag="0,1" Click="Jog_Click" ToolTip="Jog Y+">
-                                        <materialIcons:MaterialIcon Kind="ArrowUp"/>
-                                    </Button>
-                                    <Border/>
-                                    <Button Style="{StaticResource ToolButton}" Tag="-1,0" Click="Jog_Click" ToolTip="Jog X-">
-                                        <materialIcons:MaterialIcon Kind="ArrowLeft"/>
-                                    </Button>
-                                    <Button Style="{StaticResource ToolButton}" Click="GoToZero_Click" ToolTip="Go to work zero">
-                                        <materialIcons:MaterialIcon Kind="Target"/>
-                                    </Button>
-                                    <Button Style="{StaticResource ToolButton}" Tag="1,0" Click="Jog_Click" ToolTip="Jog X+">
-                                        <materialIcons:MaterialIcon Kind="ArrowRight"/>
-                                    </Button>
-                                    <Border/>
-                                    <Button Style="{StaticResource ToolButton}" Tag="0,-1" Click="Jog_Click" ToolTip="Jog Y-">
-                                        <materialIcons:MaterialIcon Kind="ArrowDown"/>
-                                    </Button>
-                                    <Border/>
-                                </UniformGrid>
+                                <Grid HorizontalAlignment="Center" Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                                    <Button Style="{StaticResource ToolButton}" Click="Home_Click" ToolTip="Home ($H)">
-                                        <materialIcons:MaterialIcon Kind="Home"/>
-                                    </Button>
-                                    <Button Style="{StaticResource ToolButton}" Click="Unlock_Click" ToolTip="Unlock ($X)">
-                                        <materialIcons:MaterialIcon Kind="LockOpenVariant"/>
-                                    </Button>
-                                    <Button Style="{StaticResource ToolButton}" Click="SetZero_Click" ToolTip="Set current position as zero">
-                                        <materialIcons:MaterialIcon Kind="Crosshairs"/>
-                                    </Button>
-                                </StackPanel>
+                                    <UniformGrid Columns="3">
+                                        <Border/>
+                                        <Button Style="{StaticResource ToolButton}" Tag="0,1" Click="Jog_Click" ToolTip="Jog Y+">
+                                            <materialIcons:MaterialIcon Kind="ArrowUp"/>
+                                        </Button>
+                                        <Border/>
+                                        <Button Style="{StaticResource ToolButton}" Tag="-1,0" Click="Jog_Click" ToolTip="Jog X-">
+                                            <materialIcons:MaterialIcon Kind="ArrowLeft"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ToolButton}" Click="GoToZero_Click" ToolTip="Go to work zero">
+                                            <materialIcons:MaterialIcon Kind="Target"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ToolButton}" Tag="1,0" Click="Jog_Click" ToolTip="Jog X+">
+                                            <materialIcons:MaterialIcon Kind="ArrowRight"/>
+                                        </Button>
+                                        <Border/>
+                                        <Button Style="{StaticResource ToolButton}" Tag="0,-1" Click="Jog_Click" ToolTip="Jog Y-">
+                                            <materialIcons:MaterialIcon Kind="ArrowDown"/>
+                                        </Button>
+                                        <Border/>
+                                    </UniformGrid>
+
+                                    <!-- Home / unlock / zero next to the jog pad instead of below it -->
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource ToolButton}" Click="Home_Click" ToolTip="Home ($H)">
+                                            <materialIcons:MaterialIcon Kind="Home"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ToolButton}" Click="Unlock_Click" ToolTip="Unlock ($X)">
+                                            <materialIcons:MaterialIcon Kind="LockOpenVariant"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ToolButton}" Click="SetZero_Click" ToolTip="Set current position as zero">
+                                            <materialIcons:MaterialIcon Kind="Crosshairs"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
 
                                 <!-- Pen -->
-                                <UniformGrid Columns="2" Margin="0,8,0,0">
-                                    <TextBox x:Name="PenUpText" Style="{StaticResource PropBox}"
-         md:HintAssist.Hint="Pen up command" LostFocus="MachineSetting_Changed"/>
-                                    <TextBox x:Name="PenDownText" Style="{StaticResource PropBox}"
-         md:HintAssist.Hint="Pen down command" LostFocus="MachineSetting_Changed"/>
-                                </UniformGrid>
+                                <TextBlock Text="Pen" Style="{StaticResource GroupHeader}"/>
                                 <UniformGrid Columns="2">
-                                    <Button Content="Pen up" Style="{StaticResource SidebarButton}" Margin="3,3" Click="PenUp_Click"/>
-                                    <Button Content="Pen down" Style="{StaticResource SidebarButton}" Margin="3,3" Click="PenDown_Click"/>
+                                    <TextBox x:Name="PenUpText" Style="{StaticResource PropBox}"
+                                             md:HintAssist.Hint="Pen up command" LostFocus="MachineSetting_Changed"/>
+                                    <TextBox x:Name="PenDownText" Style="{StaticResource PropBox}"
+                                             md:HintAssist.Hint="Pen down command" LostFocus="MachineSetting_Changed"/>
+                                    <Button Content="Pen up" Style="{StaticResource SidebarButton}" Margin="3" Click="PenUp_Click"/>
+                                    <Button Content="Pen down" Style="{StaticResource SidebarButton}" Margin="3" Click="PenDown_Click"/>
                                 </UniformGrid>
 
                                 <!-- Run -->
+                                <TextBlock Text="Plot" Style="{StaticResource GroupHeader}"/>
                                 <Button x:Name="RunButton" Content="Send G-code to machine"
-    Style="{StaticResource PrimaryButton}" Margin="3,10,3,3" Click="RunGcode_Click"/>
+                                        Style="{StaticResource PrimaryButton}" Margin="3" Click="RunGcode_Click"/>
                                 <UniformGrid Columns="2">
                                     <Button x:Name="PauseResumeButton" Content="Pause"
-        Style="{StaticResource SidebarButton}" Margin="3,3" Click="PauseResume_Click"/>
+                                            Style="{StaticResource SidebarButton}" Margin="3" Click="PauseResume_Click"/>
                                     <Button Content="Stop" Style="{StaticResource DangerButton}"
-        Margin="3,3" Click="Stop_Click"/>
+                                            Margin="3" Click="Stop_Click"/>
                                 </UniformGrid>
                                 <ProgressBar x:Name="StreamProgress" Margin="3,6" Minimum="0" Maximum="1" Value="0"/>
 
                                 <!-- Console -->
-                                <TextBox x:Name="ConsoleLog" Style="{StaticResource PropBox}"
-     IsReadOnly="True" FontFamily="Consolas" FontSize="11" Height="130"
-     TextWrapping="NoWrap"
-     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-     md:HintAssist.Hint="Console"/>
-                                <TextBox x:Name="ConsoleInput" Style="{StaticResource PropBox}"
-     md:HintAssist.Hint="Send command (Enter)"
-     PreviewKeyDown="ConsoleInput_KeyDown"/>
+                                <Expander Margin="0,6,0,0" IsExpanded="False">
+                                    <Expander.Header>
+                                        <TextBlock Text="Console" Style="{StaticResource SectionHeader}"/>
+                                    </Expander.Header>
+                                    <StackPanel>
+                                        <TextBox x:Name="ConsoleLog" Style="{StaticResource PropBox}"
+                                                 IsReadOnly="True" FontFamily="Consolas" FontSize="11" Height="150"
+                                                 TextWrapping="NoWrap"
+                                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                                        <TextBox x:Name="ConsoleInput" Style="{StaticResource PropBox}"
+                                                 md:HintAssist.Hint="Send command (Enter)"
+                                                 PreviewKeyDown="ConsoleInput_KeyDown"/>
+                                    </StackPanel>
+                                </Expander>
+
                             </StackPanel>
                         </StackPanel>
-                    </Expander>
+                    </ScrollViewer>
+                </TabItem>
 
-                </StackPanel>
-            </ScrollViewer>
+            </TabControl>
         </Border>
 
+        <!-- ═══════════════════════ Status bar ═══════════════════════ -->
         <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="0,4"
                 BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal">
@@ -712,17 +758,17 @@ Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
                                 <Border x:Name="Chip" Background="{DynamicResource ChipBrush}"
-                CornerRadius="3" Margin="4,4,0,4">
+                                        CornerRadius="3" Margin="4,4,0,4">
                                     <TextBlock x:Name="KeyText" Text="{Binding Key}"
-                       Foreground="{DynamicResource ChipTextBrush}"
-                       Style="{StaticResource StatusText}" Margin="8,0"/>
+                                               Foreground="{DynamicResource ChipTextBrush}"
+                                               Style="{StaticResource StatusText}" Margin="8,0"/>
                                 </Border>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource StatusText}" Margin="5,0,10,0"/>
                             </StackPanel>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter TargetName="Chip" Property="Background" Value="DodgerBlue"/>
-                                    <Setter TargetName="KeyText" Property="Foreground" Value="White"/>
+                                    <Setter TargetName="Chip" Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <Setter TargetName="KeyText" Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsModifier}" Value="False">
                                     <Setter TargetName="Chip" Property="Background" Value="{DynamicResource ChipBrush}"/>
@@ -733,7 +779,6 @@ Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
                 </ItemsControl>
 
             </StackPanel>
-
         </Border>
     </Grid>
 </Window>
