@@ -48,8 +48,14 @@ namespace PlotterTool
 
         void RequestRedraw() => redrawRequested = true;
 
-        void OnRendering(object? sender, EventArgs e)
+        private void OnRendering(object? sender, EventArgs e)
         {
+            if (fillDeferred && !FillInteractionActive)
+            {
+                fillDeferred = false;
+                redrawRequested = true;
+            }
+
             if (!redrawRequested) return;
             redrawRequested = false;
             ShapeObjectLayer.InvalidateVisual();
