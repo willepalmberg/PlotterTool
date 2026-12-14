@@ -1,34 +1,39 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-	<TargetFramework>net10.0-windows</TargetFramework>
-	<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-	<Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-    <ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <StartupObject>PlotterTool.App</StartupObject>
-	<AssemblyVersion>2026.11.30.1</AssemblyVersion>
-    <FileVersion>2026.11.30.1</FileVersion>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<StartupObject>PlotterTool.App</StartupObject>
+		<Version>2026.12.14.2</Version>
+		<AssemblyVersion>2026.12.14.2</AssemblyVersion>
+		<FileVersion>2026.12.14.2</FileVersion>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="DarkNet" Version="2.3.0" />
-    <PackageReference Include="FluentDialogs.Wpf" Version="2.1.1" />
-    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.29648.1000-preview" />
-    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
-    <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
-    <PackageReference Include="SkiaSharp" Version="4.159.0" />
-    <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
-    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
-    <PackageReference Include="System.Management" Version="10.0.0" />
-    <Resource Include="Assets\PlotterToolLogo.png" />
-    <Resource Include="Assets\favicon.ico" />
-    <Resource Include="Assets\PlotterToolSplash.png" />
-  </ItemGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DarkNet" Version="2.3.0" />
+		<PackageReference Include="FluentDialogs.Wpf" Version="2.1.1" />
+		<PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+		<PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+		<PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
+		<PackageReference Include="System.IO.Ports" Version="10.0.0" />
+		<PackageReference Include="System.Management" Version="10.0.0" />
+		<Resource Include="Assets\PlotterToolLogo.png" />
+		<Resource Include="Assets\favicon.ico" />
+		<Resource Include="Assets\PlotterToolSplash.png" />
+	</ItemGroup>
 
 </Project>
