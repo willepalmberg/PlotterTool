@@ -952,6 +952,25 @@
                                     Style="{StaticResource PropBox}"
                                     Text="200" />
                             </UniformGrid>
+                            <TextBlock Style="{StaticResource GroupHeader}" Text="Speed" />
+                            <UniformGrid Columns="2">
+                                <TextBox
+                                    x:Name="DrawFeedText"
+                                    md:HintAssist.Hint="Draw speed"
+                                    md:TextFieldAssist.SuffixText="mm/min"
+                                    KeyDown="SpeedField_KeyDown"
+                                    LostFocus="Speed_Changed"
+                                    Style="{StaticResource PropBox}"
+                                    ToolTip="Speed while the pen is down" />
+                                <TextBox
+                                    x:Name="TravelFeedText"
+                                    md:HintAssist.Hint="Travel speed"
+                                    md:TextFieldAssist.SuffixText="mm/min"
+                                    KeyDown="SpeedField_KeyDown"
+                                    LostFocus="Speed_Changed"
+                                    Style="{StaticResource PropBox}"
+                                    ToolTip="Speed while moving with the pen up" />
+                            </UniformGrid>
 
                             <Grid Margin="3,8,3,0">
                                 <Grid.ColumnDefinitions>

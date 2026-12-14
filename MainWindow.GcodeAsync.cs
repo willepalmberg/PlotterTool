@@ -12,13 +12,14 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        CancellationTokenSource? generateCts;
-        bool exporting;
-        string generatedGcode = "";
+        private CancellationTokenSource? generateCts;
+        private bool exporting;
+        private string generatedGcode = "";
 
         // Everything the background thread needs, captured on the UI thread.
         // (BuildPlate and the text boxes are UI objects and can't be read from another thread.)
-        private sealed record GcodeContext(float PlateW, float PlateH, string Origin, string PenUp, string PenDown);
+        private sealed record GcodeContext(float PlateW, float PlateH, string Origin, string PenUp, string PenDown,
+            float FeedDraw, float FeedTravel);
 
         private sealed record GenerateResult(
             List<Toolpath> Toolpaths, List<List<SKPoint>> Points, string Gcode,
@@ -27,8 +28,9 @@ namespace PlotterTool
         // One tile in the statistics card
         public sealed record StatItem(PackIconKind Icon, string Value, string Label);
 
-        GcodeContext CaptureGcodeContext() =>
-            new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand);
+        private GcodeContext CaptureGcodeContext() =>
+            new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand,
+                feedDraw, feedTravel);
 
         // ═════════════════════════════════════════════════════════
         //  Generate
@@ -55,7 +57,7 @@ namespace PlotterTool
             // Snapshot: the user can keep editing while the background thread works.
             // The signature is taken now, so edits made meanwhile keep Export disabled.
             var shapes = ShapeObjects.Select(s => s.Clone()).ToList();
-            var signature = ComputeShapeSignature();
+            int signature = ComputeShapeSignature();
             var ctx = CaptureGcodeContext();
 
             var progress = new Progress<(double value, string text)>(p =>
@@ -83,7 +85,7 @@ namespace PlotterTool
                 PreviewGcodeCheckbox.IsChecked = true;
                 RequestRedraw();
 
-                ShowGcodeStats(result, sw.Elapsed);
+                ShowGcodeStats(result, ctx, sw.Elapsed);
                 SetGcodeStatus("Ready to export or send.");
             }
             catch (OperationCanceledException)
@@ -105,27 +107,24 @@ namespace PlotterTool
         }
 
         // Runs on a background thread: only static code and the snapshot, no UI access
-        static GenerateResult GenerateCore(List<ShapeObject> shapes, GcodeContext ctx,
+        private static GenerateResult GenerateCore(List<ShapeObject> shapes, GcodeContext ctx,
             IProgress<(double, string)> progress, CancellationToken ct)
         {
             // 0–50 %: outlines and fills
             var raw = new List<Toolpath>();
             var p1 = new ThrottledProgress(progress, 0.0, 0.5);
-
             for (int i = 0; i < shapes.Count; i++)
             {
                 ct.ThrowIfCancellationRequested();
                 p1.Report(i, shapes.Count, $"Tracing shape {i + 1} of {shapes.Count}");
 
                 var s = shapes[i];
-
                 if (s.DrawOutline || s.Fill == FillMode.None)
                     raw.AddRange(GetShapeToolpaths(s));
 
                 if (s.Fill != FillMode.None)
                 {
-                    var rings = s.Fill is FillMode.Concentric or FillMode.Inset;
-
+                    bool rings = s.Fill is FillMode.Concentric or FillMode.Inset;
                     foreach (var l in ShapeFill.GenerateFillPaths(s))
                         if (l.Count >= 2)
                             raw.Add(rings ? FitArcsToPolyline(l) : LinesToToolpath(l));
@@ -140,7 +139,7 @@ namespace PlotterTool
             var points = new List<List<SKPoint>>(optimized.Count);
             double drawMm = 0, travelMm = 0;
             float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
-            var pen = MachineZeroInWorld(ctx);
+            SKPoint pen = MachineZeroInWorld(ctx);
 
             for (int i = 0; i < optimized.Count; i++)
             {
@@ -151,39 +150,34 @@ namespace PlotterTool
                 points.Add(pts.ToList());
 
                 travelMm += SKPoint.Distance(pen, pts[0]);
-
                 for (int k = 1; k < pts.Length; k++)
                     drawMm += SKPoint.Distance(pts[k - 1], pts[k]);
-
                 foreach (var q in pts)
                 {
                     if (q.X < minX) minX = q.X; if (q.X > maxX) maxX = q.X;
                     if (q.Y < minY) minY = q.Y; if (q.Y > maxY) maxY = q.Y;
                 }
-
                 pen = pts[^1];
             }
 
             // 92–100 %: G-code text
-            var gcode = BuildGcode(optimized, ctx, new ThrottledProgress(progress, 0.92, 1.0), ct);
-            var lines = gcode.Count(c => c == '\n');
+            string gcode = BuildGcode(optimized, ctx, new ThrottledProgress(progress, 0.92, 1.0), ct);
+            int lines = gcode.Count(c => c == '\n');
 
             progress.Report((1.0, "Finishing…"));
             var bounds = points.Count > 0 ? new SKRect(minX, minY, maxX, maxY) : SKRect.Empty;
             return new GenerateResult(optimized, points, gcode, lines, drawMm, travelMm, bounds);
         }
 
-        static Toolpath LinesToToolpath(List<SKPoint> pts)
+        private static Toolpath LinesToToolpath(List<SKPoint> pts)
         {
             var tp = new Toolpath { Start = pts[0] };
-
             for (int i = 1; i < pts.Count; i++)
                 tp.Segments.Add(new ToolpathSegment { End = pts[i] });
-
             return tp;
         }
 
-        static SKPoint MachineZeroInWorld(GcodeContext ctx) => ctx.Origin switch
+        private static SKPoint MachineZeroInWorld(GcodeContext ctx) => ctx.Origin switch
         {
             "OriginTopRight" => new SKPoint(ctx.PlateW, 0),
             "OriginBottomLeft" => new SKPoint(0, ctx.PlateH),
@@ -191,12 +185,12 @@ namespace PlotterTool
             _ => new SKPoint(0, 0)
         };
 
-        static List<Toolpath> OptimizeToolpaths(List<Toolpath> paths,
+        private static List<Toolpath> OptimizeToolpaths(List<Toolpath> paths,
             ThrottledProgress? progress = null, CancellationToken ct = default)
         {
             var optimized = new List<Toolpath>();
             var remaining = paths.Where(p => p != null && p.Segments.Count > 0).ToList();
-            var total = remaining.Count;
+            int total = remaining.Count;
             if (total == 0) return optimized;
 
             optimized.Add(remaining[0]);
@@ -207,15 +201,15 @@ namespace PlotterTool
                 ct.ThrowIfCancellationRequested();
                 progress?.Report(optimized.Count, total, $"Optimizing travel: {optimized.Count:N0} / {total:N0} paths");
 
-                var currentEnd = optimized[^1].End;
-                var bestIndex = 0;
-                var bestReverse = false;
-                var bestDistance = float.PositiveInfinity;
+                SKPoint currentEnd = optimized[^1].End;
+                int bestIndex = 0;
+                bool bestReverse = false;
+                float bestDistance = float.PositiveInfinity;
 
                 for (int i = 0; i < remaining.Count; i++)
                 {
-                    var dStart = SKPoint.Distance(currentEnd, remaining[i].Start);
-                    var dEnd = SKPoint.Distance(currentEnd, remaining[i].End);
+                    float dStart = SKPoint.Distance(currentEnd, remaining[i].Start);
+                    float dEnd = SKPoint.Distance(currentEnd, remaining[i].End);
 
                     if (dStart < bestDistance) { bestDistance = dStart; bestIndex = i; bestReverse = false; }
                     if (dEnd < bestDistance) { bestDistance = dEnd; bestIndex = i; bestReverse = true; }
@@ -235,9 +229,9 @@ namespace PlotterTool
         // ═════════════════════════════════════════════════════════
 
         // Existing callers (FillGcodeList, MachineControl.GetGcodeLines) get the generated text
-        string BuildGcode() => generatedGcode;
+        private string BuildGcode() => generatedGcode;
 
-        static string BuildGcode(List<Toolpath> toolpaths, GcodeContext ctx,
+        private static string BuildGcode(List<Toolpath> toolpaths, GcodeContext ctx,
             ThrottledProgress? progress = null, CancellationToken ct = default)
         {
             var sb = new StringBuilder();
@@ -246,9 +240,9 @@ namespace PlotterTool
             sb.AppendLine(ctx.PenUp);
             sb.AppendLine();
 
-            var flipX = ctx.Origin is "OriginTopRight" or "OriginBottomRight";
-            var flipY = ctx.Origin is "OriginBottomLeft" or "OriginBottomRight";
-            var invertArcDir = flipX == flipY;
+            bool flipX = ctx.Origin is "OriginTopRight" or "OriginBottomRight";
+            bool flipY = ctx.Origin is "OriginBottomLeft" or "OriginBottomRight";
+            bool invertArcDir = flipX == flipY;
 
             SKPoint ToM(SKPoint p) => new(flipX ? ctx.PlateW - p.X : p.X, flipY ? ctx.PlateH - p.Y : p.Y);
 
@@ -261,35 +255,31 @@ namespace PlotterTool
                 if (tp == null || tp.Segments.Count == 0) continue;
 
                 var startM = ToM(tp.Start);
-                sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{FeedTravel}");
+                sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{F(ctx.FeedTravel)}");
                 sb.AppendLine(ctx.PenDown + " ; Pen Down");
 
-                var curM = startM;
-
+                SKPoint curM = startM;
                 foreach (var seg in tp.Segments)
                 {
                     var endM = ToM(seg.End);
 
                     if (!seg.IsArc)
                     {
-                        sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{FeedDraw}");
+                        sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{F(ctx.FeedDraw)}");
                     }
                     else
                     {
                         var centerM = ToM(seg.Center);
-                        var machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
-
+                        bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
                         sb.AppendLine($"{(machineCw ? "G02" : "G03")} X{F(endM.X)} Y{F(endM.Y)} " +
-                                      $"I{F(centerM.X - curM.X)} J{F(centerM.Y - curM.Y)} F{FeedDraw}");
+                                      $"I{F(centerM.X - curM.X)} J{F(centerM.Y - curM.Y)} F{F(ctx.FeedDraw)}");
                     }
-
                     curM = endM;
                 }
 
                 sb.AppendLine(ctx.PenUp + " ; Pen Up");
                 sb.AppendLine();
             }
-
             return sb.ToString();
         }
 
@@ -301,8 +291,7 @@ namespace PlotterTool
         {
             if (exporting || generateCts != null || generatedGcode.Length == 0) return;
 
-            var fallbackDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-
+            string fallbackDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
                 Title = "Export G-code",
@@ -314,16 +303,14 @@ namespace PlotterTool
                 InitialDirectory = !string.IsNullOrEmpty(_lastExportDir) && Directory.Exists(_lastExportDir)
                     ? _lastExportDir : fallbackDir
             };
-
             if (dialog.ShowDialog(this) != true) return;
 
-            var path = dialog.FileName;
-            var text = generatedGcode;
+            string path = dialog.FileName;
+            string text = generatedGcode;
 
             exporting = true;
             GenerateGcodeButton.IsEnabled = false;
             BeginButtonProgress(ExportGcodeButton, "Exporting");
-
             var progress = new Progress<(double value, string text)>(p =>
                 ShowButtonProgress(ExportGcodeButton, p.value, p.text, "Exporting"));
 
@@ -349,19 +336,17 @@ namespace PlotterTool
 
         // Written in chunks so large files can report progress. UTF-8 without BOM:
         // some senders choke on a BOM in front of the first G-code line.
-        static void WriteGcodeFile(string path, string text, IProgress<(double, string)> progress)
+        private static void WriteGcodeFile(string path, string text, IProgress<(double, string)> progress)
         {
             const int Chunk = 256 * 1024;
             var p = new ThrottledProgress(progress, 0, 1);
 
             using var w = new StreamWriter(path, false, new UTF8Encoding(false));
-
             for (int i = 0; i < text.Length; i += Chunk)
             {
                 w.Write(text.AsSpan(i, Math.Min(Chunk, text.Length - i)));
                 p.Report(i, text.Length, $"Writing {Path.GetFileName(path)}");
             }
-
             progress.Report((1.0, $"Writing {Path.GetFileName(path)}"));
         }
 
@@ -369,40 +354,40 @@ namespace PlotterTool
         //  Progress UI
         // ═════════════════════════════════════════════════════════
 
-        static void BeginButtonProgress(Button b, string label)
+        private static void BeginButtonProgress(Button b, string label)
         {
             ButtonProgressAssist.SetValue(b, 0);
             ButtonProgressAssist.SetIsIndicatorVisible(b, true);
             b.Content = label;
         }
 
-        void ShowButtonProgress(Button b, double fraction, string status, string label)
+        private void ShowButtonProgress(Button b, double fraction, string status, string label)
         {
-            var pct = Math.Clamp(fraction, 0, 1) * 100;
+            double pct = Math.Clamp(fraction, 0, 1) * 100;
             ButtonProgressAssist.SetValue(b, pct);
             b.Content = $"{label} · {pct:0}%";
             GcodeStatusText.Text = status;
         }
 
-        static void EndButtonProgress(Button b, string label)
+        private static void EndButtonProgress(Button b, string label)
         {
             ButtonProgressAssist.SetIsIndicatorVisible(b, false);
             ButtonProgressAssist.SetValue(b, 0);
             b.Content = label;
         }
 
-        void SetGcodeStatus(string text) => GcodeStatusText.Text = text;
+        private void SetGcodeStatus(string text) => GcodeStatusText.Text = text;
 
         // ═════════════════════════════════════════════════════════
         //  Statistics card
         // ═════════════════════════════════════════════════════════
 
-        void ShowGcodeStats(GenerateResult r, TimeSpan buildTime)
+        private void ShowGcodeStats(GenerateResult r, GcodeContext ctx, TimeSpan buildTime)
         {
             // Rough estimate: distance / feed. Acceleration and pen moves make the real time longer.
-            var est = TimeSpan.FromMinutes(r.DrawMm / FeedDraw + r.TravelMm / FeedTravel);
-            var total = r.DrawMm + r.TravelMm;
-            var drawShare = total > 0 ? r.DrawMm / total : 1;
+            var est = TimeSpan.FromMinutes(r.DrawMm / ctx.FeedDraw + r.TravelMm / ctx.FeedTravel);
+            double total = r.DrawMm + r.TravelMm;
+            double drawShare = total > 0 ? r.DrawMm / total : 1;
 
             GcodeStatsList.ItemsSource = new[]
             {
@@ -424,30 +409,30 @@ namespace PlotterTool
             GcodeStatsPanel.Visibility = Visibility.Visible;
         }
 
-        void HideGcodeStats() => GcodeStatsPanel.Visibility = Visibility.Collapsed;
+        private void HideGcodeStats() => GcodeStatsPanel.Visibility = Visibility.Collapsed;
 
-        static string FormatLength(double mm) =>
+        private static string FormatLength(double mm) =>
             mm >= 1000 ? $"{mm / 1000:0.00} m" : $"{mm:0} mm";
 
-        static string FormatDuration(TimeSpan t) =>
+        private static string FormatDuration(TimeSpan t) =>
             t.TotalMinutes < 1 ? $"{t.Seconds} s"
             : t.TotalHours < 1 ? $"{t.Minutes} min {t.Seconds:00} s"
             : $"{(int)t.TotalHours} h {t.Minutes:00} min";
 
         // G-code is plain ASCII, so characters = bytes
-        static string FormatBytes(long bytes) =>
+        private static string FormatBytes(long bytes) =>
             bytes < 1024 ? $"{bytes} B"
             : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0} KB"
             : $"{bytes / (1024.0 * 1024.0):0.0} MB";
 
         // Maps step progress (done / total) into a slice of the overall bar and limits
         // reports to ~20 per second, so the UI thread isn't flooded
-        sealed class ThrottledProgress
+        private sealed class ThrottledProgress
         {
-            readonly IProgress<(double, string)> inner;
-            readonly double from, to;
-            readonly Stopwatch clock = Stopwatch.StartNew();
-            long lastMs = -1000;
+            private readonly IProgress<(double, string)> inner;
+            private readonly double from, to;
+            private readonly Stopwatch clock = Stopwatch.StartNew();
+            private long lastMs = -1000;
 
             public ThrottledProgress(IProgress<(double, string)> inner, double from, double to)
             {
@@ -458,11 +443,11 @@ namespace PlotterTool
 
             public void Report(int done, int total, string text)
             {
-                var now = clock.ElapsedMilliseconds;
+                long now = clock.ElapsedMilliseconds;
                 if (now - lastMs < 50) return;
                 lastMs = now;
 
-                var f = total <= 0 ? 0 : (double)done / total;
+                double f = total <= 0 ? 0 : (double)done / total;
                 inner.Report((from + (to - from) * f, text));
             }
         }

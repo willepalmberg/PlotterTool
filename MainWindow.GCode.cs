@@ -101,8 +101,6 @@ namespace PlotterTool
     }
     public partial class MainWindow
     {
-        const int FeedDraw = 1500;
-        const int FeedTravel = 5000;
         const int GcodeHeaderLines = 4;
         static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -686,6 +684,8 @@ namespace PlotterTool
                 h.Add(s.DrawOutline);
                 h.Add(s.PenWidth);
                 h.Add(s.InsetCount);
+                h.Add(feedDraw);
+                h.Add(feedTravel);
 
                 if (s.isPath)
                     foreach (var c in s.ToSKContours())

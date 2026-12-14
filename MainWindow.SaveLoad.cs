@@ -25,6 +25,8 @@ namespace PlotterTool
             public float BedWidth { get; set; } = 200;
             public float BedHeight { get; set; } = 200;
             public string Origin { get; set; } = "OriginTopLeft";
+            public float DrawFeed { get; set; } = 1500;     // mm/min while drawing
+            public float TravelFeed { get; set; } = 5000;   // mm/min while moving with the pen up
             public List<ShapeObject> Shapes { get; set; } = new();
         }
 
@@ -63,6 +65,8 @@ namespace PlotterTool
             origin = "OriginTopLeft";
             if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
 
+            SetSpeeds(1500, 5000);
+
             ShapeObjects.Clear();
             EditorMode();
             UpdateExportButton();
@@ -100,6 +104,8 @@ namespace PlotterTool
                     BedWidth = (float)BuildPlate.Width,
                     BedHeight = (float)BuildPlate.Height,
                     Origin = origin,
+                    DrawFeed = feedDraw,
+                    TravelFeed = feedTravel,
                     Shapes = ShapeObjects
                 };
 
@@ -172,6 +178,8 @@ namespace PlotterTool
 
             origin = string.IsNullOrEmpty(saveFile.Origin) ? "OriginTopLeft" : saveFile.Origin;
             if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
+
+            SetSpeeds(saveFile.DrawFeed, saveFile.TravelFeed);
 
             ShapeObjects.Clear();
             ShapeObjects.AddRange(shapes);

@@ -40,6 +40,7 @@ namespace PlotterTool
             InitUndoRedo();
             InitHotKeys();
             InitMachineControl();
+            ShowSpeeds();
         }
 
         static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
