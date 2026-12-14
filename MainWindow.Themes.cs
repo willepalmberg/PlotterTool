@@ -13,7 +13,7 @@ namespace PlotterTool
         {
             ThemeService.Attach(this);
             AppSettings.Changed += OnSettingsChanged;
-            ThemeService.Apply(AppSettings.Current);   // raises Changed -> ApplyCanvasTheme
+            ThemeService.Apply(AppSettings.Current);
         }
 
         void OnSettingsChanged()

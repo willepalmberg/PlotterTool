@@ -24,7 +24,6 @@ namespace PlotterTool
             Style = SKPaintStyle.Stroke,
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round,
-            IsAntialias = true
         };
 
         bool FillInteractionActive => isResizing || isRotating || isDragging || isDraggingGroup;

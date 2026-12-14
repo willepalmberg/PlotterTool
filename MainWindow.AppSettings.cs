@@ -5,14 +5,12 @@ namespace PlotterTool
 {
     public class AppSettings
     {
-        public string Mode { get; set; } = "Dark";            // Light, Dark or System
+        public string Mode { get; set; } = "Dark";
         public string PrimaryColor { get; set; } = "#FF5722";
         public string SecondaryColor { get; set; } = "#03A9F4";
         public bool AntiAlias { get; set; } = true;
 
         public static AppSettings Current { get; private set; } = Load();
-
-        // Raised after any setting changes, so the canvas can redraw
         public static event Action? Changed;
         public static void RaiseChanged() => Changed?.Invoke();
 
@@ -27,7 +25,7 @@ namespace PlotterTool
                 if (File.Exists(FilePath))
                     return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
             }
-            catch { /* corrupt file: fall back to defaults */ }
+            catch {  }
 
             return new AppSettings();
         }
@@ -39,7 +37,7 @@ namespace PlotterTool
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
                 File.WriteAllText(FilePath, JsonSerializer.Serialize(this));
             }
-            catch { /* not worth interrupting the user over */ }
+            catch {  }
         }
 
         public static void ResetToDefaults() => Current = new AppSettings();

@@ -17,7 +17,6 @@ namespace PlotterTool
         {
             Color = SKColors.Red,
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true,
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
@@ -26,20 +25,17 @@ namespace PlotterTool
             Color = new SKColor(0x5A, 0x5A, 0x5A),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 0,
-            IsAntialias = false
         };
         readonly SKPaint gridMajorPaint = new()
         {
             Color = new SKColor(0xBF, 0xBF, 0xBF),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 0,
-            IsAntialias = false
         };
         readonly SKPaint bedBorderPaint = new()
         {
             Color = new SKColor(0x50, 0x50, 0x50),
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true
         };
 
         readonly SKPaint fill = new()
@@ -52,28 +48,22 @@ namespace PlotterTool
         {
             Style = SKPaintStyle.Stroke,
             Color = SKColors.DodgerBlue,
-
-            IsAntialias = true
         };
 
         readonly SKPaint dash = new()
         {
             Color = SKColors.DodgerBlue,
             Style = SKPaintStyle.Stroke,
-
-            IsAntialias = true
         };
 
         readonly SKPaint paint = new()
         {
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true,
         };
         readonly SKPaint handleFillPaint = new()
         {
             Color = SKColors.White,
             Style = SKPaintStyle.Fill,
-            IsAntialias = true
         };
 
         readonly SKPaint handleOutlinePaint = new()
@@ -81,35 +71,30 @@ namespace PlotterTool
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 1.5f,
-            IsAntialias = true
         };
 
         readonly SKPaint handleStemPaint = new()
         {
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true
         };
 
         readonly SKPaint originPaintX = new()
         {
             Color = SKColors.Red,
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true
         };
 
         readonly SKPaint originPaintY = new()
         {
             Color = SKColors.Green,
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true
         };
 
         readonly SKPaint originPaintCenter = new()
         {
             Color = SKColors.White,
             Style = SKPaintStyle.Fill,
-            IsAntialias = true
         };
 
         SKPath? gridMinorPath;
@@ -120,7 +105,6 @@ namespace PlotterTool
         {
             Color = SKColors.Blue,
             Style = SKPaintStyle.Stroke,
-            IsAntialias = true,
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
@@ -128,7 +112,6 @@ namespace PlotterTool
         {
             Color = SKColors.LightCyan,
             Style = SKPaintStyle.Fill,
-            IsAntialias = true,
             StrokeCap = SKStrokeCap.Round,
             StrokeJoin = SKStrokeJoin.Round
         };
@@ -147,6 +130,7 @@ namespace PlotterTool
         SKSurface? panSurface;
 
         SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
+        public bool antialiasing = true;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
         void ShapeObjectLayer_PaintSurface(
@@ -229,7 +213,6 @@ namespace PlotterTool
                         using var textPaint = new SKPaint
                         {
                             Color = isSel ? selectedColor : shapeColor,
-                            IsAntialias = true,
                         };
 
                         canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);
