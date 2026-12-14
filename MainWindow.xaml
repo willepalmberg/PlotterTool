@@ -4,9 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:PlotterTool"
-    xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:md="clr-namespace:MaterialDesignThemes.Wpf;assembly=MaterialDesignThemes.Wpf"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:skia="clr-namespace:SkiaSharp.Views.WPF;assembly=SkiaSharp.Views.WPF"
     Title="PlotterTool"
     Width="1920"
@@ -23,7 +22,7 @@
 
     <Window.Resources>
 
-        <Style TargetType="materialIcons:MaterialIcon">
+        <Style TargetType="md:PackIcon">
             <Setter Property="Width" Value="22" />
             <Setter Property="Height" Value="22" />
         </Style>
@@ -172,7 +171,7 @@
                     Click="OpenSettingsClick"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Open settings">
-                    <materialIcons:MaterialIcon Kind="Settings" />
+                    <md:PackIcon Kind="Settings" />
                 </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}" />
@@ -182,21 +181,21 @@
                     Click="NewProject"
                     Style="{StaticResource ToolButton}"
                     ToolTip="New project (Ctrl+N)">
-                    <materialIcons:MaterialIcon Kind="FilePlus" />
+                    <md:PackIcon Kind="FilePlus" />
                 </Button>
                 <Button
                     x:Name="SaveButton"
                     Click="SaveProject"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Save project (Ctrl+S)">
-                    <materialIcons:MaterialIcon Kind="ContentSave" />
+                    <md:PackIcon Kind="ContentSave" />
                 </Button>
                 <Button
                     x:Name="OpenButton"
                     Click="LoadProject"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Open project (Ctrl+O)">
-                    <materialIcons:MaterialIcon Kind="Folder" />
+                    <md:PackIcon Kind="Folder" />
                 </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}" />
@@ -207,7 +206,7 @@
                     IsEnabled="False"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Undo (Ctrl+Z)">
-                    <materialIcons:MaterialIcon Kind="Undo" />
+                    <md:PackIcon Kind="Undo" />
                 </Button>
                 <Button
                     x:Name="RedoButton"
@@ -215,14 +214,14 @@
                     IsEnabled="False"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Redo (Ctrl+Y)">
-                    <materialIcons:MaterialIcon Kind="Redo" />
+                    <md:PackIcon Kind="Redo" />
                 </Button>
                 <ToggleButton
                     Click="SnappingToggle"
                     IsChecked="True"
                     Style="{StaticResource ToolToggle}"
                     ToolTip="Toggle snapping">
-                    <materialIcons:MaterialIcon x:Name="ToggledIcon" Kind="MagnetOn" />
+                    <md:PackIcon x:Name="ToggledIcon" Kind="MagnetOn" />
                 </ToggleButton>
 
                 <Border Style="{StaticResource ToolbarDivider}" />
@@ -231,37 +230,37 @@
                     Click="AddRectangle_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Add rectangle">
-                    <materialIcons:MaterialIcon Kind="SquareOutline" />
+                    <md:PackIcon Kind="SquareOutline" />
                 </Button>
                 <Button
                     Click="AddRoundedRectangle_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Add rounded rectangle">
-                    <materialIcons:MaterialIcon Kind="SquareRoundedOutline" />
+                    <md:PackIcon Kind="SquareRoundedOutline" />
                 </Button>
                 <Button
                     Click="AddCircle_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Add circle">
-                    <materialIcons:MaterialIcon Kind="CircleOutline" />
+                    <md:PackIcon Kind="CircleOutline" />
                 </Button>
                 <Button
                     Click="AddTriangle_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Add triangle">
-                    <materialIcons:MaterialIcon Kind="TriangleOutline" />
+                    <md:PackIcon Kind="TriangleOutline" />
                 </Button>
                 <Button
                     Click="ImportImage_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Import image">
-                    <materialIcons:MaterialIcon Kind="ImageAdd" />
+                    <md:PackIcon Kind="ImageAdd" />
                 </Button>
                 <Button
                     Click="AddText_Click"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Add text">
-                    <materialIcons:MaterialIcon Kind="FormatTextBox" />
+                    <md:PackIcon Kind="FormatTextBox" />
                 </Button>
 
                 <Border Style="{StaticResource ToolbarDivider}" />
@@ -271,19 +270,19 @@
                         Click="Union"
                         Style="{StaticResource ToolButton}"
                         ToolTip="Union (merge selected shapes)">
-                        <materialIcons:MaterialIcon Kind="VectorUnion" />
+                        <md:PackIcon Kind="VectorUnion" />
                     </Button>
                     <Button
                         Click="Difference"
                         Style="{StaticResource ToolButton}"
                         ToolTip="Difference (subtract from first shape)">
-                        <materialIcons:MaterialIcon Kind="VectorDifference" />
+                        <md:PackIcon Kind="VectorDifference" />
                     </Button>
                     <Button
                         Click="Intersection"
                         Style="{StaticResource ToolButton}"
                         ToolTip="Intersection (keep overlap)">
-                        <materialIcons:MaterialIcon Kind="VectorIntersection" />
+                        <md:PackIcon Kind="VectorIntersection" />
                     </Button>
 
                     <Border Style="{StaticResource ToolbarDivider}" />
@@ -292,13 +291,13 @@
                         Click="FlipHorizontal"
                         Style="{StaticResource ToolButton}"
                         ToolTip="Flip horizontally">
-                        <materialIcons:MaterialIcon Kind="FlipHorizontal" />
+                        <md:PackIcon Kind="FlipHorizontal" />
                     </Button>
                     <Button
                         Click="FlipVertical"
                         Style="{StaticResource ToolButton}"
                         ToolTip="Flip vertically">
-                        <materialIcons:MaterialIcon Kind="FlipVertical" />
+                        <md:PackIcon Kind="FlipVertical" />
                     </Button>
                 </StackPanel>
 
@@ -310,9 +309,9 @@
                     IsChecked="True"
                     Style="{StaticResource ToolToggle}"
                     ToolTip="Toggle grid">
-                    <materialIcons:MaterialIcon>
-                        <materialIcons:MaterialIcon.Style>
-                            <Style TargetType="materialIcons:MaterialIcon">
+                    <md:PackIcon>
+                        <md:PackIcon.Style>
+                            <Style TargetType="md:PackIcon">
                                 <Setter Property="Kind" Value="GridOff" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
@@ -320,20 +319,20 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </materialIcons:MaterialIcon.Style>
-                    </materialIcons:MaterialIcon>
+                        </md:PackIcon.Style>
+                    </md:PackIcon>
                 </ToggleButton>
                 <Button
                     Click="CenterViewPressed"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Center view">
-                    <materialIcons:MaterialIcon Kind="FitToScreenOutline" />
+                    <md:PackIcon Kind="FitToScreenOutline" />
                 </Button>
                 <Button
                     Click="ClearWorkspace"
                     Style="{StaticResource ToolButton}"
                     ToolTip="Clear workspace">
-                    <materialIcons:MaterialIcon Kind="DeleteSweepOutline" />
+                    <md:PackIcon Kind="DeleteSweepOutline" />
                 </Button>
 
             </StackPanel>
@@ -466,7 +465,7 @@
                             Click="PreviousPoint_Click"
                             Style="{StaticResource ToolButton}"
                             ToolTip="Previous point">
-                            <materialIcons:MaterialIcon Kind="SkipPrevious" />
+                            <md:PackIcon Kind="SkipPrevious" />
                         </Button>
                         <Button
                             x:Name="PlayGcode"
@@ -474,7 +473,7 @@
                             Click="PlayGcode_Click"
                             Style="{StaticResource ToolButton}"
                             ToolTip="Play">
-                            <materialIcons:MaterialIcon Kind="Play" />
+                            <md:PackIcon Kind="Play" />
                         </Button>
                         <Button
                             x:Name="PauseGcode"
@@ -482,7 +481,7 @@
                             Click="PauseGcode_Click"
                             Style="{StaticResource ToolButton}"
                             ToolTip="Pause">
-                            <materialIcons:MaterialIcon Kind="Pause" />
+                            <md:PackIcon Kind="Pause" />
                         </Button>
                         <Button
                             x:Name="NextPoint"
@@ -490,7 +489,7 @@
                             Click="NextPoint_Click"
                             Style="{StaticResource ToolButton}"
                             ToolTip="Next point">
-                            <materialIcons:MaterialIcon Kind="SkipNext" />
+                            <md:PackIcon Kind="SkipNext" />
                         </Button>
 
                         <Slider
@@ -528,7 +527,7 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel>
-                            <materialIcons:MaterialIcon HorizontalAlignment="Center" Kind="VectorSquareEdit" />
+                            <md:PackIcon HorizontalAlignment="Center" Kind="VectorSquareEdit" />
                             <TextBlock Style="{StaticResource TabHeaderText}" Text="Design" />
                         </StackPanel>
                     </TabItem.Header>
@@ -607,19 +606,19 @@
                                         x:Name="LockAspectToggle"
                                         Style="{StaticResource ToolToggle}"
                                         ToolTip="Lock aspect ratio">
-                                        <materialIcons:MaterialIcon Kind="Link" />
+                                        <md:PackIcon Kind="Link" />
                                     </ToggleButton>
                                     <Button
                                         Click="CopySelected"
                                         Style="{StaticResource ToolButton}"
                                         ToolTip="Duplicate selected">
-                                        <materialIcons:MaterialIcon Kind="ContentCopy" />
+                                        <md:PackIcon Kind="ContentCopy" />
                                     </Button>
                                     <Button
                                         Click="DeleteSelected"
                                         Style="{StaticResource ToolButton}"
                                         ToolTip="Delete selected">
-                                        <materialIcons:MaterialIcon Kind="Trash" />
+                                        <md:PackIcon Kind="Trash" />
                                     </Button>
                                 </StackPanel>
 
@@ -726,7 +725,7 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel>
-                            <materialIcons:MaterialIcon HorizontalAlignment="Center" Kind="FileCodeOutline" />
+                            <md:PackIcon HorizontalAlignment="Center" Kind="FileCodeOutline" />
                             <TextBlock Style="{StaticResource TabHeaderText}" Text="G-code" />
                         </StackPanel>
                     </TabItem.Header>
@@ -782,7 +781,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <materialIcons:MaterialIcon
+                                                    <md:PackIcon
                                                         Width="18"
                                                         Height="18"
                                                         Margin="0,2,8,0"
@@ -844,7 +843,7 @@
                                         IsEnabled="{Binding IsEnabled, ElementName=ExportGcodeButton}"
                                         Style="{StaticResource SidebarCheck}">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialIcons:MaterialIcon
+                                            <md:PackIcon
                                                 Width="18"
                                                 Height="18"
                                                 Margin="0,0,6,0"
@@ -923,7 +922,7 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel>
-                            <materialIcons:MaterialIcon HorizontalAlignment="Center" Kind="Printer3d" />
+                            <md:PackIcon HorizontalAlignment="Center" Kind="Printer_3d" />
                             <TextBlock Style="{StaticResource TabHeaderText}" Text="Machine" />
                         </StackPanel>
                     </TabItem.Header>
@@ -1028,7 +1027,7 @@
                                     Click="RefreshPorts_Click"
                                     Style="{StaticResource ToolButton}"
                                     ToolTip="Refresh ports">
-                                    <materialIcons:MaterialIcon Kind="Refresh" />
+                                    <md:PackIcon Kind="Refresh" />
                                 </Button>
                             </Grid>
 
@@ -1082,7 +1081,7 @@
                                             Style="{StaticResource ToolButton}"
                                             Tag="0,1"
                                             ToolTip="Jog Y+">
-                                            <materialIcons:MaterialIcon Kind="ArrowUp" />
+                                            <md:PackIcon Kind="ArrowUp" />
                                         </Button>
                                         <Border />
                                         <Button
@@ -1090,20 +1089,20 @@
                                             Style="{StaticResource ToolButton}"
                                             Tag="-1,0"
                                             ToolTip="Jog X-">
-                                            <materialIcons:MaterialIcon Kind="ArrowLeft" />
+                                            <md:PackIcon Kind="ArrowLeft" />
                                         </Button>
                                         <Button
                                             Click="GoToZero_Click"
                                             Style="{StaticResource ToolButton}"
                                             ToolTip="Go to work zero">
-                                            <materialIcons:MaterialIcon Kind="Target" />
+                                            <md:PackIcon Kind="Target" />
                                         </Button>
                                         <Button
                                             Click="Jog_Click"
                                             Style="{StaticResource ToolButton}"
                                             Tag="1,0"
                                             ToolTip="Jog X+">
-                                            <materialIcons:MaterialIcon Kind="ArrowRight" />
+                                            <md:PackIcon Kind="ArrowRight" />
                                         </Button>
                                         <Border />
                                         <Button
@@ -1111,7 +1110,7 @@
                                             Style="{StaticResource ToolButton}"
                                             Tag="0,-1"
                                             ToolTip="Jog Y-">
-                                            <materialIcons:MaterialIcon Kind="ArrowDown" />
+                                            <md:PackIcon Kind="ArrowDown" />
                                         </Button>
                                         <Border />
                                     </UniformGrid>
@@ -1124,19 +1123,19 @@
                                             Click="Home_Click"
                                             Style="{StaticResource ToolButton}"
                                             ToolTip="Home ($H)">
-                                            <materialIcons:MaterialIcon Kind="Home" />
+                                            <md:PackIcon Kind="Home" />
                                         </Button>
                                         <Button
                                             Click="Unlock_Click"
                                             Style="{StaticResource ToolButton}"
                                             ToolTip="Unlock ($X)">
-                                            <materialIcons:MaterialIcon Kind="LockOpenVariant" />
+                                            <md:PackIcon Kind="LockOpenVariant" />
                                         </Button>
                                         <Button
                                             Click="SetZero_Click"
                                             Style="{StaticResource ToolButton}"
                                             ToolTip="Set current position as zero">
-                                            <materialIcons:MaterialIcon Kind="Crosshairs" />
+                                            <md:PackIcon Kind="Crosshairs" />
                                         </Button>
                                     </StackPanel>
                                 </Grid>

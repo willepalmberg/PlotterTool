@@ -1,4 +1,4 @@
-﻿using Material.Icons;
+﻿using MaterialDesignThemes.Wpf;
 using PlotterTool.Models;
 using SkiaSharp;
 using System.Globalization;
@@ -190,7 +190,7 @@ namespace PlotterTool
         void SnappingToggle(object sender, RoutedEventArgs e)
         {
             snappingEnabled = !snappingEnabled;
-            ToggledIcon.Kind = snappingEnabled ? MaterialIconKind.MagnetOn : MaterialIconKind.Magnet;
+            ToggledIcon.Kind = snappingEnabled ? PackIconKind.MagnetOn : PackIconKind.Magnet;
         }
 
         void ApplyGroup(TextBox box, float v)

@@ -1,5 +1,4 @@
-﻿using Material.Icons;
-using MaterialDesignThemes.Wpf;
+﻿using MaterialDesignThemes.Wpf;
 using PlotterTool.Models;
 using SkiaSharp;
 using System.Diagnostics;
@@ -26,7 +25,7 @@ namespace PlotterTool
             int LineCount, double DrawMm, double TravelMm, SKRect Bounds);
 
         // One tile in the statistics card
-        public sealed record StatItem(MaterialIconKind Icon, string Value, string Label);
+        public sealed record StatItem(PackIconKind Icon, string Value, string Label);
 
         GcodeContext CaptureGcodeContext() =>
             new((float)BuildPlate.Width, (float)BuildPlate.Height, origin, penUpCommand, penDownCommand);
@@ -407,14 +406,14 @@ namespace PlotterTool
 
             GcodeStatsList.ItemsSource = new[]
             {
-                new StatItem(MaterialIconKind.ClockOutline, FormatDuration(est), "Estimated time"),
-                new StatItem(MaterialIconKind.Ruler, $"{r.Bounds.Width:0.#} × {r.Bounds.Height:0.#} mm", "Drawing size"),
-                new StatItem(MaterialIconKind.Draw, FormatLength(r.DrawMm), "Drawn"),
-                new StatItem(MaterialIconKind.ArrowTopRight, FormatLength(r.TravelMm), "Travel"),
-                new StatItem(MaterialIconKind.PenOff, r.Toolpaths.Count.ToString("N0"), "Pen lifts"),
-                new StatItem(MaterialIconKind.FormatListNumbered, r.LineCount.ToString("N0"), "G-code lines"),
-                new StatItem(MaterialIconKind.FileOutline, FormatBytes(r.Gcode.Length), "File size"),
-                new StatItem(MaterialIconKind.TimerOutline, $"{buildTime.TotalSeconds:0.0} s", "Generated in"),
+                new StatItem(PackIconKind.ClockOutline, FormatDuration(est), "Estimated time"),
+                new StatItem(PackIconKind.Ruler, $"{r.Bounds.Width:0.#} × {r.Bounds.Height:0.#} mm", "Drawing size"),
+                new StatItem(PackIconKind.Draw, FormatLength(r.DrawMm), "Drawn"),
+                new StatItem(PackIconKind.ArrowTopRight, FormatLength(r.TravelMm), "Travel"),
+                new StatItem(PackIconKind.PenOff, r.Toolpaths.Count.ToString("N0"), "Pen lifts"),
+                new StatItem(PackIconKind.FormatListNumbered, r.LineCount.ToString("N0"), "G-code lines"),
+                new StatItem(PackIconKind.FileOutline, FormatBytes(r.Gcode.Length), "File size"),
+                new StatItem(PackIconKind.TimerOutline, $"{buildTime.TotalSeconds:0.0} s", "Generated in"),
             };
 
             // Bar showing how much of the pen's movement is drawing vs travelling
