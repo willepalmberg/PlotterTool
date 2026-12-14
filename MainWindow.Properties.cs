@@ -138,6 +138,8 @@ namespace PlotterTool
         {
             if (!IsLoaded || BuildPlate == null) return;
 
+            ClearGcodePreview();
+
             if (double.TryParse(BedWidth.Text, out double width) && width > 0)
             {
                 BuildPlate.Width = width;

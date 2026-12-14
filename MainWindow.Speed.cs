@@ -5,14 +5,12 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        // mm/min. Used for G0/G1/G2/G3 in the generated G-code and for the time estimate.
         float feedDraw = 1500;
         float feedTravel = 5000;
 
         const float MinFeed = 1f;
         const float MaxFeed = 100_000f;
 
-        // Sets both speeds and updates the text boxes (used by New / Load)
         void SetSpeeds(float draw, float travel)
         {
             feedDraw = ValidFeed(draw, 1500);
@@ -29,7 +27,6 @@ namespace PlotterTool
             TravelFeedText.Text = Fmt(feedTravel);
         }
 
-        // LostFocus and Enter: take over valid input, revert invalid input
         void Speed_Changed(object sender, RoutedEventArgs e)
         {
             bool changed = false;
@@ -50,6 +47,7 @@ namespace PlotterTool
             if (changed)
             {
                 UpdateExportButton();   // the G-code is now out of date: generate again
+                ClearGcodePreview();
                 SetDirty(true);
             }
         }
