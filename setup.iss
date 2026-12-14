@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "PlotterTool"
-#define MyAppVersion "2026.12.14.1"
+#define MyAppVersion "2026.12.14.2"
 #define MyAppPublisher "Wille Palmberg"
 #define MyAppURL "https://github.com/willepalmberg/PlotterTool"
 #define MyAppExeName "PlotterTool.exe"
@@ -34,9 +34,9 @@ DisableProgramGroupPage=yes
 ; Uncomment the following line to run in non administrative install mode (install for current user only).
 ;PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-OutputDir=..\Setup
-OutputBaseFilename=PlotterTool-Setup-{#MyAppVersion}
-SetupIconFile=..\Assets\favicon.ico
+OutputDir=Setup
+OutputBaseFilename=PlotterTool
+SetupIconFile=Assets\favicon.ico
 SolidCompression=yes
 WizardStyle=modern
 
@@ -47,7 +47,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\bin\Release\net10.0-windows\win-x64\publish\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "bin\Release\net10.0-windows\win-x64\publish\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files.
 
 [Icons]
