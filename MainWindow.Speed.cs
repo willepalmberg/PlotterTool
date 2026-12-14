@@ -46,7 +46,8 @@ namespace PlotterTool
 
             if (changed)
             {
-                UpdateExportButton();   // the G-code is now out of date: generate again
+                UpdateExportButton(); 
+
                 ClearGcodePreview();
                 SetDirty(true);
             }
