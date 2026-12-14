@@ -27,7 +27,7 @@ namespace PlotterTool.Models
         public float baseW = 1, baseH = 1;
         public List<List<PathPoint>> Holes = new();
         public FillMode Fill { get; set; } = FillMode.None;
-        public float FillSpacing { get; set; } = 1.0f;   // mm between lines
+        public float FillSpacing { get; set; } = 0.5f;   // mm between lines
         public float FillAngle { get; set; } = 0f;       // degrees (for Scanline)
         public bool DrawOutline { get; set; } = true;    // whether to keep the outer border
         public float PenWidth { get; set; } = 0.5f;   // mm, edge clearance and preview thickness
