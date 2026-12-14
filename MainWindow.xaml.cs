@@ -23,7 +23,6 @@ namespace PlotterTool
         // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
         // TODO: Antialiasing setting gör ingen effekt
-        // TODO: Formers properties panel laddar inte data
         // TODO: Concentric fill funkerar inte korrekt i former med hål förän man skalar eller flyttar formen
         // TODO: Det blir laggigt att flytta former om den har fill påslagen
 
