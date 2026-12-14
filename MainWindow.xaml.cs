@@ -12,19 +12,17 @@ namespace PlotterTool
     {
         // TODO: SVG Import/export.
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
-        // TODO: Gör så att man kan skala GUI element
+        // TODO: Gör så att man kan skala GUI element.
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
-        // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction
+        // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction.
         // TODO: Stöd för enlinjers-typsnitt (Hershey/stick fonts) så att text kan ritas i ett drag utan dubbla konturer.
         // TODO: Lager och pennbyten (M0-paus i G-code) för utskrifter med flera färger/pennor.
-        // TODO: Konfigurerbara hastigheter (FeedDraw/FeedTravel) samt fördröjning (dwell/G4) vid penna ner/upp för att undvika bläckfläckar.
         // TODO: Dry-run / "Frame"-funktion som kör runt yttermåtten med pennan uppe för att kontrollera pappersplacering.
         // TODO: Verktyg för att justera och centrera objekt (Align Left/Center/Right, centrera på bädden).
         // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
-        // TODO: Antialiasing setting gör ingen effekt
-        // TODO: Concentric fill funkerar inte korrekt i former med hål förän man skalar eller flyttar formen
-        // TODO: Det blir laggigt att flytta former om den har fill påslagen
+        // TODO: Cirklar innanför former med Difference fungerar inte.
+        // TODO: Concentric fill på en form med roundrect som hål genererar inte gcode korrekt
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); bool _closeConfirmed;
         bool _confirming;
