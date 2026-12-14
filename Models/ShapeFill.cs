@@ -49,11 +49,30 @@ namespace PlotterTool
             var result = new List<SKPoint[]>();
             var m = SKMatrix.CreateRotationDegrees(s.Rotation, s.Center.X, s.Center.Y);
 
+            static SKPoint[] CleanContour(IEnumerable<SKPoint> raw, SKMatrix mat)
+            {
+                var cleaned = new List<SKPoint>();
+                foreach (var p in raw)
+                {
+                    var wp = mat.MapPoint(p);
+                    if (cleaned.Count == 0 || SKPoint.DistanceSquared(cleaned[^1], wp) > 1e-8f)
+                        cleaned.Add(wp);
+                }
+
+                if (cleaned.Count > 1 && SKPoint.DistanceSquared(cleaned[0], cleaned[^1]) < 1e-8f)
+                    cleaned.RemoveAt(cleaned.Count - 1);
+
+                return cleaned.ToArray();
+            }
+
             if (s.isPath)
             {
                 foreach (var c in s.ToSKContours())
-                    if (c.Length >= 3)
-                        result.Add(c.Select(p => m.MapPoint(p)).ToArray());
+                {
+                    var pts = CleanContour(c, m);
+                    if (pts.Length >= 3)
+                        result.Add(pts);
+                }
             }
             else
             {
@@ -99,8 +118,9 @@ namespace PlotterTool
                         break;
                 }
 
-                if (pts.Count >= 3)
-                    result.Add(pts.Select(p => m.MapPoint(p)).ToArray());
+                var cleaned = CleanContour(pts, m);
+                if (cleaned.Length >= 3)
+                    result.Add(cleaned);
             }
 
             return result;
@@ -205,43 +225,84 @@ namespace PlotterTool
         }
 
         // --- CONCENTRIC / INSET FILL ---
-        // Ring i is the shape minus a stroke of width 2*d around its edges (holes included).
-        // Concentric keeps going until the shape is full; Inset stops after maxRings.
+        // Iteratively erodes the remaining region inward: first by pen/2, then by spacing each step.
         static List<List<SKPoint>> GenerateConcentric(List<SKPoint[]> contours, float spacing, float pen, int maxRings)
         {
             var result = new List<List<SKPoint>>();
 
-            using var basePath = new SKPath { FillType = SKPathFillType.EvenOdd };
-
+            using var rawBase = new SKPath { FillType = SKPathFillType.EvenOdd };
             foreach (var c in contours)
-                basePath.AddPoly(c, true);
+                rawBase.AddPoly(c, true);
+
+            SKPath current = rawBase.Simplify() ?? new SKPath(rawBase);
+
+            try
+            {
+                int limit = Math.Min(maxRings, MaxLines);
+                for (int iter = 0; iter < limit; iter++)
+                {
+                    float step = iter == 0 ? pen / 2f : spacing;
+                    SKPath? next = ErodePath(current, step);
+                    if (next == null || next.IsEmpty)
+                    {
+                        next?.Dispose();
+                        break;
+                    }
+
+                    var rings = ExtractClosedPolys(next);
+                    if (rings.Count == 0)
+                    {
+                        next.Dispose();
+                        break;
+                    }
+
+                    result.AddRange(rings);
+                    current.Dispose();
+                    current = next;
+                }
+            }
+            finally
+            {
+                current.Dispose();
+            }
+
+            return result;
+        }
+
+        static SKPath? ErodePath(SKPath source, float distance)
+        {
+            if (distance <= 1e-4f)
+                return new SKPath(source);
 
             using var strokePaint = new SKPaint
             {
                 Style = SKPaintStyle.Stroke,
-                StrokeJoin = SKStrokeJoin.Miter,
-                StrokeMiter = 4f
+                StrokeWidth = distance * 2f,
+                StrokeJoin = SKStrokeJoin.Round,
+                StrokeCap = SKStrokeCap.Round
             };
 
-            for (int iter = 0; iter < Math.Min(maxRings, MaxLines); iter++)
+            using var rawBand = new SKPath();
+            if (!strokePaint.GetFillPath(source, rawBand) || rawBand.IsEmpty)
+                return null;
+
+            using var band = rawBand.Simplify() ?? new SKPath(rawBand);
+
+            var eroded = source.Op(band, SKPathOp.Difference);
+            if (eroded == null || eroded.IsEmpty)
             {
-                // First ring half a pen width in, so its ink touches the outline
-                var inset = pen / 2f + iter * spacing;
-                strokePaint.StrokeWidth = inset * 2f;
-
-                using var strokeBand = new SKPath();
-                if (!strokePaint.GetFillPath(basePath, strokeBand)) break;
-
-                using var eroded = basePath.Op(strokeBand, SKPathOp.Difference);
-                if (eroded == null || eroded.IsEmpty) break;
-
-                var rings = ExtractClosedPolys(eroded);
-                if (rings.Count == 0) break;
-
-                result.AddRange(rings);
+                eroded?.Dispose();
+                return null;
             }
 
-            return result;
+            var simplified = eroded.Simplify();
+            if (simplified != null)
+            {
+                eroded.Dispose();
+                return simplified;
+            }
+
+            return eroded;
         }
 
         static List<List<SKPoint>> ExtractClosedPolys(SKPath path)
@@ -250,12 +311,30 @@ namespace PlotterTool
             var polys = new List<List<SKPoint>>();
             List<SKPoint>? cur = null;
 
+            void AddPoint(SKPoint p)
+            {
+                if (cur == null) return;
+                if (cur.Count == 0 || SKPoint.DistanceSquared(cur[^1], p) > 1e-8f)
+                    cur.Add(p);
+            }
+
             void Finish()
             {
-                if (cur != null && cur.Count >= 3)
+                if (cur != null)
                 {
-                    cur.Add(cur[0]);
-                    polys.Add(cur);
+                    if (cur.Count > 1 && SKPoint.DistanceSquared(cur[0], cur[^1]) < 1e-8f)
+                        cur.RemoveAt(cur.Count - 1);
+
+                    if (cur.Count >= 3)
+                    {
+                        float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                        float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                        if (maxX - minX > 0.01f || maxY - minY > 0.01f)
+                        {
+                            cur.Add(cur[0]);
+                            polys.Add(cur);
+                        }
+                    }
                 }
 
                 cur = null;
@@ -275,7 +354,7 @@ namespace PlotterTool
                         break;
 
                     case SKPathVerb.Line:
-                        cur?.Add(pts[1]);
+                        AddPoint(pts[1]);
                         break;
 
                     case SKPathVerb.Quad:
@@ -283,7 +362,7 @@ namespace PlotterTool
                         {
                             float t = i / (float)Steps, u = 1 - t;
 
-                            cur?.Add(new SKPoint(
+                            AddPoint(new SKPoint(
                                 u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
                                 u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
                         }
@@ -299,7 +378,7 @@ namespace PlotterTool
                                 float t = i / (float)Steps, u = 1 - t;
                                 float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
 
-                                cur?.Add(new SKPoint(
+                                AddPoint(new SKPoint(
                                     (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
                                     (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
                             }
@@ -313,7 +392,7 @@ namespace PlotterTool
                             float t = i / (float)Steps, u = 1 - t;
                             float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
 
-                            cur?.Add(new SKPoint(
+                            AddPoint(new SKPoint(
                                 a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
                                 a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
                         }
