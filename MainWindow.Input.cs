@@ -691,8 +691,27 @@ namespace PlotterTool
             ShapeObjectLayer.CaptureMouse();
         }
 
-        void ClearWorkspace(object sender, EventArgs e)
+        async void ClearWorkspace(object sender, EventArgs e)
         {
+            if (ShapeObjects.Count == 0) return;
+
+            if (AppSettings.Current.ConfirmBeforeClear)
+            {
+                var result = await _dialogs.ShowAsync(new MessageBoxOptions
+                {
+                    Title = "Clear workspace",
+                    Message = "Are you sure you want to remove all shapes from the workspace?",
+                    Icon = MessageBoxIcon.Warning,
+                    CustomButtons =
+                    [
+                        new() { Text = "Clear",  Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
+                        new() { Text = "Cancel", Result = MessageBoxResult.Cancel, IsCancel = true },
+                    ]
+                });
+
+                if (result != MessageBoxResult.Yes) return;
+            }
+
             ShapeObjects.Clear();
             selectionHistory.Clear();
             selectedSet.Clear();
