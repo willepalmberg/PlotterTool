@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace PlotterTool
 {
-    public static class ShapeFill
+    public static partial class ShapeFill
     {
         // Keeps G-code size sane if someone sets a tiny spacing on a huge shape
         const int MaxLines = 4000;
@@ -34,6 +34,13 @@ namespace PlotterTool
                         .ToList(),
                     FillMode.Concentric => GenerateConcentric(contours, spacing, pen, MaxLines),
                     FillMode.Inset => GenerateConcentric(contours, spacing, pen, Math.Max(1, s.InsetCount)),
+                    FillMode.Triangles => GenerateScanlines(contours, spacing, s.FillAngle, pen)
+                        .Concat(GenerateScanlines(contours, spacing, s.FillAngle + 60f, pen))
+                        .Concat(GenerateScanlines(contours, spacing, s.FillAngle + 120f, pen))
+                        .ToList(),
+                    FillMode.Wave or FillMode.Zigzag or FillMode.Dots or FillMode.Stipple or
+                    FillMode.Honeycomb or FillMode.Spiral or FillMode.Radial or FillMode.Hilbert
+                        => GeneratePattern(s.Fill, contours, spacing, s.FillAngle, pen),
                     _ => new List<List<SKPoint>>()
                 };
             }
@@ -385,7 +392,7 @@ namespace PlotterTool
 
                             break;
                         }
-
+                        
                     case SKPathVerb.Cubic:
                         for (int i = 1; i <= Steps; i++)
                         {

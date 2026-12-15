@@ -674,6 +674,15 @@
                                         <ComboBoxItem Content="Crosshatch" />
                                         <ComboBoxItem Content="Concentric" />
                                         <ComboBoxItem Content="Inset" />
+                                        <ComboBoxItem Content="Triangles" />
+                                        <ComboBoxItem Content="Wave" />
+                                        <ComboBoxItem Content="Zigzag" />
+                                        <ComboBoxItem Content="Dots" />
+                                        <ComboBoxItem Content="Stripple" />
+                                        <ComboBoxItem Content="Honeycomb" />
+                                        <ComboBoxItem Content="Spiral" />
+                                        <ComboBoxItem Content="Radial" />
+                                        <ComboBoxItem Content="Hilbert" />
                                     </ComboBox>
 
                                     <StackPanel x:Name="FillOptions">

@@ -9,7 +9,16 @@ namespace PlotterTool.Models
         Scanline,
         Crosshatch,
         Concentric,
-        Inset
+        Inset,
+        Triangles, 
+        Wave, 
+        Zigzag, 
+        Dots, 
+        Stipple, 
+        Honeycomb, 
+        Spiral, 
+        Radial, 
+        Hilbert
     }
 
     public class ShapeObject
