@@ -1,5 +1,6 @@
 ﻿using FluentDialogs.Abstractions;
 using FluentDialogs.Enums;
+using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using System.Globalization;
 using System.Windows;
@@ -32,16 +33,27 @@ namespace PlotterTool
             InitializeComponent();
 
             CompositionTarget.Rendering += OnRendering;
+            AppSettings.Changed += ApplySettings;
             InitTheme();
 
             InitPlayback();
             InitUndoRedo();
             InitHotKeys();
             InitMachineControl();
+            ApplySettings();
             ShowSpeeds();
         }
 
         static string Fmt(float v) => v.ToString("0.##", CultureInfo.CurrentCulture);
+
+        void ApplySettings()
+        {
+            var s = AppSettings.Current;
+            Workspace.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(s.CanvasColor));
+            // Update SkiaSharp paints (AntiAlias, ShapeColor, SelectionColor, HandleSize) and redraw:
+            ShapeObjectLayer.InvalidateVisual();
+            ConfigureAutoSaveTimer(s.AutoSaveEnabled, s.AutoSaveIntervalMinutes);
+        }
 
         bool redrawRequested;
 
@@ -67,6 +79,11 @@ namespace PlotterTool
                 .Where(n => !n.Contains("Wingdings") && !n.Contains("Webdings") && !n.Contains("Symbol"))
                 .OrderBy(n => n)
                 .ToList();
+
+            ShowGridCheckbox.IsChecked = AppSettings.Current.ShowGridOnStart;
+
+            snappingEnabled = true;
+            ToggledIcon.Kind = PackIconKind.MagnetOn;
 
             CenterView();
         }

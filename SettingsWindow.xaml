@@ -4,11 +4,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:md="clr-namespace:MaterialDesignThemes.Wpf;assembly=MaterialDesignThemes.Wpf"
     Title="Settings"
-    Width="420"
+    Width="470"
+    Height="660"
     Background="{DynamicResource MaterialDesignPaper}"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
-    SizeToContent="Height"
     Style="{StaticResource MaterialDesignWindow}"
     WindowStartupLocation="CenterOwner">
 
@@ -19,6 +19,62 @@
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
+        <Style
+            x:Key="GroupHeader"
+            BasedOn="{StaticResource SectionHeader}"
+            TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,24,0,0" />
+        </Style>
+
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style x:Key="SettingValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style
+            x:Key="PropBox"
+            BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
+            TargetType="TextBox">
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style
+            x:Key="PropCombo"
+            BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
+            TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style
+            x:Key="SettingCheck"
+            BasedOn="{StaticResource MaterialDesignCheckBox}"
+            TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style
+            x:Key="SettingSlider"
+            BasedOn="{StaticResource MaterialDesign3.MaterialDesignSlider}"
+            TargetType="Slider">
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+
         <DataTemplate x:Key="ColorItem">
             <StackPanel Orientation="Horizontal">
                 <Border
@@ -26,56 +82,327 @@
                     Height="16"
                     Margin="0,0,10,0"
                     Background="{Binding Brush}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
                     CornerRadius="8" />
                 <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
             </StackPanel>
         </DataTemplate>
     </Window.Resources>
 
-    <StackPanel Margin="20">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <TextBlock Style="{StaticResource SectionHeader}" Text="Appearance" />
+        <TabControl Style="{StaticResource MaterialDesignUniformTabControl}">
 
-        <ComboBox
-            x:Name="ModeBox"
-            Margin="0,10,0,0"
-            md:HintAssist.Hint="Mode"
-            SelectionChanged="Setting_Changed"
-            Style="{StaticResource MaterialDesignOutlinedComboBox}">
-            <ComboBoxItem Content="Light" Tag="Light" />
-            <ComboBoxItem Content="Dark" Tag="Dark" />
-            <ComboBoxItem Content="System (follow Windows)" Tag="System" />
-        </ComboBox>
+            <!--  ============================================================ APPEARANCE  -->
+            <TabItem Header="Appearance">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,8,20,16">
 
-        <ComboBox
-            x:Name="PrimaryBox"
-            Margin="0,10,0,0"
-            md:HintAssist.Hint="Primary color"
-            ItemTemplate="{StaticResource ColorItem}"
-            SelectionChanged="Setting_Changed"
-            Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                        <TextBlock
+                            Margin="0,12,0,0"
+                            Style="{StaticResource SectionHeader}"
+                            Text="Theme" />
 
-        <ComboBox
-            x:Name="SecondaryBox"
-            Margin="0,10,0,0"
-            md:HintAssist.Hint="Secondary color"
-            ItemTemplate="{StaticResource ColorItem}"
-            SelectionChanged="Setting_Changed"
-            Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                        <ComboBox
+                            x:Name="ModeBox"
+                            md:HintAssist.Hint="Mode"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}">
+                            <ComboBoxItem Content="Light" Tag="Light" />
+                            <ComboBoxItem Content="Dark" Tag="Dark" />
+                            <ComboBoxItem Content="System (follow Windows)" Tag="System" />
+                        </ComboBox>
 
-        <TextBlock
-            Margin="0,24,0,0"
-            Style="{StaticResource SectionHeader}"
-            Text="Rendering" />
+                        <ComboBox
+                            x:Name="PrimaryBox"
+                            md:HintAssist.Hint="Primary color"
+                            ItemTemplate="{StaticResource ColorItem}"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
 
-        <CheckBox
-            x:Name="AntiAliasCheck"
-            Margin="0,10,0,0"
-            Click="Setting_Changed"
-            Content="Anti-aliasing"
-            Style="{StaticResource MaterialDesignCheckBox}" />
+                        <ComboBox
+                            x:Name="SecondaryBox"
+                            md:HintAssist.Hint="Secondary color"
+                            ItemTemplate="{StaticResource ColorItem}"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
 
-        <Grid Margin="0,28,0,0">
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Workspace colors" />
+
+                        <ComboBox
+                            x:Name="CanvasBox"
+                            md:HintAssist.Hint="Canvas background"
+                            ItemTemplate="{StaticResource ColorItem}"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <ComboBox
+                            x:Name="ShapeColorBox"
+                            md:HintAssist.Hint="Shape color"
+                            ItemTemplate="{StaticResource ColorItem}"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <ComboBox
+                            x:Name="SelectionColorBox"
+                            md:HintAssist.Hint="Selection color"
+                            ItemTemplate="{StaticResource ColorItem}"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Rendering" />
+
+                        <CheckBox
+                            x:Name="AntiAliasCheck"
+                            Click="Setting_Changed"
+                            Content="Anti-aliasing"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <CheckBox
+                            x:Name="ShowGridCheck"
+                            Click="Setting_Changed"
+                            Content="Show grid when starting"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <DockPanel Margin="0,16,0,0" ToolTip="Size of the square handles used to resize a selected shape.">
+                            <TextBlock
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource SettingValue}"
+                                Text="{Binding Value, ElementName=HandleSlider, StringFormat='{}{0:0} px'}" />
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Handle size" />
+                        </DockPanel>
+                        <Slider
+                            x:Name="HandleSlider"
+                            IsSnapToTickEnabled="True"
+                            Maximum="16"
+                            Minimum="6"
+                            Style="{StaticResource SettingSlider}"
+                            TickFrequency="1"
+                            ValueChanged="Setting_Changed" />
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!--  ============================================================ EDITOR  -->
+            <TabItem Header="Editor">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,8,20,16">
+
+                        <TextBlock
+                            Margin="0,12,0,0"
+                            Style="{StaticResource SectionHeader}"
+                            Text="Snapping" />
+
+                        <CheckBox
+                            x:Name="SnapCheck"
+                            Click="Setting_Changed"
+                            Content="Snapping on by default"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <ComboBox
+                            x:Name="SnapBox"
+                            md:HintAssist.Hint="Snap distance"
+                            ItemStringFormat="{}{0} mm"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Navigation" />
+
+                        <DockPanel Margin="0,10,0,0" ToolTip="How fast the mouse wheel zooms the workspace.">
+                            <TextBlock
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource SettingValue}"
+                                Text="{Binding Value, ElementName=ZoomSlider, StringFormat='{}{0:0.0}×'}" />
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Zoom speed" />
+                        </DockPanel>
+                        <Slider
+                            x:Name="ZoomSlider"
+                            IsSnapToTickEnabled="True"
+                            Maximum="3"
+                            Minimum="0.5"
+                            Style="{StaticResource SettingSlider}"
+                            TickFrequency="0.1"
+                            ValueChanged="Setting_Changed" />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="History" />
+
+                        <DockPanel Margin="0,10,0,0" ToolTip="How many undo steps are kept in memory.">
+                            <TextBlock
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource SettingValue}"
+                                Text="{Binding Value, ElementName=UndoSlider, StringFormat='{}{0:0}'}" />
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="Undo steps" />
+                        </DockPanel>
+                        <Slider
+                            x:Name="UndoSlider"
+                            IsSnapToTickEnabled="True"
+                            Maximum="200"
+                            Minimum="10"
+                            Style="{StaticResource SettingSlider}"
+                            TickFrequency="10"
+                            ValueChanged="Setting_Changed" />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Safety" />
+
+                        <CheckBox
+                            x:Name="ConfirmClearCheck"
+                            Click="Setting_Changed"
+                            Content="Confirm before clearing the workspace"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <CheckBox
+                            x:Name="AutoSaveCheck"
+                            Click="Setting_Changed"
+                            Content="Autosave a recovery copy"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <ComboBox
+                            x:Name="AutoSaveBox"
+                            md:HintAssist.Hint="Autosave interval"
+                            IsEnabled="{Binding IsChecked, ElementName=AutoSaveCheck}"
+                            ItemStringFormat="{}{0} min"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!--  ============================================================ MACHINE  -->
+            <TabItem Header="Machine">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,8,20,16">
+
+                        <TextBlock
+                            Margin="0,12,0,0"
+                            Style="{StaticResource SectionHeader}"
+                            Text="Defaults for new projects" />
+
+                        <UniformGrid Columns="2">
+                            <TextBox
+                                x:Name="BedWidthText"
+                                Margin="0,10,5,0"
+                                md:HintAssist.Hint="Bed width"
+                                md:TextFieldAssist.SuffixText="mm"
+                                LostFocus="Setting_Changed"
+                                Style="{StaticResource PropBox}" />
+                            <TextBox
+                                x:Name="BedHeightText"
+                                Margin="5,10,0,0"
+                                md:HintAssist.Hint="Bed height"
+                                md:TextFieldAssist.SuffixText="mm"
+                                LostFocus="Setting_Changed"
+                                Style="{StaticResource PropBox}" />
+                            <TextBox
+                                x:Name="DrawFeedBox"
+                                Margin="0,10,5,0"
+                                md:HintAssist.Hint="Draw speed"
+                                md:TextFieldAssist.SuffixText="mm/min"
+                                LostFocus="Setting_Changed"
+                                Style="{StaticResource PropBox}" />
+                            <TextBox
+                                x:Name="TravelFeedBox"
+                                Margin="5,10,0,0"
+                                md:HintAssist.Hint="Travel speed"
+                                md:TextFieldAssist.SuffixText="mm/min"
+                                LostFocus="Setting_Changed"
+                                Style="{StaticResource PropBox}" />
+                        </UniformGrid>
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Connection" />
+
+                        <ComboBox
+                            x:Name="BaudDefaultBox"
+                            md:HintAssist.Hint="Default baud rate"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <CheckBox
+                            x:Name="AutoConnectCheck"
+                            Click="Setting_Changed"
+                            Content="Reconnect to the last used port on startup"
+                            Style="{StaticResource SettingCheck}" />
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!--  ============================================================ G-CODE  -->
+            <TabItem Header="G-code">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,8,20,16">
+
+                        <TextBlock
+                            Margin="0,12,0,0"
+                            Style="{StaticResource SectionHeader}"
+                            Text="Output" />
+
+                        <ComboBox
+                            x:Name="DecimalsBox"
+                            md:HintAssist.Hint="Decimal places"
+                            SelectionChanged="Setting_Changed"
+                            Style="{StaticResource PropCombo}" />
+
+                        <CheckBox
+                            x:Name="CommentsCheck"
+                            Click="Setting_Changed"
+                            Content="Include comments in G-code"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <CheckBox
+                            x:Name="OptimizeCheck"
+                            Click="Setting_Changed"
+                            Content="Optimize path order (less pen travel)"
+                            Style="{StaticResource SettingCheck}" />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Custom lines" />
+
+                        <TextBox
+                            x:Name="HeaderText"
+                            MinHeight="64"
+                            md:HintAssist.Hint="Added at the start"
+                            AcceptsReturn="True"
+                            FontFamily="Consolas"
+                            LostFocus="Setting_Changed"
+                            Style="{StaticResource PropBox}"
+                            TextWrapping="NoWrap"
+                            VerticalScrollBarVisibility="Auto" />
+
+                        <TextBox
+                            x:Name="FooterText"
+                            MinHeight="64"
+                            md:HintAssist.Hint="Added at the end"
+                            AcceptsReturn="True"
+                            FontFamily="Consolas"
+                            LostFocus="Setting_Changed"
+                            Style="{StaticResource PropBox}"
+                            TextWrapping="NoWrap"
+                            VerticalScrollBarVisibility="Auto" />
+
+                        <TextBlock Style="{StaticResource Hint}" Text="One command per line. These are added next to the lines the generator already writes." />
+
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="Image import" />
+
+                        <TextBox
+                            x:Name="ImportMarginText"
+                            md:HintAssist.Hint="Margin around imported images"
+                            md:TextFieldAssist.SuffixText="mm"
+                            LostFocus="Setting_Changed"
+                            Style="{StaticResource PropBox}" />
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+
+        <Grid Grid.Row="1" Margin="20,8,20,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -95,6 +422,5 @@
                 IsDefault="True"
                 Style="{StaticResource MaterialDesignRaisedButton}" />
         </Grid>
-
-    </StackPanel>
+    </Grid>
 </Window>
