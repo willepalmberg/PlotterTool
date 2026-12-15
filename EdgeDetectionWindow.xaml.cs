@@ -4,14 +4,27 @@ using PlotterTool.Models;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using Cv = OpenCvSharp;
 
 namespace PlotterTool
 {
     public partial class EdgeDetectionWindow : Window
     {
-        Cv.Mat? source;
+        // Method indices in MethodCombo (keep in sync with the XAML)
+        const int MCanny = 0, MSobel = 1, MAdaptiveMean = 2, MAdaptiveGauss = 3, MOtsu = 4;
+        const int MDog = 5;     // edge-like, goes through the same trace pipeline
+        const int MTonal = 6;   // vector methods: image -> paths directly
+        const int MHatch = 7;
+        const int MWave = 8;
+
+        // Longest image side we work with. Bigger images are scaled down, small ones up (max 2x).
+        const double MaxSide = 2400;
+
+        Cv.Mat? baseImage;   // loaded image at 100% resolution (capped to MaxSide)
+        Cv.Mat? source;      // baseImage scaled by the Resolution slider; this is what gets processed
         public int ImageWidth { get; private set; }
         public double TargetWidth { get; set; } = 200;
         public double TargetHeight { get; set; } = 200;
@@ -27,8 +40,6 @@ namespace PlotterTool
             ThemeService.Attach(this);
         }
 
-        // När LoadImage knappen klickas på öppnas en file explorer för att välja bild
-        // Ladda sedan in bilden
         void LoadImage_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new OpenFileDialog
@@ -37,13 +48,52 @@ namespace PlotterTool
             };
 
             if (dlg.ShowDialog() != true) return;
+            if (!LoadSource(dlg.FileName)) return;
+
+            Run();
+        }
+
+        // Shared by the file dialog and drag and drop
+        bool LoadSource(string path)
+        {
+            using var original = Cv.Cv2.ImRead(path, Cv.ImreadModes.Grayscale);
+            if (original.Empty()) return false;
+
+            var scale = Math.Min(2.0, MaxSide / Math.Max(original.Width, original.Height));
+            var next = new Cv.Mat();
+            Cv.Cv2.Resize(original, next, new Cv.Size(), scale, scale,
+                scale >= 1 ? Cv.InterpolationFlags.Cubic : Cv.InterpolationFlags.Area);
+
+            baseImage?.Dispose();
+            baseImage = next;
+
+            RebuildSource();
+            ResetView();
+            return true;
+        }
+
+        // Applies the Resolution slider (percent of the base image). Lower = faster processing,
+        // smoother lines and fewer points. Pixel-based settings are relative to this size.
+        void RebuildSource()
+        {
+            if (baseImage == null) return;
+
+            var f = ResolutionSlider.Value / 100.0;
+            var next = new Cv.Mat();
+
+            if (f >= 0.999) baseImage.CopyTo(next);
+            else Cv.Cv2.Resize(baseImage, next, new Cv.Size(), f, f, Cv.InterpolationFlags.Area);
 
             source?.Dispose();
-            using var original = Cv.Cv2.ImRead(dlg.FileName, Cv.ImreadModes.Grayscale);
-            source = new Cv.Mat();
-            Cv.Cv2.Resize(original, source, new Cv.Size(), 2, 2, Cv.InterpolationFlags.Cubic);
+            source = next;
             ImageWidth = source.Width;
+        }
 
+        void Resolution_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsLoaded || isResetting || baseImage == null) return;
+
+            RebuildSource();
             Run();
         }
 
@@ -58,8 +108,7 @@ namespace PlotterTool
                     new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1))
                     {
                         RepeatBehavior = RepeatBehavior.Forever
-                    }
-                );
+                    });
             }
             else
             {
@@ -67,9 +116,7 @@ namespace PlotterTool
             }
         }
 
-        void Setting_Changed(
-            object sender,
-            RoutedPropertyChangedEventArgs<double> e)
+        void Setting_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (!IsLoaded || isResetting) return;
             Run();
@@ -78,6 +125,12 @@ namespace PlotterTool
         void Option_Changed(object sender, RoutedEventArgs e)
         {
             if (!IsLoaded || isResetting) return;
+
+            // Manual thresholds are meaningless while auto is on
+            var manual = AutoCheck.IsChecked != true;
+            LowSlider.IsEnabled = manual;
+            HighSlider.IsEnabled = manual;
+
             Run();
         }
 
@@ -85,15 +138,16 @@ namespace PlotterTool
 
         private record Settings(
             int Blur, double Low, double High, double Epsilon, int MinLen, float JoinTol,
-            bool Skeleton, int Merge, bool ShowPoints, float Smooth, int Method, int BlockSize);
+            bool Skeleton, int Merge, bool ShowPoints, float Smooth, int Method, int BlockSize,
+            bool Enhance, bool Invert, bool Auto, double Sigma, double DogThresh,
+            int Levels, float Spacing, float Angle);
 
         private record Output(
             List<List<PathPoint>> Paths, Cv.Mat Canvas, int Removed);
 
         Task? running;
 
-        // Körs varje gång en inställning ändras
-        // Kör edge detection och processing samt visar en preview av linjerna och punkterna
+        // Runs every time a setting changes: detect/vectorize, refine, and draw a preview
         async void Run()
         {
             if (source == null || source.Empty()) return;
@@ -111,10 +165,15 @@ namespace PlotterTool
                 ShowPointsCheck.IsChecked == true,
                 (float)SmoothSlider.Value,
                 MethodCombo.SelectedIndex,
-                (int)BlockSizeSlider.Value); 
-;
+                (int)BlockSizeSlider.Value,
+                EnhanceCheck.IsChecked == true,
+                InvertCheck.IsChecked == true,
+                AutoCheck.IsChecked == true,
+                SigmaSlider.Value, DogThreshSlider.Value,
+                (int)LevelsSlider.Value, (float)SpacingSlider.Value, (float)AngleSlider.Value);
 
             var src = source.Clone();
+            int srcW = src.Width, srcH = src.Height;
 
             try
             {
@@ -135,7 +194,7 @@ namespace PlotterTool
                 Preview.Source = output.Canvas.ToBitmapSource();
                 output.Canvas.Dispose();
 
-                InfoText.Text = $"{Result.Count} paths, {Result.Sum(r => r.Count)} points" +
+                InfoText.Text = $"{srcW}×{srcH} px · {Result.Count} paths, {Result.Sum(r => r.Count)} points" +
                                 (output.Removed > 0 ? $" ({output.Removed} too short)" : "");
             }
             catch (OperationCanceledException)
@@ -152,7 +211,6 @@ namespace PlotterTool
             }
         }
 
-        // Kollar om en linje är en sluten form eller om den ska ha ändar
         static bool IsClosed(List<PathPoint> p, float tol = 2f)
         {
             if (p.Count < 3) return false;
@@ -160,17 +218,17 @@ namespace PlotterTool
             return MathF.Sqrt(dx * dx + dy * dy) <= tol;
         }
 
-        // Processing för att optimisera och finslipa linjerna
-        static (int rawLen, List<PathPoint> pts) Refine(List<PathPoint> p, Settings s)
+        // Smooths and simplifies one path. Generated straight lines and wave lines skip
+        // smoothing, since it would flatten the very shape they are drawn to have.
+        static List<PathPoint> Refine(List<PathPoint> p, Settings s, bool smoothing)
         {
             var closed = IsClosed(p);
-
             var work = new List<PathPoint>(p);
 
             if (closed && work.Count > 1 && work[0].X == work[^1].X && work[0].Y == work[^1].Y)
                 work.RemoveAt(work.Count - 1);
 
-            var smooth = Skeleton.Smooth(work, s.Smooth);
+            var smooth = smoothing ? Skeleton.Smooth(work, s.Smooth) : work;
 
             var simp = Cv.Cv2.ApproxPolyDP(
                 smooth.Select(q => new Cv.Point2f(q.X, q.Y)),
@@ -181,38 +239,59 @@ namespace PlotterTool
             if (closed && result.Count > 0)
                 result.Add(new PathPoint { X = result[0].X, Y = result[0].Y });
 
-            return (p.Count, result);
+            return result;
         }
 
-        // Körs när användaren byter detection-metod
+        static Visibility Vis(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+
         void Method_Changed(object sender, SelectionChangedEventArgs e)
         {
             if (!IsLoaded) return;
 
-            var method = MethodCombo.SelectedIndex;
+            var m = MethodCombo.SelectedIndex;
 
-            CannyPanel.Visibility = method == 0
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            CannyPanel.Visibility = Vis(m == MCanny);
+            BlockPanel.Visibility = Vis(m == MAdaptiveMean || m == MAdaptiveGauss);
+            DogPanel.Visibility = Vis(m == MDog);
+            LevelsPanel.Visibility = Vis(m == MTonal || m == MHatch);
+            LinePanel.Visibility = Vis(m == MHatch || m == MWave);
 
-            BlockPanel.Visibility = (method == 2 || method == 3)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            // Centerline tracing only makes sense for methods that produce an edge/ink mask
+            CenterlineExpander.IsEnabled = m <= MDog;
+
+            // DoG gives thick strokes, which look best thinned to centerlines
+            if (m == MDog)
+            {
+                isResetting = true;
+                SkeletonCheck.IsChecked = true;
+                isResetting = false;
+            }
 
             Run();
         }
 
-        // Återställer alla inställningar
         void Reset_Click(object sender, RoutedEventArgs e)
         {
             isResetting = true;
 
             MethodCombo.SelectedIndex = 0;
 
+            EnhanceCheck.IsChecked = true;
+            InvertCheck.IsChecked = false;
+            AutoCheck.IsChecked = false;
+            LowSlider.IsEnabled = true;
+            HighSlider.IsEnabled = true;
+
+            ResolutionSlider.Value = 100;
             BlurSlider.Value = 2;
             LowSlider.Value = 50;
             HighSlider.Value = 150;
             BlockSizeSlider.Value = 3;
+            SigmaSlider.Value = 1.2;
+            DogThreshSlider.Value = 6;
+            LevelsSlider.Value = 4;
+            SpacingSlider.Value = 10;
+            AngleSlider.Value = 45;
 
             SkeletonCheck.IsChecked = false;
             MergeSlider.Value = 2;
@@ -224,151 +303,352 @@ namespace PlotterTool
 
             ShowPointsCheck.IsChecked = true;
 
+            RebuildSource();
             isResetting = false;
 
             Run();
         }
 
-        // Hanterar bilder som dras in i fönstret
         void Window_Drop(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
 
             var files = (string[])e.Data.GetData(DataFormats.FileDrop);
-
             if (files.Length == 0) return;
 
             var file = files[0];
+            string[] extensions = { ".png", ".jpg", ".jpeg", ".bmp", ".webp" };
 
-            string[] extensions =
-            {
-                ".png", ".jpg", ".jpeg", ".bmp", ".webp"
-            };
-
-            if (!extensions.Contains(
-                System.IO.Path.GetExtension(file).ToLowerInvariant()))
+            if (!extensions.Contains(System.IO.Path.GetExtension(file).ToLowerInvariant()))
                 return;
 
-            source?.Dispose();
-
-            using var original = Cv.Cv2.ImRead(file, Cv.ImreadModes.Grayscale);
-
-            if (original.Empty()) return;
-
-            source = new Cv.Mat();
-
-            Cv.Cv2
-                .Resize(
-                original,
-                source,
-                new Cv.Size(),
-                2,
-                2,
-                Cv.InterpolationFlags.Cubic
-            );
-
-            ImageWidth = source.Width;
+            if (!LoadSource(file)) return;
 
             Run();
         }
 
-        // Huvud processing funktionen som sköter preprocessing av input bilden och edge detection
+        // ------------------------------------------------------------ preview zoom and pan
+        // viewZoom is relative to "fit to window" (1 = fit). The Image keeps Stretch=Uniform,
+        // and a Scale + Translate transform on top of it does the zooming and panning, so the
+        // view survives re-processing as long as the displayed aspect ratio stays the same.
+
+        const double MinZoom = 0.2, MaxZoom = 50;
+
+        double viewZoom = 1, viewX, viewY;
+        bool panning;
+        Point panStart;
+        double panStartX, panStartY;
+
+        void ApplyView()
+        {
+            PreviewScale.ScaleX = PreviewScale.ScaleY = viewZoom;
+            PreviewTranslate.X = viewX;
+            PreviewTranslate.Y = viewY;
+
+            // Show real pixels (not a blurry blow-up) when zoomed in far enough to inspect points
+            RenderOptions.SetBitmapScalingMode(Preview,
+                viewZoom > 2 ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+
+            ZoomText.Text = $"{viewZoom * 100:0}%";
+        }
+
+        void ResetView()
+        {
+            viewZoom = 1;
+            viewX = viewY = 0;
+            ApplyView();
+        }
+
+        // Zooms by factor while keeping the point under the cursor fixed
+        void ZoomAt(Point host, double factor)
+        {
+            var newZoom = Math.Clamp(viewZoom * factor, MinZoom, MaxZoom);
+            factor = newZoom / viewZoom;
+
+            // The image element sits inside the host at its margin offset
+            var hx = host.X - Preview.Margin.Left;
+            var hy = host.Y - Preview.Margin.Top;
+
+            viewX = hx - (hx - viewX) * factor;
+            viewY = hy - (hy - viewY) * factor;
+            viewZoom = newZoom;
+            ApplyView();
+        }
+
+        void PreviewHost_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            ZoomAt(e.GetPosition(PreviewHost), Math.Exp(e.Delta * 0.0012));
+            e.Handled = true;
+        }
+
+        void PreviewHost_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left && e.ChangedButton != MouseButton.Middle) return;
+
+            if (e.ClickCount == 2)
+            {
+                ResetView();
+                return;
+            }
+
+            panning = true;
+            panStart = e.GetPosition(PreviewHost);
+            panStartX = viewX;
+            panStartY = viewY;
+            PreviewHost.CaptureMouse();
+            PreviewHost.Cursor = Cursors.SizeAll;
+        }
+
+        void PreviewHost_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!panning) return;
+
+            var p = e.GetPosition(PreviewHost);
+            viewX = panStartX + p.X - panStart.X;
+            viewY = panStartY + p.Y - panStart.Y;
+            ApplyView();
+        }
+
+        void PreviewHost_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!panning) return;
+
+            panning = false;
+            PreviewHost.ReleaseMouseCapture();
+            PreviewHost.Cursor = null;
+        }
+
+        void ZoomFit_Click(object sender, RoutedEventArgs e) => ResetView();
+
+        // Zooms so one image pixel equals one screen pixel
+        void ZoomActual_Click(object sender, RoutedEventArgs e)
+        {
+            if (Preview.Source is not BitmapSource bs) return;
+
+            var fit = Math.Min(Preview.ActualWidth / bs.PixelWidth, Preview.ActualHeight / bs.PixelHeight);
+            if (fit <= 0) return;
+
+            var dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            var target = 1.0 / (fit * dpi);
+
+            var center = new Point(PreviewHost.ActualWidth / 2, PreviewHost.ActualHeight / 2);
+            ZoomAt(center, target / viewZoom);
+        }
+
+        // Invert, contrast, edge-preserving smoothing and blur, in that order
+        static Cv.Mat Prepare(Cv.Mat source, Settings s)
+        {
+            var work = new Cv.Mat();
+            if (s.Invert) Cv.Cv2.BitwiseNot(source, work);
+            else source.CopyTo(work);
+
+            if (s.Enhance)
+            {
+                // Local contrast, so faint lines and shadowed areas still register
+                using var clahe = Cv.Cv2.CreateCLAHE(2.0, new Cv.Size(8, 8));
+                var contrast = new Cv.Mat();
+                clahe.Apply(work, contrast);
+                work.Dispose();
+                work = contrast;
+
+                // Removes paper grain and JPEG noise but keeps real edges sharp
+                var smooth = new Cv.Mat();
+                Cv.Cv2.BilateralFilter(work, smooth, 5, 40, 5);
+                work.Dispose();
+                work = smooth;
+            }
+
+            if (s.Blur > 0)
+            {
+                var k = s.Blur * 2 + 1;
+                var blurred = new Cv.Mat();
+                Cv.Cv2.GaussianBlur(work, blurred, new Cv.Size(k, k), 0);
+                work.Dispose();
+                work = blurred;
+            }
+
+            return work;
+        }
+
+        // Produces a mask where ink/edges are 255 (methods 0-5)
+        static Cv.Mat DetectEdges(Cv.Mat gray, Settings s)
+        {
+            var edges = new Cv.Mat();
+
+            switch (s.Method)
+            {
+                case MCanny:
+                    {
+                        double lo = s.Low, hi = s.High;
+                        if (s.Auto)
+                        {
+                            // Otsu picks the threshold that best splits dark from light;
+                            // use it as the high Canny threshold and half of it as the low one
+                            using var tmp = new Cv.Mat();
+                            hi = Cv.Cv2.Threshold(gray, tmp, 0, 255,
+                                Cv.ThresholdTypes.Binary | Cv.ThresholdTypes.Otsu);
+                            lo = hi * 0.5;
+                        }
+
+                        // L2 gradient is more accurate than the default cheap approximation
+                        Cv.Cv2.Canny(gray, edges, lo, hi, 3, true);
+                        break;
+                    }
+
+                case MSobel:
+                    {
+                        using var gx = new Cv.Mat();
+                        using var gy = new Cv.Mat();
+                        using var mag = new Cv.Mat();
+                        using var mag8 = new Cv.Mat();
+
+                        Cv.Cv2.Sobel(gray, gx, Cv.MatType.CV_32F, 1, 0, ksize: 3);
+                        Cv.Cv2.Sobel(gray, gy, Cv.MatType.CV_32F, 0, 1, ksize: 3);
+                        Cv.Cv2.Magnitude(gx, gy, mag);
+                        Cv.Cv2.ConvertScaleAbs(mag, mag8);
+
+                        // The raw gradient is a gray image, not edges. Without this step
+                        // every faint gradient became a path.
+                        Cv.Cv2.Threshold(mag8, edges, 0, 255,
+                            Cv.ThresholdTypes.Binary | Cv.ThresholdTypes.Otsu);
+                        break;
+                    }
+
+                case MAdaptiveMean:
+                    // BinaryInv: dark strokes on light paper become 255
+                    Cv.Cv2.AdaptiveThreshold(gray, edges, 255,
+                        Cv.AdaptiveThresholdTypes.MeanC, Cv.ThresholdTypes.BinaryInv, s.BlockSize, 4);
+                    break;
+
+                case MAdaptiveGauss:
+                    Cv.Cv2.AdaptiveThreshold(gray, edges, 255,
+                        Cv.AdaptiveThresholdTypes.GaussianC, Cv.ThresholdTypes.BinaryInv, s.BlockSize, 4);
+                    break;
+
+                case MOtsu:
+                    Cv.Cv2.Threshold(gray, edges, 0, 255,
+                        Cv.ThresholdTypes.BinaryInv | Cv.ThresholdTypes.Otsu);
+                    break;
+
+                default: // MDog
+                    {
+                        // Difference of Gaussians: a narrow blur minus a wider one.
+                        // Thin dark features come out negative; everything below -threshold is ink.
+                        using var f = new Cv.Mat();
+                        using var narrow = new Cv.Mat();
+                        using var wide = new Cv.Mat();
+                        using var diff = new Cv.Mat();
+                        using var ink = new Cv.Mat();
+
+                        gray.ConvertTo(f, Cv.MatType.CV_32F);
+                        Cv.Cv2.GaussianBlur(f, narrow, new Cv.Size(0, 0), s.Sigma);
+                        Cv.Cv2.GaussianBlur(f, wide, new Cv.Size(0, 0), s.Sigma * 1.6);
+                        Cv.Cv2.Subtract(narrow, wide, diff);
+                        Cv.Cv2.Threshold(diff, ink, -s.DogThresh, 255, Cv.ThresholdTypes.BinaryInv);
+                        ink.ConvertTo(edges, Cv.MatType.CV_8U);
+                        break;
+                    }
+            }
+
+            return edges;
+        }
+
         static Output Process(Cv.Mat source, Settings s, CancellationToken ct)
         {
-            var k = s.Blur * 2 + 1;
-            using var blurred = new Cv.Mat();
-            Cv.Cv2.GaussianBlur(source, blurred, new Cv.Size(k, k), 0);
-            ct.ThrowIfCancellationRequested();
-
-            using var edges = new Cv.Mat();
-
-            if (s.Method == 0)
-                Cv.Cv2.Canny(blurred, edges, s.Low, s.High);
-            else if (s.Method == 1)
-            {
-                using var sobelx = new Cv.Mat();
-                using var sobely = new Cv.Mat();
-                using var magnetude = new Cv.Mat();
-
-                Cv.Cv2.Sobel(blurred, sobelx, Cv.MatType.CV_64FC1, 1, 0, ksize: 3);
-                Cv.Cv2.Sobel(blurred, sobely, Cv.MatType.CV_64FC1, 0, 1, ksize: 3);
-
-                Cv.Cv2.Magnitude(sobelx, sobely, magnetude);
-                Cv.Cv2.ConvertScaleAbs(magnetude, edges);
-            }
-            else if (s.Method == 2)
-                Cv.Cv2
-                    .AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.MeanC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
-
-            else if (s.Method == 3)
-                Cv.Cv2
-                    .AdaptiveThreshold(blurred, edges, 255, Cv.AdaptiveThresholdTypes.GaussianC, Cv.ThresholdTypes.Binary, s.BlockSize, 2);
-
-            else
-                Cv.Cv2.Threshold(blurred, edges, 0, 255, Cv.ThresholdTypes.Otsu);
-
+            using var gray = Prepare(source, s);
             ct.ThrowIfCancellationRequested();
 
             List<(int rawLen, List<PathPoint> pts)> candidates;
+            Cv.Mat? edges = null;
 
-            if (s.Skeleton)
+            try
             {
-                using var merged = s.Merge > 0 ? new Cv.Mat() : edges.Clone();
-
-                if (s.Merge > 0)
+                if (s.Method >= MTonal)
                 {
-                    using var kernel = Cv.Cv2.GetStructuringElement(
-                        Cv.MorphShapes.Ellipse, new Cv.Size(3, 3));
+                    // Vector methods: the image becomes paths directly, no edge map
+                    var generated = s.Method switch
+                    {
+                        MTonal => ImageVectorizer.TonalContours(gray, s.Levels),
+                        MHatch => ImageVectorizer.Hatch(gray, s.Levels, s.Spacing, s.Angle),
+                        _ => ImageVectorizer.Wave(gray, s.Spacing, s.Angle)
+                    };
+                    ct.ThrowIfCancellationRequested();
 
-                    Cv.Cv2.Dilate(edges, merged, kernel, iterations: s.Merge);
+                    var smooth = s.Method == MTonal;
+                    candidates = generated
+                        .Select(p => (rawLen: ImageVectorizer.Length(p), pts: Refine(p, s, smooth)))
+                        .ToList();
+                }
+                else
+                {
+                    edges = DetectEdges(gray, s);
+                    ct.ThrowIfCancellationRequested();
+
+                    if (s.Skeleton)
+                    {
+                        using var merged = s.Merge > 0 ? new Cv.Mat() : edges.Clone();
+
+                        if (s.Merge > 0)
+                        {
+                            using var kernel = Cv.Cv2.GetStructuringElement(
+                                Cv.MorphShapes.Ellipse, new Cv.Size(3, 3));
+
+                            Cv.Cv2.Dilate(edges, merged, kernel, iterations: s.Merge);
+                        }
+
+                        int w = merged.Width, h = merged.Height;
+                        merged.GetArray(out byte[] raw);
+
+                        var img = new byte[raw.Length];
+                        for (int i = 0; i < raw.Length; i++) img[i] = (byte)(raw[i] > 0 ? 1 : 0);
+
+                        Skeleton.Thin(img, w, h, ct);
+                        Skeleton.RemoveCorners(img, w, h);
+                        ct.ThrowIfCancellationRequested();
+
+                        candidates = Skeleton.JoinEnds(Skeleton.Trace(img, w, h), s.JoinTol)
+                            .Select(p => (rawLen: p.Count, pts: Refine(p, s, true)))
+                            .ToList();
+                    }
+                    else
+                    {
+                        Cv.Cv2.FindContours(edges, out Cv.Point[][] contours, out _,
+                            Cv.RetrievalModes.List, Cv.ContourApproximationModes.ApproxNone);
+
+                        var asPaths = contours
+                            .Select(c =>
+                            {
+                                var l = c.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList();
+                                if (l.Count > 1) l.Add(new PathPoint { X = l[0].X, Y = l[0].Y });
+                                return l;
+                            })
+                            .ToList();
+
+                        candidates = Skeleton.JoinEnds(asPaths, s.JoinTol)
+                            .Select(p => (rawLen: p.Count, pts: Refine(p, s, true)))
+                            .ToList();
+                    }
                 }
 
-                int w = merged.Width, h = merged.Height;
-                merged.GetArray(out byte[] raw);
-
-                var img = new byte[raw.Length];
-                for (int i = 0; i < raw.Length; i++) img[i] = (byte)(raw[i] > 0 ? 1 : 0);
-
-                Skeleton.Thin(img, w, h, ct);
-                Skeleton.RemoveCorners(img, w, h);
                 ct.ThrowIfCancellationRequested();
 
-                candidates = Skeleton.JoinEnds(Skeleton.Trace(img, w, h), s.JoinTol)
-                    .Select(p => Refine(p, s))
+                var kept = candidates
+                    .Where(c => c.rawLen >= s.MinLen)
+                    .Select(c => c.pts)
                     .ToList();
+
+                // Fewer pen lifts and shorter travel moves
+                kept = ImageVectorizer.Order(kept);
+
+                var canvas = DrawPreview(candidates, s, edges ?? gray);
+                return new Output(kept, canvas, candidates.Count - kept.Count);
             }
-            else
+            finally
             {
-                Cv.Cv2
-                    .FindContours(edges, out Cv.Point[][] contours, out _,
-                    Cv.RetrievalModes.List, Cv.ContourApproximationModes.ApproxNone);
-
-                var asPaths = contours
-                .Select(c =>
-                {
-                    var l = c.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList();
-                    if (l.Count > 1) l.Add(new PathPoint { X = l[0].X, Y = l[0].Y });
-                    return l;
-                })
-                .ToList();
-
-                candidates = Skeleton.JoinEnds(asPaths, s.JoinTol)
-                    .Select(p => Refine(p, s))
-                    .ToList();
+                edges?.Dispose();
             }
-
-            ct.ThrowIfCancellationRequested();
-
-            var kept = candidates
-                .Where(c => c.rawLen >= s.MinLen)
-                .Select(c => c.pts)
-                .ToList();
-
-            var canvas = DrawPreview(candidates, s, edges);
-            return new Output(kept, canvas, candidates.Count - kept.Count);
         }
 
-        // Skapar en preview bild baserat på edge detection bilden och de processade linjerna samt punkter
         static Cv.Mat DrawPreview(
             List<(int rawLen, List<PathPoint> pts)> candidates, Settings s, Cv.Mat background)
         {
@@ -392,7 +672,7 @@ namespace PlotterTool
         }
 
         static void DrawPath(Cv.Mat canvas, List<PathPoint> pts,
-                                     Cv.Scalar lineColor, Cv.Scalar? vertexColor)
+                             Cv.Scalar lineColor, Cv.Scalar? vertexColor)
         {
             var cvPts = pts.Select(p => new Cv.Point((int)MathF.Round(p.X), (int)MathF.Round(p.Y))).ToArray();
 
@@ -404,7 +684,6 @@ namespace PlotterTool
                     Cv.Cv2.Circle(canvas, p, 2, vc, -1);
         }
 
-        // Importerar alla linjer till huvudapplikationen och skalar ner till plattans storlek
         void Import_Click(object sender, RoutedEventArgs e)
         {
             if (Result.Count == 0)
@@ -423,12 +702,12 @@ namespace PlotterTool
         {
             cts?.Cancel();
             source?.Dispose();
+            baseImage?.Dispose();
             base.OnClosed(e);
         }
 
-        // Skalar alla linjer och punkter till bäddens storlek
         static List<List<PathPoint>> ScaleToBed(
-    List<List<PathPoint>> paths, double targetW, double targetH, double margin)
+            List<List<PathPoint>> paths, double targetW, double targetH, double margin)
         {
             var result = new List<List<PathPoint>>();
             if (paths == null || paths.Count == 0) return result;

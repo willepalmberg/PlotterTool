@@ -133,7 +133,45 @@
                                     <ComboBoxItem Content="Adaptive mean" />
                                     <ComboBoxItem Content="Adaptive Gaussian" />
                                     <ComboBoxItem Content="Otsu" />
+                                    <ComboBoxItem Content="Difference of Gaussians" />
+                                    <ComboBoxItem Content="Tonal contours (vector)" />
+                                    <ComboBoxItem Content="Hatching (vector)" />
+                                    <ComboBoxItem Content="Wavy lines (vector)" />
                                 </ComboBox>
+
+                                <DockPanel ToolTip="Scales the image down before processing. Lower is faster and gives smoother lines and fewer points. Pixel-based settings (blur, simplify, minimum length, line spacing) are relative to this size.">
+                                    <TextBlock
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource SettingValue}"
+                                        Text="{Binding Value, ElementName=ResolutionSlider, StringFormat='{}{0:0}%'}" />
+                                    <TextBlock Style="{StaticResource SettingLabel}" Text="Resolution" />
+                                </DockPanel>
+                                <Slider
+                                    x:Name="ResolutionSlider"
+                                    IsSnapToTickEnabled="True"
+                                    Maximum="100"
+                                    Minimum="10"
+                                    Style="{StaticResource SettingSlider}"
+                                    TickFrequency="5"
+                                    ValueChanged="Resolution_Changed"
+                                    Value="100" />
+
+
+                                <CheckBox
+                                    x:Name="EnhanceCheck"
+                                    Checked="Option_Changed"
+                                    Content="Enhance (contrast + denoise)"
+                                    IsChecked="True"
+                                    Style="{StaticResource SidebarCheck}"
+                                    ToolTip="Local contrast boost and edge-preserving smoothing before detection."
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="InvertCheck"
+                                    Margin="0,0,0,8"
+                                    Checked="Option_Changed"
+                                    Content="Invert (light lines on dark)"
+                                    Style="{StaticResource SidebarCheck}"
+                                    Unchecked="Option_Changed" />
 
                                 <DockPanel ToolTip="Smooths the image before detection. Higher means fewer, cleaner edges.">
                                     <TextBlock
@@ -153,6 +191,13 @@
                                     Value="2" />
 
                                 <StackPanel x:Name="CannyPanel">
+                                    <CheckBox
+                                        x:Name="AutoCheck"
+                                        Checked="Option_Changed"
+                                        Content="Automatic thresholds"
+                                        Style="{StaticResource SidebarCheck}"
+                                        ToolTip="Picks thresholds from the image instead of using the sliders."
+                                        Unchecked="Option_Changed" />
                                     <DockPanel ToolTip="Edges weaker than this are discarded.">
                                         <TextBlock
                                             DockPanel.Dock="Right"
@@ -203,10 +248,100 @@
                                         Value="3" />
                                 </StackPanel>
 
+                                <StackPanel x:Name="DogPanel" Visibility="Collapsed">
+                                    <DockPanel ToolTip="Width of the lines to pick up. Small = fine detail, large = bold outlines.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=SigmaSlider, StringFormat='{}{0:0.0}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Line scale" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="SigmaSlider"
+                                        Maximum="4"
+                                        Minimum="0.5"
+                                        Style="{StaticResource SettingSlider}"
+                                        ValueChanged="Setting_Changed"
+                                        Value="1.2" />
+
+                                    <DockPanel ToolTip="How dark a feature must be to count as a line. Lower picks up more.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=DogThreshSlider, StringFormat='{}{0:0.0}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Sensitivity" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="DogThreshSlider"
+                                        Maximum="30"
+                                        Minimum="1"
+                                        Style="{StaticResource SettingSlider}"
+                                        ValueChanged="Setting_Changed"
+                                        Value="6" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="LevelsPanel" Visibility="Collapsed">
+                                    <DockPanel ToolTip="Tonal contours: number of brightness levels. Hatching: number of cross-hatch layers.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=LevelsSlider, StringFormat='{}{0:0}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Levels" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="LevelsSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="10"
+                                        Minimum="2"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="1"
+                                        ValueChanged="Setting_Changed"
+                                        Value="4" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="LinePanel" Visibility="Collapsed">
+                                    <DockPanel ToolTip="Distance between lines, in image pixels.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=SpacingSlider, StringFormat='{}{0:0} px'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Line spacing" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="SpacingSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="40"
+                                        Minimum="5"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="1"
+                                        ValueChanged="Setting_Changed"
+                                        Value="10" />
+
+                                    <DockPanel ToolTip="Direction of the first set of lines.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=AngleSlider, StringFormat='{}{0:0}°'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Angle" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="AngleSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="179"
+                                        Minimum="0"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="1"
+                                        ValueChanged="Setting_Changed"
+                                        Value="45" />
+                                </StackPanel>
+
                             </StackPanel>
                         </Expander>
 
-                        <Expander Margin="0,0,0,4" IsExpanded="True">
+                        <Expander
+                            x:Name="CenterlineExpander"
+                            Margin="0,0,0,4"
+                            IsExpanded="True">
                             <Expander.Header>
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="Centerlines" />
                             </Expander.Header>
@@ -336,11 +471,27 @@
             Grid.Column="1"
             Background="{DynamicResource WorkspaceBrush}"
             ClipToBounds="True">
-            <Grid>
+            <Grid
+                x:Name="PreviewHost"
+                Background="Transparent"
+                ClipToBounds="True"
+                MouseDown="PreviewHost_MouseDown"
+                MouseMove="PreviewHost_MouseMove"
+                MouseUp="PreviewHost_MouseUp"
+                MouseWheel="PreviewHost_MouseWheel">
+
                 <Image
                     x:Name="Preview"
                     Margin="12"
-                    Stretch="Uniform" />
+                    RenderTransformOrigin="0,0"
+                    Stretch="Uniform">
+                    <Image.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="PreviewScale" />
+                            <TranslateTransform x:Name="PreviewTranslate" />
+                        </TransformGroup>
+                    </Image.RenderTransform>
+                </Image>
 
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <StackPanel.Style>
@@ -372,6 +523,7 @@
                 <Border
                     x:Name="LoadingOverlay"
                     Background="{DynamicResource OverlayBrush}"
+                    IsHitTestVisible="False"
                     Visibility="Collapsed">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Grid
@@ -441,6 +593,42 @@
                     Content="Import"
                     IsDefault="True"
                     Style="{StaticResource PrimaryButton}" />
+
+                <Border
+                    Margin="0,0,16,16"
+                    Padding="6,2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Panel.ZIndex="10"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock
+                            x:Name="ZoomText"
+                            Width="52"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{DynamicResource MaterialDesignBody}"
+                            Text="100%"
+                            TextAlignment="Center" />
+                        <Button
+                            Height="28"
+                            Padding="10,0"
+                            Click="ZoomFit_Click"
+                            Content="Fit"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            ToolTip="Fit to window (or double-click the preview)" />
+                        <Button
+                            Height="28"
+                            Padding="10,0"
+                            Click="ZoomActual_Click"
+                            Content="1:1"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            ToolTip="One image pixel per screen pixel" />
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
