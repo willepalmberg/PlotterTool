@@ -1,319 +1,242 @@
 ﻿using OpenCvSharp;
-using SkiaSharp;
 
 namespace PlotterTool.Models
 {
-    public enum ShadingStyle
+    public static class ArtisticShading
     {
-        AmWavyLines,
-        AmSpiral,
-        VoronoiTsp,
-        VoronoiStipples,
-        Crosshatch
-    }
-
-    public sealed class ShadingOptions
-    {
-        public ShadingStyle Style { get; set; } = ShadingStyle.AmWavyLines;
-        public float TargetWidthMm { get; set; } = 120f;
-        public float LineSpacingMm { get; set; } = 1.6f;
-        public float WaveAmplitudeMm { get; set; } = 0.75f;
-        public float WaveFrequency { get; set; } = 1.4f;      // cycles per mm
-        public float AngleDegrees { get; set; } = 0f;
-        public int StippleCount { get; set; } = 1800;
-        public int LloydIterations { get; set; } = 3;
-        public float Contrast { get; set; } = 1.15f;          // 0.5 .. 2.5
-        public float Brightness { get; set; } = 0f;           // -0.5 .. +0.5
-        public float Gamma { get; set; } = 1.2f;              // 0.4 .. 2.5
-        public bool Invert { get; set; } = false;
-        public bool SkipWhiteBackground { get; set; } = true;
-        public float WhiteThreshold { get; set; } = 0.06f;    // darkness below this lifts pen
-    }
-
-    public static class ArtisticShadingService
-    {
-        public static (List<SKPoint[]> Contours, float WidthMm, float HeightMm) Generate(
-            string imagePath, ShadingOptions opt)
+        public static List<List<PathPoint>> WavyLines(
+            Mat gray, float spacingPx, float angleDeg, float ampFactor,
+            float freqCyclesPerPx, bool skipWhite, CancellationToken ct)
         {
-            using var src = Cv2.ImRead(imagePath, ImreadModes.Grayscale);
-            if (src.Empty())
-                throw new InvalidOperationException("Could not load image.");
+            int w = gray.Width, h = gray.Height;
+            gray.GetArray(out byte[] buf);
 
-            return Generate(src, opt);
-        }
+            var result = new List<List<PathPoint>>();
+            float spacing = Math.Max(2f, spacingPx);
+            float maxAmp = spacing * Math.Clamp(ampFactor, 0.05f, 1.5f);
+            float freq = Math.Clamp(freqCyclesPerPx, 0.02f, 1.0f);
+            float step = Math.Clamp(0.22f / freq, 0.75f, 3.0f);
 
-        public static (List<SKPoint[]> Contours, float WidthMm, float HeightMm) Generate(
-            Mat grayscaleSrc, ShadingOptions opt)
-        {
-            float aspect = (float)grayscaleSrc.Height / Math.Max(1, grayscaleSrc.Width);
-            float widthMm = Math.Max(5f, opt.TargetWidthMm);
-            float heightMm = widthMm * aspect;
-
-            // Resample to a clean working resolution (~3 px/mm, capped at 600 px)
-            int workW = Math.Clamp((int)MathF.Round(widthMm * 3f), 80, 600);
-            int workH = Math.Max(40, (int)MathF.Round(workW * aspect));
-
-            using var resized = new Mat();
-            Cv2.Resize(grayscaleSrc, resized, new Size(workW, workH), 0, 0, InterpolationFlags.Area);
-
-            using var blurred = new Mat();
-            Cv2.GaussianBlur(resized, blurred, new Size(3, 3), 0);
-
-            float[,] darkness = BuildDarknessMap(blurred, opt);
-
-            var contours = opt.Style switch
-            {
-                ShadingStyle.AmWavyLines => GenerateWavyLines(darkness, widthMm, heightMm, opt),
-                ShadingStyle.AmSpiral => GenerateSpiral(darkness, widthMm, heightMm, opt),
-                ShadingStyle.VoronoiTsp => GenerateVoronoi(darkness, widthMm, heightMm, opt, connectTsp: true),
-                ShadingStyle.VoronoiStipples => GenerateVoronoi(darkness, widthMm, heightMm, opt, connectTsp: false),
-                ShadingStyle.Crosshatch => GenerateCrosshatch(darkness, widthMm, heightMm, opt),
-                _ => new List<SKPoint[]>()
-            };
-
-            return (contours, widthMm, heightMm);
-        }
-
-        static float[,] BuildDarknessMap(Mat gray, ShadingOptions opt)
-        {
-            int w = gray.Width;
-            int h = gray.Height;
-            var map = new float[h, w];
-            var indexer = gray.GetGenericIndexer<byte>();
-
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float lum = indexer[y, x] / 255f;
-                    lum = (lum - 0.5f) * opt.Contrast + 0.5f + opt.Brightness;
-                    lum = Math.Clamp(lum, 0f, 1f);
-
-                    float dark = opt.Invert ? lum : 1f - lum;
-                    dark = MathF.Pow(Math.Clamp(dark, 0f, 1f), opt.Gamma);
-                    map[y, x] = dark;
-                }
-            }
-
-            return map;
-        }
-
-        static float SampleBilinear(float[,] map, float nx, float ny)
-        {
-            int h = map.GetLength(0);
-            int w = map.GetLength(1);
-            float fx = Math.Clamp(nx, 0f, 1f) * (w - 1);
-            float fy = Math.Clamp(ny, 0f, 1f) * (h - 1);
-
-            int x0 = (int)fx;
-            int y0 = (int)fy;
-            int x1 = Math.Min(x0 + 1, w - 1);
-            int y1 = Math.Min(y0 + 1, h - 1);
-
-            float tx = fx - x0;
-            float ty = fy - y0;
-
-            float top = map[y0, x0] * (1f - tx) + map[y0, x1] * tx;
-            float bot = map[y1, x0] * (1f - tx) + map[y1, x1] * tx;
-            return top * (1f - ty) + bot * ty;
-        }
-
-        // ============================================================ 1. AM WAVY LINES
-
-        static List<SKPoint[]> GenerateWavyLines(float[,] map, float wMm, float hMm, ShadingOptions opt)
-        {
-            var result = new List<SKPoint[]>();
-            float spacing = Math.Max(0.25f, opt.LineSpacingMm);
-            float maxAmp = Math.Max(0.05f, opt.WaveAmplitudeMm);
-            float stepMm = Math.Clamp(0.25f / Math.Max(0.2f, opt.WaveFrequency), 0.08f, 0.35f);
-
-            float rad = opt.AngleDegrees * MathF.PI / 180f;
+            float rad = angleDeg * MathF.PI / 180f;
             float cos = MathF.Cos(rad);
             float sin = MathF.Sin(rad);
 
-            float cx = wMm * 0.5f;
-            float cy = hMm * 0.5f;
-            float diag = MathF.Hypot(wMm, hMm);
-            int rowIndex = 0;
+            float cx = w * 0.5f;
+            float cy = h * 0.5f;
+            float diag = Hypot(w, h);
+            int row = 0;
 
             for (float v = -diag * 0.5f; v <= diag * 0.5f; v += spacing)
             {
-                var current = new List<SKPoint>();
+                if ((row & 3) == 0) ct.ThrowIfCancellationRequested();
+
+                var run = new List<PathPoint>();
                 float phase = 0f;
-                bool reverse = (rowIndex++ % 2) == 1;
+                bool reverse = (row++ % 2) == 1;
 
                 float uStart = reverse ? diag * 0.5f : -diag * 0.5f;
                 float uEnd = reverse ? -diag * 0.5f : diag * 0.5f;
-                float uStep = reverse ? -stepMm : stepMm;
+                float uStep = reverse ? -step : step;
 
                 for (float u = uStart; reverse ? u >= uEnd : u <= uEnd; u += uStep)
                 {
                     float px = cx + u * cos - v * sin;
                     float py = cy + u * sin + v * cos;
 
-                    if (px < 0f || px > wMm || py < 0f || py > hMm)
+                    if (px < 0f || px >= w || py < 0f || py >= h)
                     {
-                        FlushRun(current, result);
+                        Flush(run, result);
                         continue;
                     }
 
-                    float dark = SampleBilinear(map, px / wMm, py / hMm);
-                    if (opt.SkipWhiteBackground && dark < opt.WhiteThreshold)
+                    float dark = SampleDarkness(buf, w, h, px, py, 1.15f);
+                    if (skipWhite && dark < 0.06f)
                     {
-                        FlushRun(current, result);
+                        Flush(run, result);
                         continue;
                     }
 
-                    phase += stepMm * opt.WaveFrequency * MathF.Tau;
+                    phase += step * freq * MathF.Tau;
                     float offset = MathF.Sin(phase) * maxAmp * dark;
 
-                    float ox = px - offset * sin;
-                    float oy = py + offset * cos;
-                    current.Add(new SKPoint(Math.Clamp(ox, 0f, wMm), Math.Clamp(oy, 0f, hMm)));
+                    float ox = Math.Clamp(px - offset * sin, 0f, w - 1f);
+                    float oy = Math.Clamp(py + offset * cos, 0f, h - 1f);
+                    run.Add(new PathPoint { X = ox, Y = oy });
                 }
 
-                FlushRun(current, result);
+                Flush(run, result);
             }
 
             return result;
         }
 
-        // ============================================================ 2. AM CONTINUOUS SPIRAL
-
-        static List<SKPoint[]> GenerateSpiral(float[,] map, float wMm, float hMm, ShadingOptions opt)
+        public static List<List<PathPoint>> Spiral(
+            Mat gray, float spacingPx, float ampFactor, float freqCyclesPerPx,
+            bool skipWhite, CancellationToken ct)
         {
-            float cx = wMm * 0.5f;
-            float cy = hMm * 0.5f;
-            float maxR = MathF.Min(cx, cy);
-            float spacing = Math.Max(0.3f, opt.LineSpacingMm);
-            float maxAmp = Math.Min(spacing * 0.48f, Math.Max(0.05f, opt.WaveAmplitudeMm));
-            float stepMm = 0.22f;
+            int w = gray.Width, h = gray.Height;
+            gray.GetArray(out byte[] buf);
 
-            // Archimedean spiral: r = b * theta, where one full revolution increases r by `spacing`
+            float cx = w * 0.5f;
+            float cy = h * 0.5f;
+            float maxR = MathF.Min(cx, cy);
+            float spacing = Math.Max(2f, spacingPx);
+            float maxAmp = Math.Min(spacing * 0.48f, spacing * Math.Clamp(ampFactor, 0.05f, 1.5f));
+            float freq = Math.Clamp(freqCyclesPerPx, 0.02f, 1.0f);
+            float step = 1.5f;
+
             float b = spacing / MathF.Tau;
             float theta = 0.5f;
             float phase = 0f;
+            int iter = 0;
 
-            var stroke = new List<SKPoint>(4096);
+            var result = new List<List<PathPoint>>();
+            var run = new List<PathPoint>(4096);
 
             while (true)
             {
+                if ((++iter & 511) == 0) ct.ThrowIfCancellationRequested();
+
                 float baseR = b * theta;
                 if (baseR > maxR) break;
 
-                float px = cx + baseR * MathF.Cos(theta);
-                float py = cy + baseR * MathF.Sin(theta);
+                float cosT = MathF.Cos(theta);
+                float sinT = MathF.Sin(theta);
+                float px = cx + baseR * cosT;
+                float py = cy + baseR * sinT;
 
-                float dark = SampleBilinear(map, px / wMm, py / hMm);
-                phase += stepMm * opt.WaveFrequency * MathF.Tau;
+                float dark = SampleDarkness(buf, w, h, px, py, 1.15f);
+                phase += step * freq * MathF.Tau;
 
-                float modR = baseR + MathF.Sin(phase) * maxAmp * dark;
-                float sx = cx + modR * MathF.Cos(theta);
-                float sy = cy + modR * MathF.Sin(theta);
-                stroke.Add(new SKPoint(Math.Clamp(sx, 0f, wMm), Math.Clamp(sy, 0f, hMm)));
+                if (skipWhite && dark < 0.05f)
+                {
+                    Flush(run, result);
+                }
+                else
+                {
+                    float modR = baseR + MathF.Sin(phase) * maxAmp * dark;
+                    float sx = Math.Clamp(cx + modR * cosT, 0f, w - 1f);
+                    float sy = Math.Clamp(cy + modR * sinT, 0f, h - 1f);
+                    run.Add(new PathPoint { X = sx, Y = sy });
+                }
 
-                float dTheta = stepMm / Math.Max(baseR, spacing * 0.35f);
-                theta += dTheta;
+                theta += step / Math.Max(baseR, spacing * 0.35f);
             }
 
-            return stroke.Count >= 2 ? new List<SKPoint[]> { stroke.ToArray() } : new List<SKPoint[]>();
+            Flush(run, result);
+            return result;
         }
 
-        // ============================================================ 3. VORONOI STIPPLING & TSP ART
-
-        static List<SKPoint[]> GenerateVoronoi(
-            float[,] map, float wMm, float hMm, ShadingOptions opt, bool connectTsp)
+        public static List<List<PathPoint>> Voronoi(
+            Mat gray, int stippleCount, int lloydIterations, float gamma,
+            bool skipWhite, bool connectTsp, CancellationToken ct)
         {
-            int count = Math.Clamp(opt.StippleCount, 50, 8000);
-            int h = map.GetLength(0);
-            int w = map.GetLength(1);
+            int origW = gray.Width, origH = gray.Height;
 
+            // Work on a capped density grid (max 360px) so Lloyd relaxation stays fast at 100% resolution
+            float scale = Math.Min(1f, 360f / Math.Max(1, Math.Max(origW, origH)));
+            int w = Math.Max(32, (int)MathF.Round(origW * scale));
+            int h = Math.Max(32, (int)MathF.Round(origH * scale));
+
+            using var small = new Mat();
+            if (scale < 0.999f)
+                Cv2.Resize(gray, small, new Size(w, h), 0, 0, InterpolationFlags.Area);
+            else
+                gray.CopyTo(small);
+
+            small.GetArray(out byte[] raw);
+            var darkMap = new float[w * h];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                float d = 1f - raw[i] / 255f;
+                darkMap[i] = MathF.Pow(Math.Clamp(d, 0f, 1f), gamma);
+            }
+
+            int count = Math.Clamp(stippleCount, 50, 6000);
             var rng = new Random(42);
-            var pts = new SKPoint[count];
+            var pts = new Point2f[count];
 
-            // Initial importance-weighted rejection sampling
-            int placed = 0;
-            int attempts = 0;
-            int maxAttempts = count * 80;
-
+            int placed = 0, attempts = 0, maxAttempts = count * 80;
             while (placed < count && attempts < maxAttempts)
             {
                 attempts++;
-                float nx = (float)rng.NextDouble();
-                float ny = (float)rng.NextDouble();
-                float d = SampleBilinear(map, nx, ny);
-
+                float x = (float)rng.NextDouble() * (w - 1);
+                float y = (float)rng.NextDouble() * (h - 1);
+                float d = darkMap[(int)y * w + (int)x];
                 if (rng.NextDouble() < d * d)
-                {
-                    pts[placed++] = new SKPoint(nx * wMm, ny * hMm);
-                }
+                    pts[placed++] = new Point2f(x, y);
             }
 
             while (placed < count)
+                pts[placed++] = new Point2f((float)rng.NextDouble() * (w - 1), (float)rng.NextDouble() * (h - 1));
+
+            int iters = Math.Clamp(lloydIterations, 0, 6);
+            for (int it = 0; it < iters; it++)
             {
-                pts[placed++] = new SKPoint((float)rng.NextDouble() * wMm, (float)rng.NextDouble() * hMm);
+                ct.ThrowIfCancellationRequested();
+                LloydStep(pts, darkMap, w, h);
             }
 
-            // Weighted Lloyd's Voronoi relaxation using spatial grid acceleration
-            int iters = Math.Clamp(opt.LloydIterations, 0, 8);
-            for (int iter = 0; iter < iters; iter++)
-            {
-                LloydStep(pts, map, wMm, hMm);
-            }
+            float invScale = 1f / scale;
 
             if (!connectTsp)
             {
-                // Draw small stipple rings scaled by local darkness
-                var dots = new List<SKPoint[]>(count);
-                float maxDotR = Math.Clamp(MathF.Sqrt((wMm * hMm) / count) * 0.35f, 0.12f, 0.9f);
+                var rings = new List<List<PathPoint>>(count);
+                float baseR = Math.Clamp(MathF.Sqrt((origW * origH) / (float)count) * 0.30f, 0.8f, 6f);
 
                 foreach (var p in pts)
                 {
-                    float dark = SampleBilinear(map, p.X / wMm, p.Y / hMm);
-                    if (opt.SkipWhiteBackground && dark < opt.WhiteThreshold) continue;
+                    float d = darkMap[Math.Clamp((int)p.Y, 0, h - 1) * w + Math.Clamp((int)p.X, 0, w - 1)];
+                    if (skipWhite && d < 0.06f) continue;
 
-                    float r = Math.Max(0.08f, maxDotR * dark);
-                    dots.Add(new[]
+                    float cx = p.X * invScale;
+                    float cy = p.Y * invScale;
+                    float r = Math.Max(0.6f, baseR * d);
+
+                    rings.Add(new List<PathPoint>
                     {
-                        new SKPoint(p.X - r, p.Y),
-                        new SKPoint(p.X, p.Y - r),
-                        new SKPoint(p.X + r, p.Y),
-                        new SKPoint(p.X, p.Y + r),
-                        new SKPoint(p.X - r, p.Y)
+                        new() { X = cx - r, Y = cy },
+                        new() { X = cx, Y = cy - r },
+                        new() { X = cx + r, Y = cy },
+                        new() { X = cx, Y = cy + r },
+                        new() { X = cx - r, Y = cy }
                     });
                 }
 
-                return dots;
+                return rings;
             }
 
-            // Filter out pure white points if requested, then solve TSP tour
-            var active = opt.SkipWhiteBackground
-                ? pts.Where(p => SampleBilinear(map, p.X / wMm, p.Y / hMm) >= opt.WhiteThreshold).ToArray()
+            var filtered = skipWhite
+                ? pts.Where(p => darkMap[Math.Clamp((int)p.Y, 0, h - 1) * w + Math.Clamp((int)p.X, 0, w - 1)] >= 0.06f).ToArray()
                 : pts;
 
-            if (active.Length < 2) return new List<SKPoint[]>();
+            if (filtered.Length < 2) return new List<List<PathPoint>>();
 
-            var ordered = SolveTsp2Opt(active);
-            return new List<SKPoint[]> { ordered };
+            var tour = SolveTsp2Opt(filtered, ct);
+            var singlePath = tour
+                .Select(p => new PathPoint { X = p.X * invScale, Y = p.Y * invScale })
+                .ToList();
+
+            return new List<List<PathPoint>> { singlePath };
         }
 
-        static void LloydStep(SKPoint[] pts, float[,] map, float wMm, float hMm)
+        static void LloydStep(Point2f[] pts, float[] darkMap, int w, int h)
         {
             int n = pts.Length;
-            int gridCols = Math.Max(4, (int)MathF.Sqrt(n));
-            int gridRows = Math.Max(4, (int)MathF.Sqrt(n));
-            float cellW = wMm / gridCols;
-            float cellH = hMm / gridRows;
+            int cols = Math.Max(4, (int)MathF.Sqrt(n));
+            int rows = Math.Max(4, (int)MathF.Sqrt(n));
+            float cellW = (float)w / cols;
+            float cellH = (float)h / rows;
 
-            var buckets = new List<int>[gridRows, gridCols];
-            for (int r = 0; r < gridRows; r++)
-                for (int c = 0; c < gridCols; c++)
+            var buckets = new List<int>[rows, cols];
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
                     buckets[r, c] = new List<int>(4);
 
             for (int i = 0; i < n; i++)
             {
-                int c = Math.Clamp((int)(pts[i].X / cellW), 0, gridCols - 1);
-                int r = Math.Clamp((int)(pts[i].Y / cellH), 0, gridRows - 1);
+                int c = Math.Clamp((int)(pts[i].X / cellW), 0, cols - 1);
+                int r = Math.Clamp((int)(pts[i].Y / cellH), 0, rows - 1);
                 buckets[r, c].Add(i);
             }
 
@@ -321,42 +244,36 @@ namespace PlotterTool.Models
             var sumY = new double[n];
             var sumW = new double[n];
 
-            int imgH = map.GetLength(0);
-            int imgW = map.GetLength(1);
-
-            for (int iy = 0; iy < imgH; iy++)
+            for (int y = 0; y < h; y++)
             {
-                float py = (iy + 0.5f) / imgH * hMm;
-                int gr = Math.Clamp((int)(py / cellH), 0, gridRows - 1);
+                int gr = Math.Clamp((int)(y / cellH), 0, rows - 1);
+                int rowOff = y * w;
 
-                for (int ix = 0; ix < imgW; ix++)
+                for (int x = 0; x < w; x++)
                 {
-                    float weight = map[iy, ix] + 0.005f;
-                    float px = (ix + 0.5f) / imgW * wMm;
-                    int gc = Math.Clamp((int)(px / cellW), 0, gridCols - 1);
+                    float weight = darkMap[rowOff + x] + 0.005f;
+                    int gc = Math.Clamp((int)(x / cellW), 0, cols - 1);
 
                     int bestIdx = -1;
-                    float bestDistSq = float.MaxValue;
+                    float bestD2 = float.MaxValue;
 
-                    for (int radius = 1; radius <= 3 && bestIdx < 0; radius++)
+                    for (int rad = 1; rad <= 3 && bestIdx < 0; rad++)
                     {
-                        int rMin = Math.Max(0, gr - radius);
-                        int rMax = Math.Min(gridRows - 1, gr + radius);
-                        int cMin = Math.Max(0, gc - radius);
-                        int cMax = Math.Min(gridCols - 1, gc + radius);
+                        int r0 = Math.Max(0, gr - rad), r1 = Math.Min(rows - 1, gr + rad);
+                        int c0 = Math.Max(0, gc - rad), c1 = Math.Min(cols - 1, gc + rad);
 
-                        for (int rr = rMin; rr <= rMax; rr++)
+                        for (int rr = r0; rr <= r1; rr++)
                         {
-                            for (int cc = cMin; cc <= cMax; cc++)
+                            for (int cc = c0; cc <= c1; cc++)
                             {
                                 foreach (int idx in buckets[rr, cc])
                                 {
-                                    float dx = px - pts[idx].X;
-                                    float dy = py - pts[idx].Y;
+                                    float dx = x - pts[idx].X;
+                                    float dy = y - pts[idx].Y;
                                     float d2 = dx * dx + dy * dy;
-                                    if (d2 < bestDistSq)
+                                    if (d2 < bestD2)
                                     {
-                                        bestDistSq = d2;
+                                        bestD2 = d2;
                                         bestIdx = idx;
                                     }
                                 }
@@ -366,8 +283,8 @@ namespace PlotterTool.Models
 
                     if (bestIdx >= 0)
                     {
-                        sumX[bestIdx] += px * weight;
-                        sumY[bestIdx] += py * weight;
+                        sumX[bestIdx] += x * weight;
+                        sumY[bestIdx] += y * weight;
                         sumW[bestIdx] += weight;
                     }
                 }
@@ -377,20 +294,19 @@ namespace PlotterTool.Models
             {
                 if (sumW[i] > 0)
                 {
-                    pts[i] = new SKPoint(
-                        Math.Clamp((float)(sumX[i] / sumW[i]), 0f, wMm),
-                        Math.Clamp((float)(sumY[i] / sumW[i]), 0f, hMm));
+                    pts[i] = new Point2f(
+                        Math.Clamp((float)(sumX[i] / sumW[i]), 0f, w - 1f),
+                        Math.Clamp((float)(sumY[i] / sumW[i]), 0f, h - 1f));
                 }
             }
         }
 
-        static SKPoint[] SolveTsp2Opt(SKPoint[] pts)
+        static Point2f[] SolveTsp2Opt(Point2f[] pts, CancellationToken ct)
         {
             int n = pts.Length;
             var visited = new bool[n];
-            var tour = new SKPoint[n];
+            var tour = new Point2f[n];
 
-            // Start near top-left
             int cur = 0;
             float bestCorner = float.MaxValue;
             for (int i = 0; i < n; i++)
@@ -404,6 +320,8 @@ namespace PlotterTool.Models
 
             for (int step = 1; step < n; step++)
             {
+                if ((step & 255) == 0) ct.ThrowIfCancellationRequested();
+
                 int next = -1;
                 float bestD2 = float.MaxValue;
                 var p = tour[step - 1];
@@ -414,109 +332,67 @@ namespace PlotterTool.Models
                     float dx = p.X - pts[j].X;
                     float dy = p.Y - pts[j].Y;
                     float d2 = dx * dx + dy * dy;
-                    if (d2 < bestD2)
-                    {
-                        bestD2 = d2;
-                        next = j;
-                    }
+                    if (d2 < bestD2) { bestD2 = d2; next = j; }
                 }
 
                 visited[next] = true;
                 tour[step] = pts[next];
             }
 
-            // 2-Opt uncrossing pass (windowed to keep large stipple sets fast)
-            int window = Math.Min(n - 1, 250);
+            int window = Math.Min(n - 1, 220);
             for (int pass = 0; pass < 3; pass++)
             {
+                ct.ThrowIfCancellationRequested();
                 bool improved = false;
+
                 for (int i = 0; i < n - 2; i++)
                 {
                     int jMax = Math.Min(n - 1, i + window);
                     for (int j = i + 2; j < jMax; j++)
                     {
-                        float dBefore = Dist(tour[i], tour[i + 1]) + Dist(tour[j], tour[j + 1]);
-                        float dAfter = Dist(tour[i], tour[j]) + Dist(tour[i + 1], tour[j + 1]);
-                        if (dAfter + 1e-4f < dBefore)
+                        float dBefore = Hypot(tour[i].X - tour[i + 1].X, tour[i].Y - tour[i + 1].Y)
+                                      + Hypot(tour[j].X - tour[j + 1].X, tour[j].Y - tour[j + 1].Y);
+                        float dAfter = Hypot(tour[i].X - tour[j].X, tour[i].Y - tour[j].Y)
+                                     + Hypot(tour[i + 1].X - tour[j + 1].X, tour[i + 1].Y - tour[j + 1].Y);
+
+                        if (dAfter + 1e-3f < dBefore)
                         {
                             Array.Reverse(tour, i + 1, j - i);
                             improved = true;
                         }
                     }
                 }
+
                 if (!improved) break;
             }
 
             return tour;
         }
 
-        static float Dist(SKPoint a, SKPoint b) => MathF.Hypot(a.X - b.X, a.Y - b.Y);
-
-        // ============================================================ 4. DENSITY CROSSHATCHING
-
-        static List<SKPoint[]> GenerateCrosshatch(float[,] map, float wMm, float hMm, ShadingOptions opt)
+        static float SampleDarkness(byte[] buf, int w, int h, float x, float y, float gamma)
         {
-            var result = new List<SKPoint[]>();
-            float spacing = Math.Max(0.3f, opt.LineSpacingMm);
-            float stepMm = 0.35f;
-            float diag = MathF.Hypot(wMm, hMm);
-            float cx = wMm * 0.5f;
-            float cy = hMm * 0.5f;
+            float fx = Math.Clamp(x, 0f, w - 1f);
+            float fy = Math.Clamp(y, 0f, h - 1f);
 
-            // 4 progressive density layers
-            (float angleDeg, float threshold)[] layers =
-            [
-                (opt.AngleDegrees, 0.18f),
-                (opt.AngleDegrees + 45f, 0.42f),
-                (opt.AngleDegrees - 45f, 0.65f),
-                (opt.AngleDegrees + 90f, 0.82f),
-            ];
+            int x0 = (int)fx, y0 = (int)fy;
+            int x1 = Math.Min(x0 + 1, w - 1);
+            int y1 = Math.Min(y0 + 1, h - 1);
 
-            foreach (var (angleDeg, threshold) in layers)
-            {
-                float rad = angleDeg * MathF.PI / 180f;
-                float cos = MathF.Cos(rad);
-                float sin = MathF.Sin(rad);
-                int row = 0;
+            float tx = fx - x0, ty = fy - y0;
+            float top = buf[y0 * w + x0] * (1f - tx) + buf[y0 * w + x1] * tx;
+            float bot = buf[y1 * w + x0] * (1f - tx) + buf[y1 * w + x1] * tx;
+            float lum = (top * (1f - ty) + bot * ty) / 255f;
 
-                for (float v = -diag * 0.5f; v <= diag * 0.5f; v += spacing)
-                {
-                    var run = new List<SKPoint>();
-                    bool rev = (row++ % 2) == 1;
-                    float u0 = rev ? diag * 0.5f : -diag * 0.5f;
-                    float u1 = rev ? -diag * 0.5f : diag * 0.5f;
-                    float du = rev ? -stepMm : stepMm;
-
-                    for (float u = u0; rev ? u >= u1 : u <= u1; u += du)
-                    {
-                        float px = cx + u * cos - v * sin;
-                        float py = cy + u * sin + v * cos;
-
-                        if (px < 0f || px > wMm || py < 0f || py > hMm)
-                        {
-                            FlushRun(run, result);
-                            continue;
-                        }
-
-                        float dark = SampleBilinear(map, px / wMm, py / hMm);
-                        if (dark >= threshold)
-                            run.Add(new SKPoint(px, py));
-                        else
-                            FlushRun(run, result);
-                    }
-
-                    FlushRun(run, result);
-                }
-            }
-
-            return result;
+            return MathF.Pow(Math.Clamp(1f - lum, 0f, 1f), gamma);
         }
 
-        static void FlushRun(List<SKPoint> run, List<SKPoint[]> output)
+        static void Flush(List<PathPoint> run, List<List<PathPoint>> output)
         {
             if (run.Count >= 2)
-                output.Add(run.ToArray());
+                output.Add(new List<PathPoint>(run));
             run.Clear();
         }
+
+        static float Hypot(float x, float y) => MathF.Sqrt(x * x + y * y);
     }
 }

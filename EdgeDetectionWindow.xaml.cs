@@ -14,11 +14,15 @@ namespace PlotterTool
     public partial class EdgeDetectionWindow : Window
     {
         // Method indices in MethodCombo (keep in sync with the XAML)
+        // Method indices in MethodCombo (keep in sync with the XAML)
         const int MCanny = 0, MSobel = 1, MAdaptiveMean = 2, MAdaptiveGauss = 3, MOtsu = 4;
-        const int MDog = 5;     // edge-like, goes through the same trace pipeline
-        const int MTonal = 6;   // vector methods: image -> paths directly
+        const int MDog = 5;              // edge-like, goes through the same trace pipeline
+        const int MTonal = 6;            // vector methods: image -> paths directly
         const int MHatch = 7;
         const int MWave = 8;
+        const int MSpiral = 9;
+        const int MVoronoiTsp = 10;
+        const int MVoronoiStipple = 11;
 
         // Longest image side we work with. Bigger images are scaled down, small ones up (max 2x).
         const double MaxSide = 2400;
@@ -140,7 +144,9 @@ namespace PlotterTool
             int Blur, double Low, double High, double Epsilon, int MinLen, float JoinTol,
             bool Skeleton, int Merge, bool ShowPoints, float Smooth, int Method, int BlockSize,
             bool Enhance, bool Invert, bool Auto, double Sigma, double DogThresh,
-            int Levels, float Spacing, float Angle);
+            int Levels, float Spacing, float Angle,
+            float WaveAmp, float WaveFreq, bool SkipWhite,
+            int StippleCount, int LloydIters, float Gamma, bool VoronoiSkipWhite);
 
         private record Output(
             List<List<PathPoint>> Paths, Cv.Mat Canvas, int Removed);
@@ -170,8 +176,11 @@ namespace PlotterTool
                 InvertCheck.IsChecked == true,
                 AutoCheck.IsChecked == true,
                 SigmaSlider.Value, DogThreshSlider.Value,
-                (int)LevelsSlider.Value, (float)SpacingSlider.Value, (float)AngleSlider.Value);
-
+                (int)LevelsSlider.Value, (float)SpacingSlider.Value, (float)AngleSlider.Value,
+                (float)WaveAmpSlider.Value, (float)WaveFreqSlider.Value,
+                SkipWhiteCheck.IsChecked == true,
+                (int)StippleCountSlider.Value, (int)LloydSlider.Value,
+                (float)GammaSlider.Value, VoronoiSkipWhiteCheck.IsChecked == true);
             var src = source.Clone();
             int srcW = src.Width, srcH = src.Height;
 
@@ -254,18 +263,24 @@ namespace PlotterTool
             BlockPanel.Visibility = Vis(m == MAdaptiveMean || m == MAdaptiveGauss);
             DogPanel.Visibility = Vis(m == MDog);
             LevelsPanel.Visibility = Vis(m == MTonal || m == MHatch);
-            LinePanel.Visibility = Vis(m == MHatch || m == MWave);
+            LinePanel.Visibility = Vis(m == MHatch || m == MWave || m == MSpiral);
+            AnglePanel.Visibility = Vis(m != MSpiral);
+            WavePanel.Visibility = Vis(m == MWave || m == MSpiral);
+            VoronoiPanel.Visibility = Vis(m == MVoronoiTsp || m == MVoronoiStipple);
 
             // Centerline tracing only makes sense for methods that produce an edge/ink mask
             CenterlineExpander.IsEnabled = m <= MDog;
 
-            // DoG gives thick strokes, which look best thinned to centerlines
+            isResetting = true;
             if (m == MDog)
-            {
-                isResetting = true;
                 SkeletonCheck.IsChecked = true;
-                isResetting = false;
-            }
+
+            // Stipple rings have short perimeters; avoid filtering them out by default
+            if (m == MVoronoiStipple && MinLenSlider.Value > 0)
+                MinLenSlider.Value = 0;
+            else if (m != MVoronoiStipple && MinLenSlider.Value == 0)
+                MinLenSlider.Value = 20;
+            isResetting = false;
 
             Run();
         }
@@ -292,6 +307,14 @@ namespace PlotterTool
             LevelsSlider.Value = 4;
             SpacingSlider.Value = 10;
             AngleSlider.Value = 45;
+
+            WaveAmpSlider.Value = 0.45;
+            WaveFreqSlider.Value = 0.22;
+            SkipWhiteCheck.IsChecked = true;
+            StippleCountSlider.Value = 1200;
+            LloydSlider.Value = 3;
+            GammaSlider.Value = 1.3;
+            VoronoiSkipWhiteCheck.IsChecked = true;
 
             SkeletonCheck.IsChecked = false;
             MergeSlider.Value = 2;
@@ -570,7 +593,10 @@ namespace PlotterTool
                     {
                         MTonal => ImageVectorizer.TonalContours(gray, s.Levels),
                         MHatch => ImageVectorizer.Hatch(gray, s.Levels, s.Spacing, s.Angle),
-                        _ => ImageVectorizer.Wave(gray, s.Spacing, s.Angle)
+                        MWave => ArtisticShading.WavyLines(gray, s.Spacing, s.Angle, s.WaveAmp, s.WaveFreq, s.SkipWhite, ct),
+                        MSpiral => ArtisticShading.Spiral(gray, s.Spacing, s.WaveAmp, s.WaveFreq, s.SkipWhite, ct),
+                        MVoronoiTsp => ArtisticShading.Voronoi(gray, s.StippleCount, s.LloydIters, s.Gamma, s.VoronoiSkipWhite, connectTsp: true, ct),
+                        _ => ArtisticShading.Voronoi(gray, s.StippleCount, s.LloydIters, s.Gamma, s.VoronoiSkipWhite, connectTsp: false, ct)
                     };
                     ct.ThrowIfCancellationRequested();
 

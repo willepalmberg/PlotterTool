@@ -137,6 +137,9 @@
                                     <ComboBoxItem Content="Tonal contours (vector)" />
                                     <ComboBoxItem Content="Hatching (vector)" />
                                     <ComboBoxItem Content="Wavy lines (vector)" />
+                                    <ComboBoxItem Content="AM Spiral (vector)" />
+                                    <ComboBoxItem Content="Voronoi TSP art (vector)" />
+                                    <ComboBoxItem Content="Voronoi stipples (vector)" />
                                 </ComboBox>
 
                                 <DockPanel ToolTip="Scales the image down before processing. Lower is faster and gives smoother lines and fewer points. Pixel-based settings (blur, simplify, minimum length, line spacing) are relative to this size.">
@@ -311,28 +314,135 @@
                                         x:Name="SpacingSlider"
                                         IsSnapToTickEnabled="True"
                                         Maximum="40"
-                                        Minimum="5"
+                                        Minimum="3"
                                         Style="{StaticResource SettingSlider}"
                                         TickFrequency="1"
                                         ValueChanged="Setting_Changed"
                                         Value="10" />
 
-                                    <DockPanel ToolTip="Direction of the first set of lines.">
+                                    <StackPanel x:Name="AnglePanel">
+                                        <DockPanel ToolTip="Direction of the first set of lines.">
+                                            <TextBlock
+                                                DockPanel.Dock="Right"
+                                                Style="{StaticResource SettingValue}"
+                                                Text="{Binding Value, ElementName=AngleSlider, StringFormat='{}{0:0}°'}" />
+                                            <TextBlock Style="{StaticResource SettingLabel}" Text="Angle" />
+                                        </DockPanel>
+                                        <Slider
+                                            x:Name="AngleSlider"
+                                            IsSnapToTickEnabled="True"
+                                            Maximum="179"
+                                            Minimum="0"
+                                            Style="{StaticResource SettingSlider}"
+                                            TickFrequency="1"
+                                            ValueChanged="Setting_Changed"
+                                            Value="45" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel x:Name="WavePanel" Visibility="Collapsed">
+                                    <DockPanel ToolTip="How wide the wave oscillates in dark areas, relative to line spacing.">
                                         <TextBlock
                                             DockPanel.Dock="Right"
                                             Style="{StaticResource SettingValue}"
-                                            Text="{Binding Value, ElementName=AngleSlider, StringFormat='{}{0:0}°'}" />
-                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Angle" />
+                                            Text="{Binding Value, ElementName=WaveAmpSlider, StringFormat='{}{0:0.00}×'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Wave amplitude" />
                                     </DockPanel>
                                     <Slider
-                                        x:Name="AngleSlider"
+                                        x:Name="WaveAmpSlider"
                                         IsSnapToTickEnabled="True"
-                                        Maximum="179"
+                                        Maximum="1.2"
+                                        Minimum="0.1"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="0.05"
+                                        ValueChanged="Setting_Changed"
+                                        Value="0.45" />
+
+                                    <DockPanel ToolTip="Number of wave cycles per pixel along the path.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=WaveFreqSlider, StringFormat='{}{0:0.00}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Wave frequency" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="WaveFreqSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="0.60"
+                                        Minimum="0.05"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="0.01"
+                                        ValueChanged="Setting_Changed"
+                                        Value="0.22" />
+
+                                    <CheckBox
+                                        x:Name="SkipWhiteCheck"
+                                        Checked="Option_Changed"
+                                        Content="Lift pen on white background"
+                                        IsChecked="True"
+                                        Style="{StaticResource SidebarCheck}"
+                                        Unchecked="Option_Changed" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="VoronoiPanel" Visibility="Collapsed">
+                                    <DockPanel ToolTip="Total number of stipple points placed across the image.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=StippleCountSlider, StringFormat='{}{0:0}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Stipple points" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="StippleCountSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="4000"
+                                        Minimum="100"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="100"
+                                        ValueChanged="Setting_Changed"
+                                        Value="1200" />
+
+                                    <DockPanel ToolTip="Centroid relaxation passes for even, organic stipple spacing.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=LloydSlider, StringFormat='{}{0:0}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Relaxation passes" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="LloydSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="6"
                                         Minimum="0"
                                         Style="{StaticResource SettingSlider}"
                                         TickFrequency="1"
                                         ValueChanged="Setting_Changed"
-                                        Value="45" />
+                                        Value="3" />
+
+                                    <DockPanel ToolTip="Controls how strongly dark tones attract stipples.">
+                                        <TextBlock
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingValue}"
+                                            Text="{Binding Value, ElementName=GammaSlider, StringFormat='{}{0:0.00}'}" />
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="Tone gamma" />
+                                    </DockPanel>
+                                    <Slider
+                                        x:Name="GammaSlider"
+                                        IsSnapToTickEnabled="True"
+                                        Maximum="2.5"
+                                        Minimum="0.5"
+                                        Style="{StaticResource SettingSlider}"
+                                        TickFrequency="0.05"
+                                        ValueChanged="Setting_Changed"
+                                        Value="1.3" />
+
+                                    <CheckBox
+                                        x:Name="VoronoiSkipWhiteCheck"
+                                        Checked="Option_Changed"
+                                        Content="Skip pure white background"
+                                        IsChecked="True"
+                                        Style="{StaticResource SidebarCheck}"
+                                        Unchecked="Option_Changed" />
                                 </StackPanel>
 
                             </StackPanel>
