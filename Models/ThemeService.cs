@@ -64,6 +64,17 @@ namespace PlotterTool.Models
 
         public static Color Secondary(AppSettings s) => ParseColor(s.SecondaryColor, "#03A9F4");
 
+        public static Color Canvas(AppSettings s) =>
+            ParseColor(s.CanvasColor, IsDark(s) ? "#191919" : "#E6E6E6");
+
+        public static Color Shape(AppSettings s) =>
+            ParseColor(s.ShapeColor, IsDark(s) ? "#00FFFF" : "#006E8C");
+
+        public static Color Selection(AppSettings s) =>
+            string.IsNullOrWhiteSpace(s.SelectionColor)
+                ? Primary(s)
+                : ParseColor(s.SelectionColor, s.PrimaryColor);
+
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
@@ -112,7 +123,7 @@ namespace PlotterTool.Models
             var res = app.Resources;
             SolidColorBrush B(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
 
-            res["WorkspaceBrush"] = B(dark ? "#191919" : "#E6E6E6");
+            res["WorkspaceBrush"] = new SolidColorBrush(Canvas(s));
             res["OverlayBrush"] = B(dark ? "#7F000000" : "#B3FFFFFF");
             res["ChipBrush"] = B(dark ? "#000000" : "#D0D0D0");
             res["ChipTextBrush"] = B(dark ? "#FFFFFF" : "#212121");

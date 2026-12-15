@@ -50,9 +50,7 @@ namespace PlotterTool
         {
             var s = AppSettings.Current;
             Workspace.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(s.CanvasColor));
-            // Update SkiaSharp paints (AntiAlias, ShapeColor, SelectionColor, HandleSize) and redraw:
             ShapeObjectLayer.InvalidateVisual();
-            ConfigureAutoSaveTimer(s.AutoSaveEnabled, s.AutoSaveIntervalMinutes);
         }
 
         bool redrawRequested;

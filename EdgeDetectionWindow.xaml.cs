@@ -377,7 +377,7 @@ namespace PlotterTool
 
         void PreviewHost_MouseWheel(object sender, MouseWheelEventArgs e)
         {
-            ZoomAt(e.GetPosition(PreviewHost), Math.Exp(e.Delta * 0.0012));
+            ZoomAt(e.GetPosition(PreviewHost), Math.Exp(e.Delta * 0.0012) * AppSettings.Current.ZoomSpeed);
             e.Handled = true;
         }
 
@@ -432,7 +432,7 @@ namespace PlotterTool
             var target = 1.0 / (fit * dpi);
 
             var center = new Point(PreviewHost.ActualWidth / 2, PreviewHost.ActualHeight / 2);
-            ZoomAt(center, target / viewZoom);
+            ZoomAt(center, target / viewZoom * AppSettings.Current.ZoomSpeed);
         }
 
         // Invert, contrast, edge-preserving smoothing and blur, in that order

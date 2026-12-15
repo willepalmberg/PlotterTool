@@ -11,9 +11,9 @@ namespace PlotterTool
         public string Mode { get; set; } = "Dark";
         public string PrimaryColor { get; set; } = "#FF5722";
         public string SecondaryColor { get; set; } = "#03A9F4";
-        public string CanvasColor { get; set; } = "#1E1E1E";
-        public string ShapeColor { get; set; } = "#FFFFFF";
-        public string SelectionColor { get; set; } = "#03A9F4";
+        public string CanvasColor { get; set; } = "";
+        public string ShapeColor { get; set; } = "";
+        public string SelectionColor { get; set; } = "";
         public bool AntiAlias { get; set; } = true;
         public bool ShowGridOnStart { get; set; } = true;
         public int HandleSize { get; set; } = 8;

@@ -23,7 +23,7 @@ namespace PlotterTool
             public int Primary = -1;
         }
 
-        const int MaxUndo = 100;
+        private int MaxUndo = 100;
         readonly List<UndoState> undoStack = new();
         readonly Stack<UndoState> redoStack = new();
         UndoState currentState = new();
@@ -33,6 +33,7 @@ namespace PlotterTool
 
         void InitUndoRedo()
         {
+            MaxUndo = Math.Max(1, AppSettings.Current.UndoSteps);
             currentState = CaptureState();
             UpdateUndoButtons();
         }
@@ -52,6 +53,16 @@ namespace PlotterTool
                 .ToArray();
 
             return st;
+        }
+
+        public void UpdateMaxUndo(int maxUndo)
+        {
+            MaxUndo = Math.Max(1, maxUndo);
+            if (undoStack.Count > MaxUndo)
+            {
+                undoStack.RemoveRange(0, undoStack.Count - MaxUndo);
+                UpdateUndoButtons();
+            }
         }
 
         static bool SameShape(ShapeObject a, ShapeObject b)
@@ -117,6 +128,7 @@ namespace PlotterTool
             if (redoStack.Count == 0 || InteractionActive) return;
 
             undoStack.Add(currentState);
+            if (undoStack.Count > MaxUndo) undoStack.RemoveAt(0);
             currentState = redoStack.Pop();
 
             RestoreState(currentState);

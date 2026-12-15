@@ -8,11 +8,14 @@ namespace PlotterTool
     {
         SKColor shapeColor = SKColors.Cyan;
         SKColor selectedColor = SKColors.Red;
+        float handleSize = 8f;
 
+        // Call once from the constructor, right after InitializeComponent()
         // Call once from the constructor, right after InitializeComponent()
         void InitTheme()
         {
             ThemeService.Attach(this);
+            ShowGridCheckbox.IsChecked = AppSettings.Current.ShowGridOnStart;
             AppSettings.Changed += OnSettingsChanged;
             ThemeService.Apply(AppSettings.Current);
         }
@@ -22,6 +25,8 @@ namespace PlotterTool
             Dispatcher.Invoke(() =>
             {
                 ApplyCanvasTheme();
+                ConfigureAutoSave();
+                UpdateMaxUndo(AppSettings.Current.UndoSteps);
                 RequestRedraw();
             });
         }
@@ -31,18 +36,19 @@ namespace PlotterTool
         {
             var s = ThemeService.Applied;
             var dark = ThemeService.IsDark(s);
-            var primary = ThemeService.Primary(s).ToSKColor();
             var secondary = ThemeService.Secondary(s).ToSKColor();
 
             // Background, bed and grid
-            clearColor = dark ? new SKColor(0x19, 0x19, 0x19) : new SKColor(0xE6, 0xE6, 0xE6);
+            clearColor = ThemeService.Canvas(s).ToSKColor();
             bedBorderPaint.Color = dark ? new SKColor(0x50, 0x50, 0x50) : new SKColor(0x9E, 0x9E, 0x9E);
             gridMinorPaint.Color = dark ? new SKColor(0x5A, 0x5A, 0x5A) : new SKColor(0xCC, 0xCC, 0xCC);
             gridMajorPaint.Color = dark ? new SKColor(0xBF, 0xBF, 0xBF) : new SKColor(0x8A, 0x8A, 0x8A);
 
-            // Shapes: selection uses the primary (accent) colour
-            shapeColor = dark ? SKColors.Cyan : new SKColor(0x00, 0x6E, 0x8C);
-            selectedColor = primary;
+            // Shapes, selection & handle size
+            shapeColor = ThemeService.Shape(s).ToSKColor();
+            selectedColor = ThemeService.Selection(s).ToSKColor();
+            HandleScreenSize = Math.Clamp(s.HandleSize, 6, 16);
+            antialiasing = s.AntiAlias;
 
             // Selection UI (handles, marquee, multi-select frame) uses the secondary colour
             border.Color = secondary;
@@ -61,9 +67,10 @@ namespace PlotterTool
             penPaint.Color = dark ? SKColors.LightCyan : new SKColor(0x00, 0x83, 0x8F);
 
             // Anti-aliasing setting (grid paints stay aliased on purpose)
-            foreach (var p in new[] { paint, drawPaint, travelPaint, penPaint, border, dash,
-                                      bedBorderPaint, handleFillPaint, handleOutlinePaint,
-                                      handleStemPaint, originPaintX, originPaintY, originPaintCenter })
+            // Anti-aliasing setting (grid paints stay aliased on purpose)
+            foreach (var p in new[] { paint, fillPreviewPaint, drawPaint, travelPaint, penPaint, border, dash,
+                                  bedBorderPaint, handleFillPaint, handleOutlinePaint,
+                                  handleStemPaint, originPaintX, originPaintY, originPaintCenter })
                 p.IsAntialias = s.AntiAlias;
         }
     }

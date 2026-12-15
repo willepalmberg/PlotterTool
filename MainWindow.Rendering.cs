@@ -8,7 +8,7 @@ namespace PlotterTool
 {
     public partial class MainWindow
     {
-        const float HandleScreenSize = 8f;
+        float HandleScreenSize = 8f;
         float HandleHalf => HandleScreenSize / 2f / zoom;
         const float RotateHandleScreenOffset = 25f;
         public string mode = "editor"; // Sätt till "editor" eller "gcode"
@@ -213,6 +213,7 @@ namespace PlotterTool
                         using var textPaint = new SKPaint
                         {
                             Color = isSel ? selectedColor : shapeColor,
+                            IsAntialias = ThemeService.Applied.AntiAlias,
                         };
 
                         canvas.DrawText(SKTextBlob.Create(r.Text ?? "New text", new SKFont()), r.X, r.Y + 12, textPaint);

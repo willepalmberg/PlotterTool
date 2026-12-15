@@ -25,7 +25,8 @@ namespace PlotterTool
         };
 
         static readonly ColorOption[] CanvasPalette =
-        {
+        [
+            new("Theme default", ""),
             new("Pitch black", "#121212"),
             new("Charcoal", "#1E1E1E"),
             new("Dark slate", "#252526"),
@@ -33,13 +34,15 @@ namespace PlotterTool
             new("Soft gray", "#E5E7EB"),
             new("Off-white", "#F5F5F5"),
             new("Pure white", "#FFFFFF"),
-        };
+        ];
 
         static readonly ColorOption[] StrokePalette =
-        {
+        [
+            new("Theme default", ""),
             new("White", "#FFFFFF"),
             new("Black", "#111111"),
-        };
+            .. AccentPalette
+        ];
 
         static readonly double[] SnapDistances = { 0.5, 1, 2, 5, 10, 20 };
         static readonly int[] AutoSaveIntervals = { 1, 2, 5, 10, 15, 30 };
@@ -47,6 +50,13 @@ namespace PlotterTool
         static readonly int[] DecimalOptions = { 1, 2, 3, 4 };
 
         bool loading = true;
+
+        public record ColorOption(string Name, string Hex)
+        {
+            public Brush Brush => string.IsNullOrWhiteSpace(Hex)
+                ? Brushes.Transparent
+                : new SolidColorBrush((Color)ColorConverter.ConvertFromString(Hex));
+        }
 
         public SettingsWindow()
         {
@@ -75,11 +85,24 @@ namespace PlotterTool
             // Appearance
             var modes = ModeBox.Items.OfType<ComboBoxItem>().ToList();
             ModeBox.SelectedItem = modes.FirstOrDefault(i => (string)i.Tag == s.Mode) ?? modes[1];
-            PrimaryBox.SelectedItem = AccentPalette.FirstOrDefault(c => c.Hex.Equals(s.PrimaryColor, StringComparison.OrdinalIgnoreCase)) ?? AccentPalette[13];
-            SecondaryBox.SelectedItem = AccentPalette.FirstOrDefault(c => c.Hex.Equals(s.SecondaryColor, StringComparison.OrdinalIgnoreCase)) ?? AccentPalette[6];
-            CanvasBox.SelectedItem = CanvasPalette.FirstOrDefault(c => c.Hex.Equals(s.CanvasColor, StringComparison.OrdinalIgnoreCase)) ?? CanvasPalette[1];
-            ShapeColorBox.SelectedItem = StrokePalette.FirstOrDefault(c => c.Hex.Equals(s.ShapeColor, StringComparison.OrdinalIgnoreCase)) ?? StrokePalette[0];
-            SelectionColorBox.SelectedItem = StrokePalette.FirstOrDefault(c => c.Hex.Equals(s.SelectionColor, StringComparison.OrdinalIgnoreCase)) ?? StrokePalette[8];
+            PrimaryBox.SelectedItem = AccentPalette.FirstOrDefault(c => c.Hex.Equals(s.PrimaryColor, StringComparison.OrdinalIgnoreCase))
+                ?? AccentPalette.FirstOrDefault(c => c.Hex == "#FF5722")
+                ?? AccentPalette.FirstOrDefault();
+
+            SecondaryBox.SelectedItem = AccentPalette.FirstOrDefault(c => c.Hex.Equals(s.SecondaryColor, StringComparison.OrdinalIgnoreCase))
+                ?? AccentPalette.FirstOrDefault(c => c.Hex == "#03A9F4")
+                ?? AccentPalette.FirstOrDefault();
+
+            CanvasBox.SelectedItem = CanvasPalette.FirstOrDefault(c => c.Hex.Equals(s.CanvasColor, StringComparison.OrdinalIgnoreCase))
+                ?? CanvasPalette.FirstOrDefault();
+
+            ShapeColorBox.SelectedItem = StrokePalette.FirstOrDefault(c => c.Hex.Equals(s.ShapeColor, StringComparison.OrdinalIgnoreCase))
+                ?? StrokePalette.FirstOrDefault();
+
+            SelectionColorBox.SelectedItem = StrokePalette.FirstOrDefault(c => c.Hex.Equals(s.SelectionColor, StringComparison.OrdinalIgnoreCase))
+                ?? StrokePalette.FirstOrDefault(c => c.Hex == "#03A9F4")
+                ?? StrokePalette.LastOrDefault();
+
             AntiAliasCheck.IsChecked = s.AntiAlias;
             ShowGridCheck.IsChecked = s.ShowGridOnStart;
             HandleSlider.Value = Math.Clamp(s.HandleSize, 6, 16);
