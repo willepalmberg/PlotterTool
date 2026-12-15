@@ -10,7 +10,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using DarkNetTheme = Dark.Net.Theme;   // MaterialDesignThemes.Wpf also has a Theme type
 
-namespace PlotterTool
+namespace PlotterTool.Models
 {
     public static class ThemeService
     {

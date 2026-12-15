@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using PlotterTool.Models;
+using SkiaSharp;
 using SkiaSharp.Views.WPF;   // Color.ToSKColor()
 
 namespace PlotterTool
