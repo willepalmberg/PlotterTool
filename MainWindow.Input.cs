@@ -1,9 +1,11 @@
-﻿using PlotterTool.Models;
+﻿using FluentDialogs.Enums;
+using PlotterTool.Models;
 using SkiaSharp;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 namespace PlotterTool
 {
@@ -15,7 +17,7 @@ namespace PlotterTool
         bool isDraggingSelected;
         SKPoint dragMouseStart;
         SKPoint dragRectStart;
-        bool snappingEnabled = true;
+        bool snappingEnabled = AppSettings.Current.SnapByDefault;
         bool isResizing;
         int resizeHandle = -1;
         SKPoint resizeAnchor;
@@ -46,6 +48,12 @@ namespace PlotterTool
         bool ShouldSnap(ShapeObject? s) => snappingEnabled && s != null;
 
         static int OppositeHandle(int h) => h < 4 ? (h + 2) % 4 : 5 + (h - 5 + 2) % 4;
+
+        static float SnapValue(float val)
+        {
+            float step = (float)Math.Max(0.01, AppSettings.Current.SnapDistance);
+            return MathF.Round(val / step) * step;
+        }
 
         public SKRect? MarqueeRect => !isMarquee ? null : new SKRect(
             Math.Min(marqueeStart.X, marqueeEnd.X), Math.Min(marqueeStart.Y, marqueeEnd.Y),
@@ -205,8 +213,8 @@ namespace PlotterTool
 
                     if (ShouldSnap(s))
                     {
-                        s.X = float.Round(s.X);
-                        s.Y = float.Round(s.Y);
+                        s.X = SnapValue(s.X);
+                        s.Y = SnapValue(s.Y);
                     }
                 }
 
@@ -257,8 +265,8 @@ namespace PlotterTool
 
                 if (selectedSet.All(ShouldSnap))
                 {
-                    mx = float.Round(mx);
-                    my = float.Round(my);
+                    mx = SnapValue(mx);
+                    my = SnapValue(my);
                 }
 
                 var keepAspect = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || LockAspectToggle?.IsChecked == true;
@@ -357,8 +365,8 @@ namespace PlotterTool
 
                 if (ShouldSnap(selected))
                 {
-                    selected.X = float.Round(selected.X);
-                    selected.Y = float.Round(selected.Y);
+                    selected.X = SnapValue(selected.X);
+                    selected.Y = SnapValue(selected.Y);
                 }
 
                 UpdatePropertiesPanel();
@@ -428,8 +436,8 @@ namespace PlotterTool
 
             if (ShouldSnap(selected))
             {
-                selected.X = float.Round(selected.X);
-                selected.Y = float.Round(selected.Y);
+                selected.X = SnapValue(selected.X);
+                selected.Y = SnapValue(selected.Y);
             }
 
             isDraggingSelected = false;
