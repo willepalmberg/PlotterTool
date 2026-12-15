@@ -72,7 +72,7 @@ namespace PlotterTool
             ShapeObjectLayer.InvalidateVisual();
         }
 
-        void Window_Loaded(object sender, RoutedEventArgs e)
+        async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             FontFamilyBox.ItemsSource = Fonts.SystemFontFamilies
                 .Select(f => f.Source)
@@ -84,6 +84,10 @@ namespace PlotterTool
 
             snappingEnabled = true;
             ToggledIcon.Kind = PackIconKind.MagnetOn;
+
+            ConfigureAutoSave();
+            AppSettings.Changed += ConfigureAutoSave;
+            await CheckAutoSaveRecoveryAsync();
 
             CenterView();
         }
@@ -157,6 +161,9 @@ namespace PlotterTool
             panSurface = null;
             AppSettings.Changed -= OnSettingsChanged;
             CompositionTarget.Rendering -= OnRendering;
+            AppSettings.Changed -= ConfigureAutoSave;
+            _autoSaveTimer?.Stop();
+            ClearAutoSaveRecovery();
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 namespace PlotterTool
@@ -15,8 +16,15 @@ namespace PlotterTool
         string? currentFile;
         bool isDirty;
 
+        DispatcherTimer? _autoSaveTimer;
+        bool _isAutoSaving;
+
         // Bump when the file format changes in a way that needs converting on load
         private const int ProjectVersion = 2;
+
+        static string RecoveryFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "PlotterTool", "Recovery", "autosave.ptproject");
 
         public class SaveFile
         {
@@ -54,18 +62,20 @@ namespace PlotterTool
         {
             if (confirmDiscard && !await ConfirmDiscardChangesAsync()) return;
 
+            var s = AppSettings.Current;
+
             Select(null);
             selectionHistory.Clear();
             ClearGcodePreview();
 
-            BedWidth.Text = "200";
-            BedHeight.Text = "200";
+            BedWidth.Text = Fmt((float)s.DefaultBedWidth);
+            BedHeight.Text = Fmt((float)s.DefaultBedHeight);
             CommitBedSize();
 
             origin = "OriginTopLeft";
             if (FindName(origin) is RadioButton rb) rb.IsChecked = true;
 
-            SetSpeeds(1500, 5000);
+            SetSpeeds((float)s.DefaultDrawSpeed, (float)s.DefaultTravelSpeed);
 
             ShapeObjects.Clear();
             EditorMode();
@@ -76,7 +86,19 @@ namespace PlotterTool
             savePath = null;
             currentFile = null;
             SetDirty(false);
+            ClearAutoSaveRecovery();
         }
+
+        SaveFile CreateSaveSnapshot() => new()
+        {
+            Version = ProjectVersion,
+            BedWidth = (float)BuildPlate.Width,
+            BedHeight = (float)BuildPlate.Height,
+            Origin = origin,
+            DrawFeed = feedDraw,
+            TravelFeed = feedTravel,
+            Shapes = ShapeObjects
+        };
 
         async Task<bool> SaveAsync(bool saveAs)
         {
@@ -98,18 +120,7 @@ namespace PlotterTool
 
             try
             {
-                var saveFile = new SaveFile
-                {
-                    Version = ProjectVersion,
-                    BedWidth = (float)BuildPlate.Width,
-                    BedHeight = (float)BuildPlate.Height,
-                    Origin = origin,
-                    DrawFeed = feedDraw,
-                    TravelFeed = feedTravel,
-                    Shapes = ShapeObjects
-                };
-
-                string json = JsonSerializer.Serialize(saveFile, SaveOptions);
+                string json = JsonSerializer.Serialize(CreateSaveSnapshot(), SaveOptions);
 
                 // Write next to the target first, then swap it in: a crash mid-write
                 // can't leave a half-written project behind
@@ -120,6 +131,7 @@ namespace PlotterTool
                 currentFile = path;
                 savePath = path;
                 SetDirty(false);
+                ClearAutoSaveRecovery();
                 return true;
             }
             catch (Exception ex)
@@ -145,10 +157,18 @@ namespace PlotterTool
             };
             if (dlg.ShowDialog(this) != true) return;
 
+            if (await LoadFromFileAsync(dlg.FileName, isRecovery: false))
+            {
+                ClearAutoSaveRecovery();
+            }
+        }
+
+        async Task<bool> LoadFromFileAsync(string filePath, bool isRecovery)
+        {
             SaveFile? saveFile;
             try
             {
-                string json = await File.ReadAllTextAsync(dlg.FileName);
+                string json = await File.ReadAllTextAsync(filePath);
                 saveFile = JsonSerializer.Deserialize<SaveFile>(json, SaveOptions);
                 if (saveFile == null) throw new InvalidDataException("The file is empty.");
             }
@@ -160,7 +180,7 @@ namespace PlotterTool
                     Message = $"Could not load project:\n{ex.Message}",
                     Icon = MessageBoxIcon.Error
                 });
-                return;
+                return false;
             }
 
             var shapes = (saveFile.Shapes ?? new()).Where(s => s != null).ToList();
@@ -170,8 +190,9 @@ namespace PlotterTool
             selectionHistory.Clear();
             ClearGcodePreview();
 
-            float bw = saveFile.BedWidth > 0 ? saveFile.BedWidth : 200;
-            float bh = saveFile.BedHeight > 0 ? saveFile.BedHeight : 200;
+            var settings = AppSettings.Current;
+            float bw = saveFile.BedWidth > 0 ? saveFile.BedWidth : (float)settings.DefaultBedWidth;
+            float bh = saveFile.BedHeight > 0 ? saveFile.BedHeight : (float)settings.DefaultBedHeight;
             BedWidth.Text = Fmt(bw);
             BedHeight.Text = Fmt(bh);
             CommitBedSize();   // sizes and positions the plate and its border
@@ -189,9 +210,100 @@ namespace PlotterTool
             CommitState();
             RequestRedraw();
 
-            savePath = dlg.FileName;
-            currentFile = dlg.FileName;
-            SetDirty(false);
+            if (isRecovery)
+            {
+                savePath = null;
+                currentFile = null;
+                SetDirty(true);
+            }
+            else
+            {
+                savePath = filePath;
+                currentFile = filePath;
+                SetDirty(false);
+            }
+
+            return true;
+        }
+
+        // ============================================================ AUTOSAVE RECOVERY
+
+        public void ConfigureAutoSave()
+        {
+            var s = AppSettings.Current;
+            if (!s.AutoSaveEnabled)
+            {
+                _autoSaveTimer?.Stop();
+                return;
+            }
+
+            if (_autoSaveTimer == null)
+            {
+                _autoSaveTimer = new DispatcherTimer();
+                _autoSaveTimer.Tick += async (_, _) => await AutoSaveRecoveryAsync();
+            }
+
+            _autoSaveTimer.Interval = TimeSpan.FromMinutes(Math.Max(1, s.AutoSaveIntervalMinutes));
+            if (!_autoSaveTimer.IsEnabled)
+                _autoSaveTimer.Start();
+        }
+
+        async Task AutoSaveRecoveryAsync()
+        {
+            if (_isAutoSaving || !isDirty || ShapeObjects.Count == 0) return;
+
+            _isAutoSaving = true;
+            try
+            {
+                string json = JsonSerializer.Serialize(CreateSaveSnapshot(), SaveOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(RecoveryFilePath)!);
+
+                string temp = RecoveryFilePath + ".tmp";
+                await File.WriteAllTextAsync(temp, json);
+                File.Move(temp, RecoveryFilePath, overwrite: true);
+            }
+            catch
+            {
+                // Ignore background autosave failures so user workflow is never interrupted
+            }
+            finally
+            {
+                _isAutoSaving = false;
+            }
+        }
+
+        public async Task CheckAutoSaveRecoveryAsync()
+        {
+            if (!File.Exists(RecoveryFilePath)) return;
+
+            var result = await _dialogs.ShowAsync(new MessageBoxOptions
+            {
+                Title = "Recover unsaved project",
+                Message = "PlotterTool found an autosaved recovery copy from a previous session. Do you want to restore it?",
+                Icon = MessageBoxIcon.Question,
+                CustomButtons =
+                [
+                    new() { Text = "Restore", Result = MessageBoxResult.Yes, Style = ButtonStyle.Primary, IsDefault = true },
+                    new() { Text = "Discard", Result = MessageBoxResult.No }
+                ]
+            });
+
+            if (result == MessageBoxResult.Yes)
+            {
+                await LoadFromFileAsync(RecoveryFilePath, isRecovery: true);
+            }
+
+            ClearAutoSaveRecovery();
+        }
+
+        public void ClearAutoSaveRecovery()
+        {
+            try
+            {
+                if (File.Exists(RecoveryFilePath))
+                    File.Delete(RecoveryFilePath);
+            }
+            catch { }
         }
 
         // Converts shapes saved by older versions of the app
