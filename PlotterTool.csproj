@@ -10,14 +10,20 @@
 		<ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<StartupObject>PlotterTool.App</StartupObject>
-		<Version>2026.12.15.1</Version>
-		<AssemblyVersion>2026.12.15.1</AssemblyVersion>
-		<FileVersion>2026.12.15.1</FileVersion>
+		<Version>2026.12.16.1</Version>
+		<AssemblyVersion>2026.12.16.1</AssemblyVersion>
+		<FileVersion>2026.12.16.1</FileVersion>
+		<Configurations>Debug;Release;Publish</Configurations>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
 		<DebugType>none</DebugType>
 		<DebugSymbols>false</DebugSymbols>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Publish'">
+	  <DebugType>none</DebugType>
+	  <DebugSymbols>false</DebugSymbols>
 	</PropertyGroup>
 
 	<ItemGroup>
