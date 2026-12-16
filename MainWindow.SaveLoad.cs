@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using static PlotterTool.MainWindow;
 using MessageBoxOptions = FluentDialogs.Models.MessageBoxOptions;
 
 namespace PlotterTool
@@ -30,6 +31,8 @@ namespace PlotterTool
         {
             // Missing in old files, so they load as 0
             public int Version { get; set; }
+            public float BedWidth { get; set; } = 200;
+            public float BedHeight { get; set; } = 200;
             public string Origin { get; set; } = "OriginTopLeft";
             public float DrawFeed { get; set; } = 1500;     // mm/min while drawing
             public float TravelFeed { get; set; } = 5000;   // mm/min while moving with the pen up
@@ -66,6 +69,7 @@ namespace PlotterTool
             selectionHistory.Clear();
             ClearGcodePreview();
 
+            var settings = AppSettings.Current;
             BedWidth.Text = Fmt((float)s.DefaultBedWidth);
             BedHeight.Text = Fmt((float)s.DefaultBedHeight);
             CommitBedSize();
@@ -90,6 +94,8 @@ namespace PlotterTool
         SaveFile CreateSaveSnapshot() => new()
         {
             Version = ProjectVersion,
+            BedWidth = (float)BuildPlate.Width,
+            BedHeight = (float)BuildPlate.Height,
             Origin = origin,
             DrawFeed = feedDraw,
             TravelFeed = feedTravel,
