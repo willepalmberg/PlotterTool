@@ -16,7 +16,6 @@ namespace PlotterTool
         // TODO: Gör koden bli mer läsbar genom att dela upp den i flera filer och klasser, samt lägga till kommentarer och byta namn på variabler.
         // TODO: Gör så att man kan skala GUI element.
         // TODO: Gör så att kordenaternas origin även ändras om maskin origin ändras.
-        // TODO: Implementera squiggle algorithm för att konvertera bilder till linjer och punkter, liknande edge detetction.
         // TODO: Stöd för enlinjers-typsnitt (Hershey/stick fonts) så att text kan ritas i ett drag utan dubbla konturer.
         // TODO: Lager och pennbyten (M0-paus i G-code) för utskrifter med flera färger/pennor.
         // TODO: Dry-run / "Frame"-funktion som kör runt yttermåtten med pennan uppe för att kontrollera pappersplacering.
