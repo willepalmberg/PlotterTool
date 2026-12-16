@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "PlotterTool"
-#define MyAppVersion "2026.12.14.2"
+#define MyAppVersion "2026.12.15.1"
 #define MyAppPublisher "Wille Palmberg"
 #define MyAppURL "https://github.com/willepalmberg/PlotterTool"
 #define MyAppExeName "PlotterTool.exe"

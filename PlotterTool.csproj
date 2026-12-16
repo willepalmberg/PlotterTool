@@ -10,9 +10,9 @@
 		<ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<StartupObject>PlotterTool.App</StartupObject>
-		<Version>2026.12.14.2</Version>
-		<AssemblyVersion>2026.12.14.2</AssemblyVersion>
-		<FileVersion>2026.12.14.2</FileVersion>
+		<Version>2026.12.15.1</Version>
+		<AssemblyVersion>2026.12.15.1</AssemblyVersion>
+		<FileVersion>2026.12.15.1</FileVersion>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
