@@ -11,6 +11,8 @@
 * **Boolean & Transform Operations:** Combine or modify shapes using **Union**, **Difference**, and **Intersection** operations, as well as horizontal/vertical flipping, rotation, corner radius adjustments, and aspect-ratio locking.
 * **Project Management:** Save and load your workspace projects, complete with full Undo/Redo history and automatic crash/autosave recovery.
 
+![1](Docs/1.png)
+
 ### Rich Fill Algorithms
 
 Turn solid shapes into intricate plotter-friendly patterns with 13 customizable fill modes (adjustable spacing, pen width, angle, and ring count):
@@ -29,6 +31,8 @@ Turn solid shapes into intricate plotter-friendly patterns with 13 customizable 
   * Toggle visibility for draw paths, travel paths, and the virtual pen head.
 
 ### Direct Machine Control (GRBL / Serial)
+
+![2](Docs/2.png)
 
 * **Bed & Origin Setup:** Configure custom bed dimensions (in mm) and select from all four machine origin corners (Top-Left, Top-Right, Bottom-Left, Bottom-Right).
 * **Serial Connection:** Auto-detect COM ports and connect with configurable baud rates.
