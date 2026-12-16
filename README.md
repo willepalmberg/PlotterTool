@@ -21,6 +21,8 @@ Turn solid shapes into intricate plotter-friendly patterns with 13 customizable 
 * **Geometric & Artistic:** Triangles, Wave, Zigzag, Dots, Stipple, Honeycomb, Spiral, Radial, and Hilbert curves
 * **Outline Control:** Independently toggle shape outlines on or off.
 
+![3](Docs/3.png)
+
 ### G-Code Generation & Visual Simulator
 
 * **One-Click Toolpath Generation:** Convert your canvas design into clean G-code with customizable draw speeds, travel speeds, and pen-up/pen-down commands.
@@ -32,12 +34,13 @@ Turn solid shapes into intricate plotter-friendly patterns with 13 customizable 
 
 ### Direct Machine Control (GRBL / Serial)
 
-![2](Docs/2.png)
-
 * **Bed & Origin Setup:** Configure custom bed dimensions (in mm) and select from all four machine origin corners (Top-Left, Top-Right, Bottom-Left, Bottom-Right).
 * **Serial Connection:** Auto-detect COM ports and connect with configurable baud rates.
 * **Manual Jogging & Calibration:** Directional X/Y jogging, customizable step sizes and feed rates, Homing (`$H`), Unlocking (`$X`), Set Work Zero, Go to Zero, and manual Pen Up/Down triggers.
 * **Live Streaming & Console:** Stream G-code directly to your plotter with progress tracking, Pause/Resume/Stop controls, and an interactive serial console for sending raw commands.
+
+![2](Docs/2.png)
+
 
 ## Tech Stack
 
