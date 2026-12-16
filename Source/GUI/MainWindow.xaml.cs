@@ -23,7 +23,9 @@ namespace PlotterTool
         // TODO: Lagerlista / objektpanel för att se, låsa, dölja och ändra ordning på former.
         // TODO: Filtrera bort överlappande/dubbla linjer så att plottern inte ritar samma sträcka två gånger.
         // TODO: Cirklar innanför former med Difference fungerar inte.
-        // TODO: Concentric fill på en form med roundrect som hål genererar inte gcode korrekt
+        // TODO: Concentric fill på en form med roundrect som hål genererar inte gcode korrekt.
+        // TODO: Teman fungerar inte som de ska.
+        // TODO: Projekt och app inställningar fungerar inte korrekt.
 
         public readonly IMessageBoxService _dialogs = App.Services!.GetRequiredService<IMessageBoxService>(); bool _closeConfirmed;
         bool _confirming;
