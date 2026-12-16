@@ -1,4 +1,4 @@
-# PlotterTool
+# PlotterTool (UNDER HEAVY DEVELOPMENT)
 
 **PlotterTool** is a modern, desktop vector design, G-code generation, and direct machine control application built for pen plotters and CNC drawing machines. Built on **WPF (.NET)** and hardware-accelerated with **SkiaSharp**, it streamlines the entire workflow from designing shapes and text to generating optimized toolpaths and streaming G-code directly to your plotter.
 
@@ -88,7 +88,6 @@ Turn solid shapes into intricate plotter-friendly patterns with 13 customizable 
 * [ ] **SVG Support:** Import and export standard `.svg` vector files.
 * [ ] **DXF Support:** Import `.dxf` CAD drawings for technical plotting.
 * [ ] **G-Code Import:** Load external `.gcode` or `.nc` files directly into the previewer and machine sender.
-* [ ] **Image-to-Vector Algorithms:** Squiggle, edge-detection, and halftone dithering algorithms for converting imported bitmaps into continuous plotter lines.
 
 ### Vector Editing & Geometry
 * [ ] **Single-Line Fonts:** Native support for Hershey/stick fonts to draw text in a single pass without double outlines.
@@ -97,17 +96,10 @@ Turn solid shapes into intricate plotter-friendly patterns with 13 customizable 
 * [ ] **Array & Grid Cloner:** Duplicate shapes in rectangular or circular patterns with configurable row/column offsets.
 * [ ] **Boolean & Fill Bug Fixes:** Resolve `Difference` operations with inner circles and fix concentric fill generation on shapes containing rounded-rectangle cutouts.
 
-### Toolpath Optimization & G-Code
-* [ ] **Travel Path Optimization:** Traveling Salesperson (TSP) / nearest-neighbor sorting to minimize pen-up travel distance between paths.
-* [ ] **Path Joining & Simplification:** Merge connected line segments to prevent unnecessary pen lifts and apply Ramer-Douglas-Peucker simplification to reduce G-code size.
-* [ ] **Duplicate Line Removal:** Filter out overlapping lines so the plotter does not trace the same segment twice.
-* [ ] **Custom Start/End G-Code:** User-configurable header and footer G-code macros (e.g., auto-home on start, park head on finish) and pen-up/pen-down dwell delays (`G4`).
-
 ### Workspace, Layers & Machine Control
 * [ ] **Layers & Multi-Pen Workflow:** Layer management panel (hide, lock, reorder, assign colors) with automatic `M0` pause insertion for multi-pen swaps.
 * [ ] **Dry-Run / Bounding Box Frame:** Trace the outer bounds of the design with the pen raised to verify paper placement before plotting.
 * [ ] **Machine Profiles:** Save and switch between presets for different plotters (bed size, feed rates, origin, pen commands).
-* [ ] **Dynamic Coordinate Origin:** Automatically update canvas ruler coordinates when changing the machine origin corner.
 * [ ] **UI Scaling & Code Refactoring:** Add adjustable UI scaling options and modularize the codebase into cleaner, well-documented services.
 
 ## Contributing
