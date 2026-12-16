@@ -1,4 +1,5 @@
-using PlotterTool.Models;
+using PlotterTool.Modules.Paths;
+using PlotterTool.src.Modules.MainWindow;
 using System.Windows;
 
 namespace PlotterTool

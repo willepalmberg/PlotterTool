@@ -5,7 +5,7 @@
     xmlns:local="clr-namespace:PlotterTool"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     ShutdownMode="OnLastWindowClose"
-    StartupUri="SplashScreen.xaml">
+    StartupUri="Source\GUI\SplashScreen.xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

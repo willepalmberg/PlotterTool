@@ -1,4 +1,4 @@
-﻿using PlotterTool.Models;
+﻿using PlotterTool.Modules.Paths;
 using SkiaSharp;
 
 namespace PlotterTool

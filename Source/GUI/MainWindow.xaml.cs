@@ -2,6 +2,7 @@
 using FluentDialogs.Enums;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.DependencyInjection;
+using PlotterTool.src.Modules.MainWindow;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;

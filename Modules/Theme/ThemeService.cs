@@ -4,13 +4,14 @@ using FluentDialogs.Enums;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
+using PlotterTool.src.Modules.MainWindow;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using DarkNetTheme = Dark.Net.Theme;   // MaterialDesignThemes.Wpf also has a Theme type
 
-namespace PlotterTool.Models
+namespace PlotterTool.Modules.Themes
 {
     public static class ThemeService
     {

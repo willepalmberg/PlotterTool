@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Windows.Media;
 
-namespace PlotterTool.Models
+namespace PlotterTool.Modules.Gcode
 {
     public partial class MainWindow
     {

@@ -1,4 +1,5 @@
-﻿using PlotterTool.Models;
+﻿using PlotterTool.Modules.Paths;
+using PlotterTool.Modules.Themes;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using System.Diagnostics;

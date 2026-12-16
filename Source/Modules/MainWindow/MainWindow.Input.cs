@@ -1,5 +1,6 @@
 ﻿using FluentDialogs.Enums;
-using PlotterTool.Models;
+using PlotterTool.Modules.Paths;
+using PlotterTool.src.Modules.MainWindow;
 using SkiaSharp;
 using System.Diagnostics;
 using System.Windows;

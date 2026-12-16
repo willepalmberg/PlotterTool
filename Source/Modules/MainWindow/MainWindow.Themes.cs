@@ -1,4 +1,5 @@
-﻿using PlotterTool.Models;
+﻿using PlotterTool.Modules.Themes;
+using PlotterTool.src.Modules.MainWindow;
 using SkiaSharp;
 using SkiaSharp.Views.WPF;   // Color.ToSKColor()
 
@@ -41,8 +42,8 @@ namespace PlotterTool
             // Background, bed and grid
             clearColor = ThemeService.Canvas(s).ToSKColor();
             bedBorderPaint.Color = dark ? new SKColor(0x50, 0x50, 0x50) : new SKColor(0x9E, 0x9E, 0x9E);
-            gridMinorPaint.Color = dark ? new SKColor(0x5A, 0x5A, 0x5A) : new SKColor(0xCC, 0xCC, 0xCC);
-            gridMajorPaint.Color = dark ? new SKColor(0xBF, 0xBF, 0xBF) : new SKColor(0x8A, 0x8A, 0x8A);
+            gridMinorPaint.Color = dark ? SKColor.Parse("#1A1A1A") : new SKColor(0xCC, 0xCC, 0xCC);
+            gridMajorPaint.Color = dark ? SKColor.Parse("#2A2A2A") : new SKColor(0x8A, 0x8A, 0x8A);
 
             // Shapes, selection & handle size
             shapeColor = ThemeService.Shape(s).ToSKColor();

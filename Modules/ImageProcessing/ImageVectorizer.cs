@@ -1,7 +1,7 @@
-using PlotterTool.Models;
+using PlotterTool.Modules.Paths;
 using Cv = OpenCvSharp;
 
-namespace PlotterTool
+namespace PlotterTool.Modules.ImageProcessing
 {
     // Methods that turn a grayscale image directly into pen paths (no edge map in between).
     // Dark = more ink. All coordinates are in image pixels.

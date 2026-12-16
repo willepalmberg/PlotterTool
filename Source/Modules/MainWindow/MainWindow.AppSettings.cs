@@ -1,7 +1,7 @@
 ﻿using System.IO;
 using System.Text.Json;
 
-namespace PlotterTool
+namespace PlotterTool.src.Modules.MainWindow
 {
     public class AppSettings
     {

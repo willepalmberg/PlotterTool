@@ -1,4 +1,4 @@
-﻿using PlotterTool.Models;
+﻿using PlotterTool.Modules.Paths;
 using SkiaSharp;
 using System.Diagnostics;
 using System.Globalization;
@@ -6,7 +6,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using static PlotterTool.Models.MainWindow;
+using static PlotterTool.Modules.Gcode.MainWindow;
 
 namespace PlotterTool
 {

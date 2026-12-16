@@ -1,5 +1,6 @@
 ﻿using FluentDialogs.Enums;
-using PlotterTool.Models;
+using PlotterTool.Modules.Paths;
+using PlotterTool.src.Modules.MainWindow;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;

@@ -1,6 +1,4 @@
-﻿using PlotterTool.Models;
-
-namespace PlotterTool
+﻿namespace PlotterTool.Modules.Paths
 {
     public static class Skeleton
     {

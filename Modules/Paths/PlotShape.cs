@@ -1,6 +1,6 @@
 ﻿using SkiaSharp;
 
-namespace PlotterTool.Models
+namespace PlotterTool.Modules.Paths
 {
     // Bas objektet för alla former på plattan som kan konverteras till GCode
     public enum FillMode

@@ -1,5 +1,5 @@
 ﻿using MaterialDesignThemes.Wpf;
-using PlotterTool.Models;
+using PlotterTool.Modules.Paths;
 using SkiaSharp;
 using System.Diagnostics;
 using System.IO;

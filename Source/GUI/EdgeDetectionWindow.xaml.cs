@@ -1,6 +1,5 @@
 ﻿using Microsoft.Win32;
 using OpenCvSharp.WpfExtensions;
-using PlotterTool.Models;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,6 +7,11 @@ using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using Cv = OpenCvSharp;
+using PlotterTool.Modules.Paths;
+using PlotterTool.Modules.Shapes;
+using PlotterTool.Modules.Themes;
+using PlotterTool.Modules.ImageProcessing;
+using PlotterTool.src.Modules.MainWindow;
 
 namespace PlotterTool
 {

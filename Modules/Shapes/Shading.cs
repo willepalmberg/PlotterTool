@@ -1,6 +1,7 @@
 ﻿using OpenCvSharp;
+using PlotterTool.Modules.Paths;
 
-namespace PlotterTool.Models
+namespace PlotterTool.Modules.Shapes
 {
     public static class ArtisticShading
     {
