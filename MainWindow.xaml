@@ -981,6 +981,20 @@
                                     ToolTip="Speed while moving with the pen up" />
                             </UniformGrid>
 
+                            <TextBlock Style="{StaticResource GroupHeader}" Text="Pen" />
+                            <UniformGrid Columns="2">
+                                <TextBox
+                                    x:Name="PenUpText"
+                                    md:HintAssist.Hint="Pen up command"
+                                    LostFocus="MachineSetting_Changed"
+                                    Style="{StaticResource PropBox}" />
+                                <TextBox
+                                    x:Name="PenDownText"
+                                    md:HintAssist.Hint="Pen down command"
+                                    LostFocus="MachineSetting_Changed"
+                                    Style="{StaticResource PropBox}" />
+                            </UniformGrid>
+
                             <Grid Margin="3,8,3,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -1140,6 +1154,7 @@
                                             ToolTip="Jog Y-">
                                             <md:PackIcon Kind="ArrowDown" />
                                         </Button>
+
                                         <Border />
                                     </UniformGrid>
 
@@ -1165,21 +1180,10 @@
                                             ToolTip="Set current position as zero">
                                             <md:PackIcon Kind="Crosshairs" />
                                         </Button>
+
                                     </StackPanel>
                                 </Grid>
-
-                                <TextBlock Style="{StaticResource GroupHeader}" Text="Pen" />
-                                <UniformGrid Columns="2">
-                                    <TextBox
-                                        x:Name="PenUpText"
-                                        md:HintAssist.Hint="Pen up command"
-                                        LostFocus="MachineSetting_Changed"
-                                        Style="{StaticResource PropBox}" />
-                                    <TextBox
-                                        x:Name="PenDownText"
-                                        md:HintAssist.Hint="Pen down command"
-                                        LostFocus="MachineSetting_Changed"
-                                        Style="{StaticResource PropBox}" />
+                                <UniformGrid Margin="3,10,3,0" Columns="2">
                                     <Button
                                         Margin="3"
                                         Click="PenUp_Click"

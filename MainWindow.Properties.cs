@@ -123,6 +123,9 @@ namespace PlotterTool
                 return;
             }
 
+            if (box.Name == BedWidth.Name || box.Name == BedHeight.Name)
+                CommitBedSize();
+
             if (selectedSet.Count == 1 && selected != null)
                 ApplySingle(selected, box, v);
             else
@@ -138,11 +141,14 @@ namespace PlotterTool
         {
             if (!IsLoaded || BuildPlate == null) return;
 
+            var settings = AppSettings.Current;
+
             if (double.TryParse(BedWidth.Text, out double width) && width > 0)
             {
                 BuildPlate.Width = width;
                 WorkspaceBorder.Width = width;
                 WorkspaceBorder.Width = BuildPlate.Width + 2 * BorderT;
+                settings.DefaultBedWidth = width;
                 Canvas.SetLeft(WorkspaceBorder, -BorderT);
 
                 UpdatePropertiesPanel();
@@ -153,6 +159,7 @@ namespace PlotterTool
                 BuildPlate.Height = height;
                 WorkspaceBorder.Height = height;
                 WorkspaceBorder.Height = BuildPlate.Height + 2 * BorderT;
+                settings.DefaultBedHeight = height;
                 Canvas.SetTop(WorkspaceBorder, -BorderT);
 
                 UpdatePropertiesPanel();

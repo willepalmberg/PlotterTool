@@ -20,7 +20,7 @@ namespace PlotterTool
 
         // Editor
         public bool SnapByDefault { get; set; } = true;
-        public double SnapDistance { get; set; } = 5.0;
+        public double SnapDistance { get; set; } = 1.0;
         public double ZoomSpeed { get; set; } = 1.0;
         public int UndoSteps { get; set; } = 50;
         public bool ConfirmBeforeClear { get; set; } = true;
@@ -34,6 +34,8 @@ namespace PlotterTool
         public double DefaultTravelSpeed { get; set; } = 3000.0;
         public int DefaultBaudRate { get; set; } = 115200;
         public bool AutoConnectLastPort { get; set; } = false;
+        public string DefaultPenUpCommand { get; set; } = "G01 Z0";
+        public string DefaultPenDownCommand { get; set; } = "G01 Z-5";
 
         // G-code
         public int GcodeDecimals { get; set; } = 3;

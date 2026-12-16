@@ -30,8 +30,6 @@ namespace PlotterTool
         {
             // Missing in old files, so they load as 0
             public int Version { get; set; }
-            public float BedWidth { get; set; } = 200;
-            public float BedHeight { get; set; } = 200;
             public string Origin { get; set; } = "OriginTopLeft";
             public float DrawFeed { get; set; } = 1500;     // mm/min while drawing
             public float TravelFeed { get; set; } = 5000;   // mm/min while moving with the pen up
@@ -92,8 +90,6 @@ namespace PlotterTool
         SaveFile CreateSaveSnapshot() => new()
         {
             Version = ProjectVersion,
-            BedWidth = (float)BuildPlate.Width,
-            BedHeight = (float)BuildPlate.Height,
             Origin = origin,
             DrawFeed = feedDraw,
             TravelFeed = feedTravel,
@@ -191,10 +187,8 @@ namespace PlotterTool
             ClearGcodePreview();
 
             var settings = AppSettings.Current;
-            float bw = saveFile.BedWidth > 0 ? saveFile.BedWidth : (float)settings.DefaultBedWidth;
-            float bh = saveFile.BedHeight > 0 ? saveFile.BedHeight : (float)settings.DefaultBedHeight;
-            BedWidth.Text = Fmt(bw);
-            BedHeight.Text = Fmt(bh);
+            BedWidth.Text = Fmt((float)settings.DefaultBedWidth);
+            BedHeight.Text = Fmt((float)settings.DefaultBedHeight);
             CommitBedSize();   // sizes and positions the plate and its border
 
             origin = string.IsNullOrEmpty(saveFile.Origin) ? "OriginTopLeft" : saveFile.Origin;
