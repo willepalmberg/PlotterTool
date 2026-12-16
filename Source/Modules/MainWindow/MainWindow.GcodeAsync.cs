@@ -254,14 +254,21 @@ namespace PlotterTool
                 var tp = toolpaths[t];
                 if (tp == null || tp.Segments.Count == 0) continue;
 
-                var startM = ToM(tp.Start);
+                static float Round3(float v) => MathF.Round(v, 3, MidpointRounding.AwayFromZero);
+                static SKPoint Quantize(SKPoint p) => new(Round3(p.X), Round3(p.Y));
+
+                var startM = Quantize(ToM(tp.Start));
                 sb.AppendLine($"G00 X{F(startM.X)} Y{F(startM.Y)} F{F(ctx.FeedTravel)}");
                 sb.AppendLine(ctx.PenDown + " ; Pen Down");
 
                 SKPoint curM = startM;
                 foreach (var seg in tp.Segments)
                 {
-                    var endM = ToM(seg.End);
+                    var endM = Quantize(ToM(seg.End));
+
+                    // Skip zero-length moves after 3-decimal rounding (prevents accidental 360° arcs)
+                    if (curM == endM && !(seg.IsArc && SKPoint.Distance(tp.Start, seg.End) < 1e-3f && tp.Segments.Count == 1))
+                        continue;
 
                     if (!seg.IsArc)
                     {
@@ -270,10 +277,29 @@ namespace PlotterTool
                     else
                     {
                         var centerM = ToM(seg.Center);
-                        bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
-                        sb.AppendLine($"{(machineCw ? "G02" : "G03")} X{F(endM.X)} Y{F(endM.Y)} " +
-                                      $"I{F(centerM.X - curM.X)} J{F(centerM.Y - curM.Y)} F{F(ctx.FeedDraw)}");
+                        float i = Round3(centerM.X - curM.X);
+                        float j = Round3(centerM.Y - curM.Y);
+
+                        float cx = curM.X + i;
+                        float cy = curM.Y + j;
+                        float rStart = MathF.Sqrt(i * i + j * j);
+                        float dx = endM.X - cx;
+                        float dy = endM.Y - cy;
+                        float rEnd = MathF.Sqrt(dx * dx + dy * dy);
+
+                        if (rStart < 0.5f || MathF.Abs(rStart - rEnd) > 0.0005f)
+                        {
+                            // Fallback to linear move if quantized arc is invalid for GRBL/FluidNC
+                            sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{F(ctx.FeedDraw)}");
+                        }
+                        else
+                        {
+                            bool machineCw = invertArcDir ? !seg.Clockwise : seg.Clockwise;
+                            sb.AppendLine($"{(machineCw ? "G02" : "G03")} X{F(endM.X)} Y{F(endM.Y)} " +
+                                          $"I{F(i)} J{F(j)} F{F(ctx.FeedDraw)}");
+                        }
                     }
+
                     curM = endM;
                 }
 

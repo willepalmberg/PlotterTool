@@ -217,6 +217,7 @@ namespace PlotterTool
                 var bestCenter = default(SKPoint);
                 var bestCw = true;
 
+
                 for (int end = i + 3; end < n; end++)
                 {
                     // Check for a sharp corner inside [i..end] (turning angle > 45 deg)
@@ -227,8 +228,7 @@ namespace PlotterTool
                     if (!TryCircleFrom3Points(pts[i], pts[mid], pts[end], out var center, out float radius))
                         break;
 
-                    // Reject huge near-straight arcs (R > 2000 mm)
-                    if (radius > 2000f || radius < 0.1f) break;
+                    if (radius > 500f || radius < 1.0f) break;
 
                     var withinTol = true;
 
@@ -315,18 +315,26 @@ namespace PlotterTool
         {
             center = default;
             radius = 0f;
-            var d = 2f * (a.X * (b.Y - c.Y) + b.X * (c.Y - a.Y) + c.X * (a.Y - b.Y));
-            if (MathF.Abs(d) < 1e-5f) return false;
 
-            var a2 = a.X * a.X + a.Y * a.Y;
-            var b2 = b.X * b.X + b.Y * b.Y;
-            var c2 = c.X * c.X + c.Y * c.Y;
+            double ax = a.X, ay = a.Y;
+            double bx = b.X, by = b.Y;
+            double cx = c.X, cy = c.Y;
 
-            var ux = (a2 * (b.Y - c.Y) + b2 * (c.Y - a.Y) + c2 * (a.Y - b.Y)) / d;
-            var uy = (a2 * (c.X - b.X) + b2 * (a.X - c.X) + c2 * (b.X - a.X)) / d;
+            double d = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+            if (Math.Abs(d) < 1e-7) return false;
 
-            center = new SKPoint(ux, uy);
-            radius = SKPoint.Distance(center, a);
+            double a2 = ax * ax + ay * ay;
+            double b2 = bx * bx + by * by;
+            double c2 = cx * cx + cy * cy;
+
+            double ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
+            double uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+
+            double dx = ux - ax;
+            double dy = uy - ay;
+
+            center = new SKPoint((float)ux, (float)uy);
+            radius = (float)Math.Sqrt(dx * dx + dy * dy);
             return true;
         }
 
