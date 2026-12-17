@@ -1,0 +1,22 @@
+<UserControl x:Class="PlotterTool.UI.Views.Controls.Sidebar.Sidebar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:PlotterTool.UI.Views.Controls.Sidebar"
+             mc:Ignorable="d"
+             d:DesignWidth="280">
+    <Grid>
+        <TabControl x:Name="SidebarTabs" TabStripPlacement="Top">
+            <TabItem Header="Design">
+                <local:DesignTab x:Name="DesignTab" />
+            </TabItem>
+            <TabItem Header="G-Code">
+                <local:GCodeTab x:Name="GCodeTab" />
+            </TabItem>
+            <TabItem Header="Machine">
+                <local:MachineTab x:Name="MachineTab" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

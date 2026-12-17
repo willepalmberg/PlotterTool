@@ -1,0 +1,70 @@
+<Window x:Class="PlotterTool.UI.Views.Dialogs.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="Inställningar" Height="500" Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Inställningar" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" Foreground="White" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- General -->
+                <TextBlock Text="Allmänt" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="White" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Språk" />
+                <CheckBox Content="Auto-spara projekt" Margin="0,0,0,8" Foreground="White" />
+                <CheckBox Content="Kolla efter uppdateringar vid start" Margin="0,0,0,8" Foreground="White" />
+
+                <!-- Appearance -->
+                <TextBlock Text="Utseende" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Tema">
+                    <ComboBoxItem Content="Ljust" />
+                    <ComboBoxItem Content="Mörkt" />
+                    <ComboBoxItem Content="System" />
+                </ComboBox>
+                <ComboBox Margin="0,0,0,8" ToolTip="Accentfärg" />
+
+                <!-- Units -->
+                <TextBlock Text="Enheter" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Standardenheter">
+                    <ComboBoxItem Content="Millimeter (mm)" IsSelected="True" />
+                    <ComboBoxItem Content="Tum (in)" />
+                </ComboBox>
+                <TextBox Margin="0,0,0,8" ToolTip="Rutstorlek (mm)" />
+
+                <!-- Machine defaults -->
+                <TextBlock Text="Maskinställningar" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
+                <UniformGrid Columns="2">
+                    <TextBox Margin="4" ToolTip="Bäddens bredd (mm)" />
+                    <TextBox Margin="4" ToolTip="Bäddens höjd (mm)" />
+                </UniformGrid>
+                <UniformGrid Columns="2" Margin="0,8,0,0">
+                    <TextBox Margin="4" ToolTip="Ritningshastighet (mm/min)" />
+                    <TextBox Margin="4" ToolTip="Transportshastighet (mm/min)" />
+                </UniformGrid>
+
+                <!-- G-code -->
+                <TextBlock Text="G-kod" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
+                <TextBox Margin="0,0,0,8" ToolTip="Kommando för penna upp" />
+                <TextBox Margin="0,0,0,8" ToolTip="Kommando för penna ner" />
+                <CheckBox Content="Inkludera header-kommentarer" Margin="0,8,0,8" Foreground="White" />
+                <CheckBox Content="Optimera transportrörelser" Margin="0,0,0,8" Foreground="White" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Avbryt" Margin="8,0,0,0" IsCancel="True" />
+            <Button Content="Spara" Margin="8,0,0,0" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
