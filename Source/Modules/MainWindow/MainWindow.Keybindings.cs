@@ -55,6 +55,12 @@ namespace PlotterTool
                 new("S",   C,     [Key.S], "Save",          e => SaveProject(this, e)),
                 new("O",   C,     [Key.O], "Open",          e => LoadProject(this, e)),
 
+                // Mode toggle
+                new("Tab", N,     [Key.Tab], "Toggle Editor/G-code", e => ToggleMode(),
+                    EditorOnly: false),
+                new("F",   C,     [Key.F], "Fit selection / Center view", e => { if (selectedSet.Count > 0) FitSelection(); else CenterView(); },
+                    EditorOnly: true),
+
                 new("A",   C,     [Key.A], "Select all",    e => SelectMany([.. ShapeObjects]),
                     EditorOnly: true, CanRun: () => !InteractionActive),
                 new("D",   C,     [Key.D], "Duplicate",     e => CopySelected(this, e),

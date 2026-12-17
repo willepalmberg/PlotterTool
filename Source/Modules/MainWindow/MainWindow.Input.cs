@@ -77,12 +77,25 @@ namespace PlotterTool
         void ShapeObjectLayer_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Left) return;
-            if (mode == "gcode") return;
-            Keyboard.Focus(ShapeObjectLayer);
 
             var pos = e.GetPosition(ShapeObjectLayer);
             var x = ((float)pos.X - pan.X) / zoom;
             var y = ((float)pos.Y - pan.Y) / zoom;
+
+            // Auto-switch to editor mode when clicking on a shape in gcode mode
+            if (mode == "gcode")
+            {
+                var hit = ShapeObjects.LastOrDefault(s => s.Contains(x, y));
+                if (hit != null)
+                {
+                    EditorMode();
+                    Keyboard.Focus(ShapeObjectLayer);
+                }
+                else
+                {
+                    return; // Clicked empty space in gcode mode - ignore
+                }
+            }
 
             if (selectedSet.Count > 0)
             {

@@ -1,4 +1,5 @@
-﻿using PlotterTool.Modules.Paths;
+﻿using MaterialDesignThemes.Wpf;
+using PlotterTool.Modules.Paths;
 using PlotterTool.Modules.Themes;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
@@ -518,6 +519,8 @@ namespace PlotterTool
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
+            if (ModeToggleButton != null) ModeToggleButton.IsChecked = false;
+            UpdateModeIcon();
             RequestRedraw();
             GcodeTextColumn.Width = new GridLength(0);
             Controls.Visibility = Visibility.Hidden;
@@ -528,6 +531,8 @@ namespace PlotterTool
         {
             mode = "gcode";
             PreviewGcodeCheckbox.IsChecked = true;
+            if (ModeToggleButton != null) ModeToggleButton.IsChecked = true;
+            UpdateModeIcon();
             GcodeSlider.Maximum = exportPoints.Sum(p => p?.Count ?? 0);
             GcodeSlider.Value = GcodeSlider.Maximum;
             Select(null);
@@ -535,6 +540,25 @@ namespace PlotterTool
             GcodeTextColumn.Width = new GridLength(320);
             Controls.Visibility = Visibility.Visible;
             HighlightGcodeLine();
+        }
+
+        void ToggleMode()
+        {
+            if (mode == "editor")
+                GcodeMode();
+            else
+                EditorMode();
+        }
+
+        void ModeToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            ToggleMode();
+        }
+
+        void UpdateModeIcon()
+        {
+            if (ModeIcon == null) return;
+            ModeIcon.Kind = mode == "editor" ? PackIconKind.VectorPolygon : PackIconKind.FileCode;
         }
 
         sealed class PathCache

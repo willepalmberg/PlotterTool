@@ -176,6 +176,17 @@
 
                 <Border Style="{StaticResource ToolbarDivider}" />
 
+                <!-- Mode Toggle Button -->
+                <ToggleButton
+                    x:Name="ModeToggleButton"
+                    Click="ModeToggleButton_Click"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTip="Switch mode: Editor / G-code (Tab)">
+                    <md:PackIcon x:Name="ModeIcon" Kind="VectorPolygon" />
+                </ToggleButton>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
                 <Button
                     x:Name="NewButton"
                     Click="NewProject"
@@ -351,6 +362,18 @@
                         </Button>
                         <Button Click="SendToBack" Style="{StaticResource ToolButton}" ToolTip="Send to back (Ctrl+Shift+[)">
                             <md:PackIcon Kind="ArrangeSendToBack" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- View (Fit/Center) -->
+                    <StackPanel x:Name="ViewButtons" Orientation="Horizontal">
+                        <Button Click="FitSelection" Style="{StaticResource ToolButton}" ToolTip="Fit selection (Ctrl+F)">
+                            <md:PackIcon Kind="FitToPageOutline" />
+                        </Button>
+                        <Button Click="CenterViewPressed" Style="{StaticResource ToolButton}" ToolTip="Center view (Ctrl+0)">
+                            <md:PackIcon Kind="FitToScreenOutline" />
                         </Button>
                     </StackPanel>
 
