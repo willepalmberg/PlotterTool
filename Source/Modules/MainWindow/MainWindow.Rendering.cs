@@ -117,7 +117,7 @@ namespace PlotterTool
             StrokeJoin = SKStrokeJoin.Round
         };
 
-        int[] cumulative = Array.Empty<int>();
+        int[] cumulative = [];
         readonly SKPathBuilder doneDrawBuilder = new();
         readonly SKPathBuilder doneTravelBuilder = new();
         SKPath? doneDraw;
@@ -235,12 +235,12 @@ namespace PlotterTool
                     else if (r.Shape == "triangle")
                     {
                         SKPoint[] triangle =
-                        {
+                        [
                         new (r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2),
                         new (r.Center.X + r.Width / 2, r.Center.Y + r.Height / 2),
                         new (r.Center.X, r.Center.Y - r.Height / 2),
                         new (r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2)
-                    };
+                        ];
 
                         canvas.DrawPoints(SKPointMode.Polygon, triangle, paint);
                     }
@@ -261,7 +261,7 @@ namespace PlotterTool
                         selectionDashEffect?.Dispose();
 
                         selectionDashEffect = SKPathEffect.CreateDash(
-                            new[] { 6f / zoom, 4f / zoom }, 0);
+                            [6f / zoom, 4f / zoom], 0);
 
                         selectionDashZoom = zoom;
                         dash.PathEffect = selectionDashEffect;
@@ -544,7 +544,7 @@ namespace PlotterTool
             public int Count;
         }
 
-        readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, PathCache> pathCache = new();
+        readonly System.Runtime.CompilerServices.ConditionalWeakTable<ShapeObject, PathCache> pathCache = [];
 
         PathCache GetPathCache(ShapeObject r)
         {

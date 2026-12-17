@@ -24,11 +24,11 @@ namespace PlotterTool
             Func<bool>? CanRun = null);
 
         static readonly (ModifierKeys Mod, string Name)[] ModOrder =
-        {
+        [
             (ModifierKeys.Control, "CTRL"),
             (ModifierKeys.Shift,   "SHIFT"),
             (ModifierKeys.Alt,     "ALT"),
-        };
+        ];
 
         static readonly Dictionary<ModifierKeys, string> ModifierTitles = new()
         {
@@ -37,7 +37,7 @@ namespace PlotterTool
             [ModifierKeys.Alt] = "Alt",
         };
 
-        readonly ObservableCollection<HintItem> Hints = new();
+        readonly ObservableCollection<HintItem> Hints = [];
         List<HotKey> hotKeys = null!;
         (ModifierKeys, bool, bool) lastHintState;
 
@@ -46,55 +46,55 @@ namespace PlotterTool
             const ModifierKeys C = ModifierKeys.Control, S = ModifierKeys.Shift, N = ModifierKeys.None;
             var arrows = new[] { Key.Left, Key.Right, Key.Up, Key.Down };
 
-            hotKeys = new List<HotKey>
-            {
-                new("Z",   C,     new[]{Key.Z}, "Undo",          e => Undo()),
-                new("Y",   C,     new[]{Key.Y}, "Redo",          e => Redo()),
-                new("Z",   C | S, new[]{Key.Z}, "Redo",          e => Redo()),
-                new("0",   C,     new[]{Key.D0, Key.NumPad0}, "Center view", e => CenterView()),
-                new("S",   C,     new[]{Key.S}, "Save",          e => SaveProject(this, e)),
-                new("O",   C,     new[]{Key.O}, "Open",          e => LoadProject(this, e)),
+            hotKeys =
+            [
+                new("Z",   C,     [Key.Z], "Undo",          e => Undo()),
+                new("Y",   C,     [Key.Y], "Redo",          e => Redo()),
+                new("Z",   C | S, [Key.Z], "Redo",          e => Redo()),
+                new("0",   C,     [Key.D0, Key.NumPad0], "Center view", e => CenterView()),
+                new("S",   C,     [Key.S], "Save",          e => SaveProject(this, e)),
+                new("O",   C,     [Key.O], "Open",          e => LoadProject(this, e)),
 
-                new("A",   C,     new[]{Key.A}, "Select all",    e => SelectMany(ShapeObjects.ToList()),
+                new("A",   C,     [Key.A], "Select all",    e => SelectMany([.. ShapeObjects]),
                     EditorOnly: true, CanRun: () => !InteractionActive),
-                new("D",   C,     new[]{Key.D}, "Duplicate",     e => CopySelected(this, e),
+                new("D",   C,     [Key.D], "Duplicate",     e => CopySelected(this, e),
                     EditorOnly: true),
-                new("H",   C | S, new[]{Key.H}, "Flip H",        e => { FlipSelected(horizontal: true);  CommitState(); },
+                new("H",   C | S, [Key.H], "Flip H",        e => { FlipSelected(horizontal: true);  CommitState(); },
                     EditorOnly: true),
-                new("V",   C | S, new[]{Key.V}, "Flip V",        e => { FlipSelected(horizontal: false); CommitState(); },
+                new("V",   C | S, [Key.V], "Flip V",        e => { FlipSelected(horizontal: false); CommitState(); },
                     EditorOnly: true),
 
-                new("DEL", N, new[]{Key.Delete, Key.Back}, "Delete", e => DeleteSelected(this, e),
+                new("DEL", N, [Key.Delete, Key.Back], "Delete", e => DeleteSelected(this, e),
                     EditorOnly: true, CanRun: () => !InteractionActive && selectedSet.Count > 0),
-                new("ESC", N, new[]{Key.Escape}, "Deselect", e => Select(null),
+                new("ESC", N, [Key.Escape], "Deselect", e => Select(null),
                     EditorOnly: true, CanRun: () => !InteractionActive),
 
                 // Alignment (Ctrl+Shift+Arrow)
-                new("←",   C | S, new[]{Key.Left},  "Align left",   e => { Align(ShapeAlignment.AlignMode.Left); CommitState(); },
+                new("←",   C | S, [Key.Left],  "Align left",   e => { Align(ShapeAlignment.AlignMode.Left); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
-                new("→",   C | S, new[]{Key.Right}, "Align right",  e => { Align(ShapeAlignment.AlignMode.Right); CommitState(); },
+                new("→",   C | S, [Key.Right], "Align right",  e => { Align(ShapeAlignment.AlignMode.Right); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
-                new("↑",   C | S, new[]{Key.Up},    "Align top",    e => { Align(ShapeAlignment.AlignMode.Top); CommitState(); },
+                new("↑",   C | S, [Key.Up],    "Align top",    e => { Align(ShapeAlignment.AlignMode.Top); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
-                new("↓",   C | S, new[]{Key.Down},  "Align bottom", e => { Align(ShapeAlignment.AlignMode.Bottom); CommitState(); },
+                new("↓",   C | S, [Key.Down],  "Align bottom", e => { Align(ShapeAlignment.AlignMode.Bottom); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
 
                 // Order (Ctrl+[ / Ctrl+] and Ctrl+Shift+[ / Ctrl+Shift+])
-                new("[",   C,     new[]{Key.OemOpenBrackets}, "Send backward",  e => { Order(ShapeAlignment.OrderMode.SendBackward); CommitState(); },
+                new("[",   C,     [Key.OemOpenBrackets], "Send backward",  e => { Order(ShapeAlignment.OrderMode.SendBackward); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count > 0),
-                new("]",   C,     new[]{Key.OemCloseBrackets}, "Bring forward",  e => { Order(ShapeAlignment.OrderMode.BringForward); CommitState(); },
+                new("]",   C,     [Key.OemCloseBrackets], "Bring forward",  e => { Order(ShapeAlignment.OrderMode.BringForward); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count > 0),
-                new("[",   C | S, new[]{Key.OemOpenBrackets}, "Send to back",   e => { Order(ShapeAlignment.OrderMode.SendToBack); CommitState(); },
+                new("[",   C | S, [Key.OemOpenBrackets], "Send to back",   e => { Order(ShapeAlignment.OrderMode.SendToBack); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count > 0),
-                new("]",   C | S, new[]{Key.OemCloseBrackets}, "Bring to front", e => { Order(ShapeAlignment.OrderMode.BringToFront); CommitState(); },
+                new("]",   C | S, [Key.OemCloseBrackets], "Bring to front", e => { Order(ShapeAlignment.OrderMode.BringToFront); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count > 0),
 
                 // Match Size
-                new("W",   C | S, new[]{Key.W}, "Match width",  e => { MatchSize(ShapeAlignment.MatchSizeMode.Width); CommitState(); },
+                new("W",   C | S, [Key.W], "Match width",  e => { MatchSize(ShapeAlignment.MatchSizeMode.Width); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
-                new("H",   C | S, new[]{Key.H}, "Match height", e => { MatchSize(ShapeAlignment.MatchSizeMode.Height); CommitState(); },
+                new("H",   C | S, [Key.H], "Match height", e => { MatchSize(ShapeAlignment.MatchSizeMode.Height); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
-                new("B",   C | S, new[]{Key.B}, "Match both",   e => { MatchSize(ShapeAlignment.MatchSizeMode.Both); CommitState(); },
+                new("B",   C | S, [Key.B], "Match both",   e => { MatchSize(ShapeAlignment.MatchSizeMode.Both); CommitState(); },
                     EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
 
                 new("← ↑ ↓ →", N, arrows, "Nudge",       e => Nudge(e.Key, 1f),
@@ -103,7 +103,7 @@ namespace PlotterTool
                     EditorOnly: true, CanRun: NudgeAllowed),
                 new("← ↑ ↓ →", C, arrows, "Nudge fine",  e => Nudge(e.Key, 0.1f),
                     EditorOnly: true, CanRun: NudgeAllowed),
-            };
+            ];
 
             HintBar.ItemsSource = Hints;
 
