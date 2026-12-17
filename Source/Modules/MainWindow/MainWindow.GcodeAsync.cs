@@ -289,7 +289,6 @@ namespace PlotterTool
 
                         if (rStart < 0.5f || MathF.Abs(rStart - rEnd) > 0.0005f)
                         {
-                            // Fallback to linear move if quantized arc is invalid for GRBL/FluidNC
                             sb.AppendLine($"G01 X{F(endM.X)} Y{F(endM.Y)} F{F(ctx.FeedDraw)}");
                         }
                         else
@@ -308,10 +307,6 @@ namespace PlotterTool
             }
             return sb.ToString();
         }
-
-        // ═════════════════════════════════════════════════════════
-        //  Export
-        // ═════════════════════════════════════════════════════════
 
         public async void ExportGcode_Clicked(object sender, RoutedEventArgs e)
         {
@@ -360,8 +355,6 @@ namespace PlotterTool
             }
         }
 
-        // Written in chunks so large files can report progress. UTF-8 without BOM:
-        // some senders choke on a BOM in front of the first G-code line.
         private static void WriteGcodeFile(string path, string text, IProgress<(double, string)> progress)
         {
             const int Chunk = 256 * 1024;
@@ -375,10 +368,6 @@ namespace PlotterTool
             }
             progress.Report((1.0, $"Writing {Path.GetFileName(path)}"));
         }
-
-        // ═════════════════════════════════════════════════════════
-        //  Progress UI
-        // ═════════════════════════════════════════════════════════
 
         private static void BeginButtonProgress(Button b, string label)
         {
@@ -404,13 +393,8 @@ namespace PlotterTool
 
         private void SetGcodeStatus(string text) => GcodeStatusText.Text = text;
 
-        // ═════════════════════════════════════════════════════════
-        //  Statistics card
-        // ═════════════════════════════════════════════════════════
-
         private void ShowGcodeStats(GenerateResult r, GcodeContext ctx, TimeSpan buildTime)
         {
-            // Rough estimate: distance / feed. Acceleration and pen moves make the real time longer.
             var est = TimeSpan.FromMinutes(r.DrawMm / ctx.FeedDraw + r.TravelMm / ctx.FeedTravel);
             double total = r.DrawMm + r.TravelMm;
             double drawShare = total > 0 ? r.DrawMm / total : 1;
@@ -427,7 +411,6 @@ namespace PlotterTool
                 new StatItem(PackIconKind.TimerOutline, $"{buildTime.TotalSeconds:0.0} s", "Generated in"),
             };
 
-            // Bar showing how much of the pen's movement is drawing vs travelling
             DrawShareColumn.Width = new GridLength(Math.Max(drawShare, 0.001), GridUnitType.Star);
             TravelShareColumn.Width = new GridLength(Math.Max(1 - drawShare, 0.001), GridUnitType.Star);
             DrawShareText.Text = $"{drawShare:P0} drawing · {1 - drawShare:P0} travel";
@@ -445,14 +428,11 @@ namespace PlotterTool
             : t.TotalHours < 1 ? $"{t.Minutes} min {t.Seconds:00} s"
             : $"{(int)t.TotalHours} h {t.Minutes:00} min";
 
-        // G-code is plain ASCII, so characters = bytes
         private static string FormatBytes(long bytes) =>
             bytes < 1024 ? $"{bytes} B"
             : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0} KB"
             : $"{bytes / (1024.0 * 1024.0):0.0} MB";
 
-        // Maps step progress (done / total) into a slice of the overall bar and limits
-        // reports to ~20 per second, so the UI thread isn't flooded
         private sealed class ThrottledProgress
         {
             private readonly IProgress<(double, string)> inner;
