@@ -299,6 +299,75 @@
                         ToolTip="Flip vertically">
                         <md:PackIcon Kind="FlipVertical" />
                     </Button>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Align -->
+                    <StackPanel x:Name="AlignButtons" Orientation="Horizontal">
+                        <Button Click="AlignLeft" Style="{StaticResource ToolButton}" ToolTip="Align left (Ctrl+Shift+Left)">
+                            <md:PackIcon Kind="AlignHorizontalLeft" />
+                        </Button>
+                        <Button Click="AlignCenter" Style="{StaticResource ToolButton}" ToolTip="Align center horizontal">
+                            <md:PackIcon Kind="AlignHorizontalCenter" />
+                        </Button>
+                        <Button Click="AlignRight" Style="{StaticResource ToolButton}" ToolTip="Align right (Ctrl+Shift+Right)">
+                            <md:PackIcon Kind="AlignHorizontalRight" />
+                        </Button>
+                        <Button Click="AlignTop" Style="{StaticResource ToolButton}" ToolTip="Align top (Ctrl+Shift+Up)">
+                            <md:PackIcon Kind="AlignVerticalTop" />
+                        </Button>
+                        <Button Click="AlignMiddle" Style="{StaticResource ToolButton}" ToolTip="Align middle vertical">
+                            <md:PackIcon Kind="AlignVerticalCenter" />
+                        </Button>
+                        <Button Click="AlignBottom" Style="{StaticResource ToolButton}" ToolTip="Align bottom (Ctrl+Shift+Down)">
+                            <md:PackIcon Kind="AlignVerticalBottom" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Distribute -->
+                    <StackPanel x:Name="DistributeButtons" Orientation="Horizontal">
+                        <Button Click="DistributeHorizontal" Style="{StaticResource ToolButton}" ToolTip="Distribute horizontally">
+                            <md:PackIcon Kind="DistributeHorizontalCenter" />
+                        </Button>
+                        <Button Click="DistributeVertical" Style="{StaticResource ToolButton}" ToolTip="Distribute vertically">
+                            <md:PackIcon Kind="DistributeVerticalCenter" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Order (Z-index) -->
+                    <StackPanel x:Name="OrderButtons" Orientation="Horizontal">
+                        <Button Click="BringToFront" Style="{StaticResource ToolButton}" ToolTip="Bring to front (Ctrl+Shift+])">
+                            <md:PackIcon Kind="ArrangeBringToFront" />
+                        </Button>
+                        <Button Click="BringForward" Style="{StaticResource ToolButton}" ToolTip="Bring forward (Ctrl+])">
+                            <md:PackIcon Kind="ArrangeBringForward" />
+                        </Button>
+                        <Button Click="SendBackward" Style="{StaticResource ToolButton}" ToolTip="Send backward (Ctrl+[)">
+                            <md:PackIcon Kind="ArrangeSendBackward" />
+                        </Button>
+                        <Button Click="SendToBack" Style="{StaticResource ToolButton}" ToolTip="Send to back (Ctrl+Shift+[)">
+                            <md:PackIcon Kind="ArrangeSendToBack" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Match Size -->
+                    <StackPanel x:Name="MatchSizeButtons" Orientation="Horizontal">
+                        <Button Click="MatchWidth" Style="{StaticResource ToolButton}" ToolTip="Match width">
+                            <md:PackIcon Kind="ArrowExpandHorizontal" />
+                        </Button>
+                        <Button Click="MatchHeight" Style="{StaticResource ToolButton}" ToolTip="Match height">
+                            <md:PackIcon Kind="ArrowExpandVertical" />
+                        </Button>
+                        <Button Click="MatchBoth" Style="{StaticResource ToolButton}" ToolTip="Match both width and height">
+                            <md:PackIcon Kind="ArrowExpandAll" />
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
 
                 <Border Style="{StaticResource ToolbarDivider}" />

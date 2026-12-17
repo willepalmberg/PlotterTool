@@ -69,6 +69,34 @@ namespace PlotterTool
                 new("ESC", N, new[]{Key.Escape}, "Deselect", e => Select(null),
                     EditorOnly: true, CanRun: () => !InteractionActive),
 
+                // Alignment (Ctrl+Shift+Arrow)
+                new("←",   C | S, new[]{Key.Left},  "Align left",   e => { Align(ShapeAlignment.AlignMode.Left); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+                new("→",   C | S, new[]{Key.Right}, "Align right",  e => { Align(ShapeAlignment.AlignMode.Right); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+                new("↑",   C | S, new[]{Key.Up},    "Align top",    e => { Align(ShapeAlignment.AlignMode.Top); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+                new("↓",   C | S, new[]{Key.Down},  "Align bottom", e => { Align(ShapeAlignment.AlignMode.Bottom); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+
+                // Order (Ctrl+[ / Ctrl+] and Ctrl+Shift+[ / Ctrl+Shift+])
+                new("[",   C,     new[]{Key.OemOpenBrackets}, "Send backward",  e => { Order(ShapeAlignment.OrderMode.SendBackward); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count > 0),
+                new("]",   C,     new[]{Key.OemCloseBrackets}, "Bring forward",  e => { Order(ShapeAlignment.OrderMode.BringForward); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count > 0),
+                new("[",   C | S, new[]{Key.OemOpenBrackets}, "Send to back",   e => { Order(ShapeAlignment.OrderMode.SendToBack); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count > 0),
+                new("]",   C | S, new[]{Key.OemCloseBrackets}, "Bring to front", e => { Order(ShapeAlignment.OrderMode.BringToFront); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count > 0),
+
+                // Match Size
+                new("W",   C | S, new[]{Key.W}, "Match width",  e => { MatchSize(ShapeAlignment.MatchSizeMode.Width); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+                new("H",   C | S, new[]{Key.H}, "Match height", e => { MatchSize(ShapeAlignment.MatchSizeMode.Height); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+                new("B",   C | S, new[]{Key.B}, "Match both",   e => { MatchSize(ShapeAlignment.MatchSizeMode.Both); CommitState(); },
+                    EditorOnly: true, CanRun: () => selectedSet.Count >= 2),
+
                 new("← ↑ ↓ →", N, arrows, "Nudge",       e => Nudge(e.Key, 1f),
                     EditorOnly: true, CanRun: NudgeAllowed),
                 new("← ↑ ↓ →", S, arrows, "Nudge ×10",   e => Nudge(e.Key, 10f),

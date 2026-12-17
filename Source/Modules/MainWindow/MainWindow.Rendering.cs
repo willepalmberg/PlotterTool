@@ -130,7 +130,7 @@ namespace PlotterTool
 
         SKSurface? panSurface;
 
-        SKColor clearColor = new SKColor(0x19, 0x19, 0x19);
+        SKColor clearColor = new(0x19, 0x19, 0x19);
         public bool antialiasing = true;
 
         // Här renderas allt till skärmen: ShapeObjects, markering handles, selected, mm...
@@ -236,10 +236,10 @@ namespace PlotterTool
                     {
                         SKPoint[] triangle =
                         {
-                        new SKPoint(r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2),
-                        new SKPoint(r.Center.X + r.Width / 2, r.Center.Y + r.Height / 2),
-                        new SKPoint(r.Center.X, r.Center.Y - r.Height / 2),
-                        new SKPoint(r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2)
+                        new (r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2),
+                        new (r.Center.X + r.Width / 2, r.Center.Y + r.Height / 2),
+                        new (r.Center.X, r.Center.Y - r.Height / 2),
+                        new (r.Center.X - r.Width / 2, r.Center.Y + r.Height / 2)
                     };
 
                         canvas.DrawPoints(SKPointMode.Polygon, triangle, paint);

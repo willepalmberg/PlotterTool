@@ -13,6 +13,194 @@ namespace PlotterTool
         List<ShapeObject> ShapeObjects = new List<ShapeObject>();
         bool booleanBusy;
 
+        // --- Shape Alignment & Ordering ---
+        public static class ShapeAlignment
+        {
+            public enum AlignMode { Left, Center, Right, Top, Middle, Bottom }
+            public enum DistributeMode { Horizontal, Vertical }
+            public enum OrderMode { BringToFront, BringForward, SendBackward, SendToBack }
+            public enum MatchSizeMode { Width, Height, Both }
+
+            public static void Align(List<ShapeObject> shapes, AlignMode mode)
+            {
+                if (shapes.Count < 2) return;
+
+                var bounds = GetSelectionBounds(shapes);
+                float targetX = 0, targetY = 0;
+
+                switch (mode)
+                {
+                    case AlignMode.Left: targetX = bounds.Left; break;
+                    case AlignMode.Center: targetX = bounds.MidX; break;
+                    case AlignMode.Right: targetX = bounds.Right; break;
+                    case AlignMode.Top: targetY = bounds.Top; break;
+                    case AlignMode.Middle: targetY = bounds.MidY; break;
+                    case AlignMode.Bottom: targetY = bounds.Bottom; break;
+                }
+
+                foreach (var s in shapes)
+                {
+                    var r = s.ToSKRect();
+                    float dx = 0, dy = 0;
+
+                    switch (mode)
+                    {
+                        case AlignMode.Left: dx = targetX - r.Left; break;
+                        case AlignMode.Center: dx = targetX - r.MidX; break;
+                        case AlignMode.Right: dx = targetX - r.Right; break;
+                        case AlignMode.Top: dy = targetY - r.Top; break;
+                        case AlignMode.Middle: dy = targetY - r.MidY; break;
+                        case AlignMode.Bottom: dy = targetY - r.Bottom; break;
+                    }
+
+                    if (dx != 0 || dy != 0)
+                    {
+                        s.X += dx;
+                        s.Y += dy;
+                    }
+                }
+            }
+
+            public static void Distribute(List<ShapeObject> shapes, DistributeMode mode)
+            {
+                if (shapes.Count < 3) return;
+
+                // Sort by position
+                var sorted = mode == DistributeMode.Horizontal
+                    ? shapes.OrderBy(s => s.ToSKRect().MidX).ToList()
+                    : shapes.OrderBy(s => s.ToSKRect().MidY).ToList();
+
+                var first = sorted.First();
+                var last = sorted.Last();
+                var firstRect = first.ToSKRect();
+                var lastRect = last.ToSKRect();
+
+                float start = mode == DistributeMode.Horizontal ? firstRect.MidX : firstRect.MidY;
+                float end = mode == DistributeMode.Horizontal ? lastRect.MidX : lastRect.MidY;
+                float step = (end - start) / (sorted.Count - 1);
+
+                for (int i = 1; i < sorted.Count - 1; i++)
+                {
+                    var s = sorted[i];
+                    var r = s.ToSKRect();
+                    float target = start + i * step;
+                    float current = mode == DistributeMode.Horizontal ? r.MidX : r.MidY;
+                    float delta = target - current;
+
+                    if (mode == DistributeMode.Horizontal)
+                        s.X += delta;
+                    else
+                        s.Y += delta;
+                }
+            }
+
+            public static void Order(List<ShapeObject> shapes, OrderMode mode, List<ShapeObject> allShapes)
+            {
+                if (shapes.Count == 0) return;
+
+                var indices = shapes.Select(s => allShapes.IndexOf(s)).Where(i => i >= 0).OrderBy(i => i).ToList();
+                if (indices.Count == 0) return;
+
+                switch (mode)
+                {
+                    case OrderMode.BringToFront:
+                        // Move selected to end, preserving relative order
+                        foreach (var idx in indices.OrderByDescending(i => i))
+                        {
+                            var s = allShapes[idx];
+                            allShapes.RemoveAt(idx);
+                            allShapes.Add(s);
+                        }
+                        break;
+
+                    case OrderMode.BringForward:
+                        // Move each selected up by one (if not at top)
+                        foreach (var idx in indices.OrderByDescending(i => i))
+                        {
+                            if (idx < allShapes.Count - 1)
+                            {
+                                var s = allShapes[idx];
+                                allShapes.RemoveAt(idx);
+                                allShapes.Insert(idx + 1, s);
+                            }
+                        }
+                        break;
+
+                    case OrderMode.SendBackward:
+                        // Move each selected down by one (if not at bottom)
+                        foreach (var idx in indices.OrderBy(i => i))
+                        {
+                            if (idx > 0)
+                            {
+                                var s = allShapes[idx];
+                                allShapes.RemoveAt(idx);
+                                allShapes.Insert(idx - 1, s);
+                            }
+                        }
+                        break;
+
+                    case OrderMode.SendToBack:
+                        // Move selected to start, preserving relative order
+                        foreach (var idx in indices.OrderBy(i => i))
+                        {
+                            var s = allShapes[idx];
+                            allShapes.RemoveAt(idx);
+                            allShapes.Insert(0, s);
+                        }
+                        break;
+                }
+            }
+
+            public static void MatchSize(List<ShapeObject> shapes, MatchSizeMode mode)
+            {
+                if (shapes.Count < 2) return;
+
+                // Use first selected as reference
+                var reference = shapes.First();
+                var refRect = reference.ToSKRect();
+                float refW = refRect.Width;
+                float refH = refRect.Height;
+
+                foreach (var s in shapes.Skip(1))
+                {
+                    var r = s.ToSKRect();
+                    float scaleX = 1f, scaleY = 1f;
+
+                    if (mode == MatchSizeMode.Width || mode == MatchSizeMode.Both)
+                        scaleX = refW / r.Width;
+                    if (mode == MatchSizeMode.Height || mode == MatchSizeMode.Both)
+                        scaleY = refH / r.Height;
+
+                    if (scaleX != 1f || scaleY != 1f)
+                    {
+                        // Scale around center
+                        float cx = r.MidX, cy = r.MidY;
+                        float newW = r.Width * scaleX;
+                        float newH = r.Height * scaleY;
+                        s.Width = newW / s.Scale;
+                        s.Height = newH / s.Scale;
+                        s.X = cx - newW / 2f;
+                        s.Y = cy - newH / 2f;
+                    }
+                }
+            }
+
+            static SKRect GetSelectionBounds(IEnumerable<ShapeObject> shapes)
+            {
+                bool first = true;
+                float minX = 0, minY = 0, maxX = 0, maxY = 0;
+
+                foreach (var s in shapes)
+                {
+                    var r = s.ToSKRect();
+                    if (first) { minX = r.Left; minY = r.Top; maxX = r.Right; maxY = r.Bottom; first = false; }
+                    else { minX = Math.Min(minX, r.Left); minY = Math.Min(minY, r.Top); maxX = Math.Max(maxX, r.Right); maxY = Math.Max(maxY, r.Bottom); }
+                }
+
+                return SKRect.Create(minX, minY, maxX - minX, maxY - minY);
+            }
+        }
+
         void AddShapeObject(string ShapeObject, float radius = 0f, string text = "New text")
         {
             EditorMode(false);
@@ -262,6 +450,60 @@ namespace PlotterTool
             }
 
             RequestRedraw();
+        }
+
+        // --- Align & Distribute ---
+        void AlignLeft(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Left);
+        void AlignCenter(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Center);
+        void AlignRight(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Right);
+        void AlignTop(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Top);
+        void AlignMiddle(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Middle);
+        void AlignBottom(object sender, RoutedEventArgs e) => Align(ShapeAlignment.AlignMode.Bottom);
+
+        void Align(ShapeAlignment.AlignMode mode)
+        {
+            if (selectedSet.Count < 2) return;
+            ShapeAlignment.Align(selectedSet.ToList(), mode);
+            RequestRedraw();
+            CommitState();
+        }
+
+        void DistributeHorizontal(object sender, RoutedEventArgs e) => Distribute(ShapeAlignment.DistributeMode.Horizontal);
+        void DistributeVertical(object sender, RoutedEventArgs e) => Distribute(ShapeAlignment.DistributeMode.Vertical);
+
+        void Distribute(ShapeAlignment.DistributeMode mode)
+        {
+            if (selectedSet.Count < 3) return;
+            ShapeAlignment.Distribute(selectedSet.ToList(), mode);
+            RequestRedraw();
+            CommitState();
+        }
+
+        // --- Order (Z-index) ---
+        void BringToFront(object sender, RoutedEventArgs e) => Order(ShapeAlignment.OrderMode.BringToFront);
+        void BringForward(object sender, RoutedEventArgs e) => Order(ShapeAlignment.OrderMode.BringForward);
+        void SendBackward(object sender, RoutedEventArgs e) => Order(ShapeAlignment.OrderMode.SendBackward);
+        void SendToBack(object sender, RoutedEventArgs e) => Order(ShapeAlignment.OrderMode.SendToBack);
+
+        void Order(ShapeAlignment.OrderMode mode)
+        {
+            if (selectedSet.Count == 0) return;
+            ShapeAlignment.Order(selectedSet.ToList(), mode, ShapeObjects);
+            RequestRedraw();
+            CommitState();
+        }
+
+        // --- Match Size ---
+        void MatchWidth(object sender, RoutedEventArgs e) => MatchSize(ShapeAlignment.MatchSizeMode.Width);
+        void MatchHeight(object sender, RoutedEventArgs e) => MatchSize(ShapeAlignment.MatchSizeMode.Height);
+        void MatchBoth(object sender, RoutedEventArgs e) => MatchSize(ShapeAlignment.MatchSizeMode.Both);
+
+        void MatchSize(ShapeAlignment.MatchSizeMode mode)
+        {
+            if (selectedSet.Count < 2) return;
+            ShapeAlignment.MatchSize(selectedSet.ToList(), mode);
+            RequestRedraw();
+            CommitState();
         }
 
         void Union(object sender, RoutedEventArgs e) => BooleanOperation(SKPathOp.Union);
