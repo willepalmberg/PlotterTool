@@ -242,7 +242,12 @@ namespace PlotterTool
 
             bool flipX = ctx.Origin is "OriginTopRight" or "OriginBottomRight";
             bool flipY = ctx.Origin is "OriginBottomLeft" or "OriginBottomRight";
-            bool invertArcDir = flipX == flipY;
+            // Invert arc direction when exactly one axis is flipped (XOR)
+            // TopLeft: no flip → no invert
+            // TopRight: X flip only → invert
+            // BottomLeft: Y flip only → invert
+            // BottomRight: both flip → no invert (two flips cancel)
+            bool invertArcDir = flipX != flipY;
 
             SKPoint ToM(SKPoint p) => new(flipX ? ctx.PlateW - p.X : p.X, flipY ? ctx.PlateH - p.Y : p.Y);
 

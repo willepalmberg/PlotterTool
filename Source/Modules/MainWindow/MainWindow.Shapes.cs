@@ -301,7 +301,9 @@ namespace PlotterTool
                         if (result == null || result.IsEmpty)
                             return new List<List<PathPoint>>();
 
-                        return Flatten(result);
+                        var flat = Flatten(result);
+                        // NEW: Clean up contours to prevent invalid geometry on repeated operations
+                        return CleanContours(flat);
                     }
                     finally
                     {
@@ -336,6 +338,167 @@ namespace PlotterTool
             SelectMany(created);
             UpdateExportButton();
             CommitState();
+        }
+
+        // Clean up contours after boolean operations to prevent invalid geometry
+        // Removes degenerate contours, fixes self-intersections, ensures valid winding
+        static List<List<PathPoint>> CleanContours(List<List<PathPoint>> contours)
+        {
+            var cleaned = new List<List<PathPoint>>();
+            const float MinArea = 0.001f; // mm²
+            const float MinEdgeLen = 0.01f;
+
+            foreach (var contour in contours)
+            {
+                if (contour.Count < 4) continue; // Need at least 3 unique points + closing point
+
+                // Check area
+                float area = 0;
+                for (int i = 0; i < contour.Count - 1; i++)
+                {
+                    var p = contour[i];
+                    var q = contour[i + 1];
+                    area += (q.X - p.X) * (q.Y + p.Y);
+                }
+                if (MathF.Abs(area) < MinArea) continue;
+
+                // Check for degenerate edges
+                bool hasValidEdges = false;
+                for (int i = 0; i < contour.Count - 1; i++)
+                {
+                    var p = contour[i];
+                    var q = contour[i + 1];
+                    float dx = q.X - p.X, dy = q.Y - p.Y;
+                    if (dx * dx + dy * dy > MinEdgeLen * MinEdgeLen)
+                    {
+                        hasValidEdges = true;
+                        break;
+                    }
+                }
+                if (!hasValidEdges) continue;
+
+                // Ensure closed
+                var pts = new List<PathPoint>(contour);
+                if (pts.Count > 0)
+                {
+                    var first = pts[0];
+                    var last = pts[^1];
+                    if (MathF.Abs(first.X - last.X) > 1e-4f || MathF.Abs(first.Y - last.Y) > 1e-4f)
+                        pts.Add(new PathPoint { X = first.X, Y = first.Y });
+                }
+
+                // Use SKPath to simplify and fix self-intersections
+                using var path = new SKPath { FillType = SKPathFillType.EvenOdd };
+                if (pts.Count >= 2)
+                {
+                    path.MoveTo(pts[0].X, pts[0].Y);
+                    for (int i = 1; i < pts.Count; i++)
+                        path.LineTo(pts[i].X, pts[i].Y);
+                }
+
+                using var simple = path.Simplify();
+                if (simple != null && !simple.IsEmpty)
+                {
+                    // Extract simplified contours
+                    var simpleContours = ExtractContoursFromPath(simple);
+                    foreach (var sc in simpleContours)
+                    {
+                        if (sc.Count >= 4) // At least triangle + closing
+                            cleaned.Add(sc);
+                    }
+                }
+                else if (pts.Count >= 4)
+                {
+                    // Fallback: keep original if simplification failed
+                    cleaned.Add(pts);
+                }
+            }
+
+            return cleaned;
+        }
+
+        static List<List<PathPoint>> ExtractContoursFromPath(SKPath path)
+        {
+            const int Steps = 8;
+            var contours = new List<List<PathPoint>>();
+            List<PathPoint>? cur = null;
+
+            void AddPoint(SKPoint p)
+            {
+                if (cur == null) return;
+                if (cur.Count == 0 || SKPoint.DistanceSquared(new SKPoint(cur[^1].X, cur[^1].Y), p) > 1e-8f)
+                    cur.Add(new PathPoint { X = p.X, Y = p.Y });
+            }
+
+            void Finish()
+            {
+                if (cur != null && cur.Count >= 3)
+                {
+                    float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                    float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                    if (maxX - minX > 0.01f || maxY - minY > 0.01f)
+                    {
+                        cur.Add(new PathPoint { X = cur[0].X, Y = cur[0].Y });
+                        contours.Add(cur);
+                    }
+                }
+                cur = null;
+            }
+
+            using var it = path.CreateRawIterator();
+            var pts = new SKPoint[4];
+            SKPathVerb verb;
+
+            while ((verb = it.Next(pts)) != SKPathVerb.Done)
+            {
+                switch (verb)
+                {
+                    case SKPathVerb.Move:
+                        Finish();
+                        cur = new List<PathPoint> { new PathPoint { X = pts[0].X, Y = pts[0].Y } };
+                        break;
+                    case SKPathVerb.Line:
+                        AddPoint(pts[1]);
+                        break;
+                    case SKPathVerb.Quad:
+                        for (int i = 1; i <= Steps; i++)
+                        {
+                            float t = i / (float)Steps, u = 1 - t;
+                            AddPoint(new SKPoint(
+                                u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
+                                u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
+                        }
+                        break;
+                    case SKPathVerb.Conic:
+                        {
+                            var w = it.ConicWeight();
+                            for (int i = 1; i <= Steps; i++)
+                            {
+                                float t = i / (float)Steps, u = 1 - t;
+                                float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+                                AddPoint(new SKPoint(
+                                    (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
+                                    (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
+                            }
+                            break;
+                        }
+                    case SKPathVerb.Cubic:
+                        for (int i = 1; i <= Steps; i++)
+                        {
+                            float t = i / (float)Steps, u = 1 - t;
+                            float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                            AddPoint(new SKPoint(
+                                a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
+                                a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
+                        }
+                        break;
+                    case SKPathVerb.Close:
+                        Finish();
+                        break;
+                }
+            }
+            Finish();
+            return contours;
         }
 
         // Konverterar shapeobjects till punkter och linjer
@@ -471,22 +634,91 @@ namespace PlotterTool
 
         static SKPath BuildOpPath(ShapeObject s, float tolerance)
         {
+            // For non-path shapes (rect, circle, roundrect, etc.), use native SKPath with true curves
             if (!s.isPath) return s.ToSKPath();
 
-            using var b = new SKPathBuilder();
+            // For paths, try to detect simple shapes (circle/ellipse) from contours
+            // to preserve true curves for better boolean operations
+            var contours = s.ToSKContours();
+            if (contours.Count == 1 && IsApproxEllipse(contours[0], out var center, out var radiusX, out var radiusY))
+            {
+                using var builder1 = new SKPathBuilder();
+                var r = new SKRect(center.X - radiusX, center.Y - radiusY, center.X + radiusX, center.Y + radiusY);
+                builder1.AddOval(r);
+                var ellipsePath = builder1.Detach();
+                if (s.Rotation != 0f)
+                {
+                    var rect = s.ToSKRect();
+                    ellipsePath.Transform(SKMatrix.CreateRotationDegrees(s.Rotation, rect.MidX, rect.MidY));
+                }
+                return ellipsePath;
+            }
 
-            foreach (var c in s.ToSKContours())
-                b.AddPoly(SimplifyPolyline(c, tolerance), true);
+            // General path: simplify but preserve curves where possible
+            using var builder2 = new SKPathBuilder();
 
-            var path = b.Detach();
+            foreach (var c in contours)
+            {
+                // Check if contour has curves by checking point density
+                // For now, use lighter simplification for all path contours
+                var simplified = SimplifyPolyline(c, tolerance);
+                builder2.AddPoly(simplified, true);
+            }
+
+            var generalPath = builder2.Detach();
 
             if (s.Rotation != 0f)
             {
                 var r = s.ToSKRect();
-                path.Transform(SKMatrix.CreateRotationDegrees(s.Rotation, r.MidX, r.MidY));
+                generalPath.Transform(SKMatrix.CreateRotationDegrees(s.Rotation, r.MidX, r.MidY));
             }
 
-            return path;
+            return generalPath;
+        }
+
+        // Detect if a contour is approximately an ellipse
+        static bool IsApproxEllipse(SKPoint[] pts, out SKPoint center, out float radiusX, out float radiusY)
+        {
+            center = default;
+            radiusX = radiusY = 0f;
+
+            if (pts.Length < 8) return false; // Need enough points
+
+            // Compute centroid
+            float cx = 0, cy = 0;
+            foreach (var p in pts) { cx += p.X; cy += p.Y; }
+            cx /= pts.Length; cy /= pts.Length;
+            center = new SKPoint(cx, cy);
+
+            // Compute radii in X and Y directions
+            float maxRx = 0, maxRy = 0;
+            foreach (var p in pts)
+            {
+                float dx = MathF.Abs(p.X - cx);
+                float dy = MathF.Abs(p.Y - cy);
+                if (dx > maxRx) maxRx = dx;
+                if (dy > maxRy) maxRy = dy;
+            }
+
+            // Check if points lie on ellipse: (x-cx)²/rx² + (y-cy)²/ry² ≈ 1
+            float rx2 = maxRx * maxRx;
+            float ry2 = maxRy * maxRy;
+            if (rx2 < 1e-4f || ry2 < 1e-4f) return false;
+
+            int good = 0;
+            foreach (var p in pts)
+            {
+                float dx = p.X - cx, dy = p.Y - cy;
+                float val = (dx * dx) / rx2 + (dy * dy) / ry2;
+                if (MathF.Abs(val - 1f) < 0.05f) good++;
+            }
+
+            // At least 80% of points should fit the ellipse
+            if (good * 1.0f / pts.Length < 0.8f) return false;
+
+            radiusX = maxRx;
+            radiusY = maxRy;
+            return true;
         }
 
         static SKPoint[] SimplifyPolyline(SKPoint[] pts, float tol)

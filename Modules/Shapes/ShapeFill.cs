@@ -72,6 +72,106 @@ namespace PlotterTool
                 return cleaned.ToArray();
             }
 
+            // Helper: extract contours from SKPath with proper winding for EvenOdd fill
+            static List<SKPoint[]> ExtractContoursFromPath(SKPath path)
+            {
+                const int Steps = 8;
+                var contours = new List<SKPoint[]>();
+                List<SKPoint>? cur = null;
+
+                void AddPoint(SKPoint p)
+                {
+                    if (cur == null) return;
+                    if (cur.Count == 0 || SKPoint.DistanceSquared(cur[^1], p) > 1e-8f)
+                        cur.Add(p);
+                }
+
+                void Finish()
+                {
+                    if (cur != null && cur.Count >= 3)
+                    {
+                        float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                        float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                        if (maxX - minX > 0.01f || maxY - minY > 0.01f)
+                        {
+                            // Ensure CCW winding for outer contours (first contour), CW for holes
+                            // For EvenOdd fill, direction doesn't matter for fill, but we keep consistent
+                            if (!IsClockwise(cur)) cur.Reverse(); // Ensure CCW for outer
+                            cur.Add(cur[0]);
+                            contours.Add(cur.ToArray());
+                        }
+                    }
+                    cur = null;
+                }
+
+                using var it = path.CreateRawIterator();
+                var pts = new SKPoint[4];
+                SKPathVerb verb;
+
+                while ((verb = it.Next(pts)) != SKPathVerb.Done)
+                {
+                    switch (verb)
+                    {
+                        case SKPathVerb.Move:
+                            Finish();
+                            cur = new List<SKPoint> { pts[0] };
+                            break;
+                        case SKPathVerb.Line:
+                            AddPoint(pts[1]);
+                            break;
+                        case SKPathVerb.Quad:
+                            for (int i = 1; i <= Steps; i++)
+                            {
+                                float t = i / (float)Steps, u = 1 - t;
+                                AddPoint(new SKPoint(
+                                    u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
+                                    u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
+                            }
+                            break;
+                        case SKPathVerb.Conic:
+                            {
+                                var w = it.ConicWeight();
+                                for (int i = 1; i <= Steps; i++)
+                                {
+                                    float t = i / (float)Steps, u = 1 - t;
+                                    float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+                                    AddPoint(new SKPoint(
+                                        (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
+                                        (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
+                                }
+                                break;
+                            }
+                        case SKPathVerb.Cubic:
+                            for (int i = 1; i <= Steps; i++)
+                            {
+                                float t = i / (float)Steps, u = 1 - t;
+                                float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                                AddPoint(new SKPoint(
+                                    a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
+                                    a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
+                            }
+                            break;
+                        case SKPathVerb.Close:
+                            Finish();
+                            break;
+                    }
+                }
+                Finish();
+                return contours;
+            }
+
+            static bool IsClockwise(List<SKPoint> pts)
+            {
+                float area = 0;
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var p = pts[i];
+                    var q = pts[(i + 1) % pts.Count];
+                    area += (q.X - p.X) * (q.Y + p.Y);
+                }
+                return area > 0; // Positive = clockwise in Y-down coords
+            }
+
             if (s.isPath)
             {
                 foreach (var c in s.ToSKContours())
@@ -84,50 +184,30 @@ namespace PlotterTool
             else
             {
                 var r = s.ToSKRect();
-                var pts = new List<SKPoint>();
-
+                // Use true SKPath for shapes with curves (roundrect, circle)
+                using var path = new SKPath();
                 switch (s.Shape)
                 {
                     case "rect":
-                        pts.AddRange(new[] {
-                            new SKPoint(r.Left, r.Top), new SKPoint(r.Right, r.Top),
-                            new SKPoint(r.Right, r.Bottom), new SKPoint(r.Left, r.Bottom)
-                        });
+                        path.AddRect(r);
                         break;
                     case "roundrect":
                         var rad = Math.Min(s.Radius, Math.Min(r.Width, r.Height) / 2f);
-                        const int seg = 8;
-                        var corners = new (float cx, float cy, float start)[] {
-                            (r.Left + rad, r.Top + rad, 180f), (r.Right - rad, r.Top + rad, 270f),
-                            (r.Right - rad, r.Bottom - rad, 0f), (r.Left + rad, r.Bottom - rad, 90f)
-                        };
-                        foreach (var c in corners)
-                            for (int i = 0; i <= seg; i++)
-                            {
-                                var a = (c.start + 90.0 * i / seg) * Math.PI / 180.0;
-                                pts.Add(new SKPoint(c.cx + rad * (float)Math.Cos(a), c.cy + rad * (float)Math.Sin(a)));
-                            }
-
+                        path.AddRoundRect(r, rad, rad);
                         break;
                     case "circle":
-                        const int cSeg = 64;
-                        for (int i = 0; i < cSeg; i++)
-                        {
-                            var a = 2 * Math.PI * i / cSeg;
-                            pts.Add(new SKPoint(r.MidX + r.Width / 2f * (float)Math.Cos(a), r.MidY + r.Height / 2f * (float)Math.Sin(a)));
-                        }
-
+                        path.AddOval(r);
                         break;
                     case "triangle":
-                        pts.AddRange(new[] {
-                            new SKPoint(r.Left, r.Bottom), new SKPoint(r.Right, r.Bottom), new SKPoint(r.MidX, r.Top)
-                        });
+                        path.MoveTo(r.Left, r.Bottom);
+                        path.LineTo(r.Right, r.Bottom);
+                        path.LineTo(r.MidX, r.Top);
+                        path.Close();
                         break;
                 }
-
-                var cleaned = CleanContour(pts, m);
-                if (cleaned.Length >= 3)
-                    result.Add(cleaned);
+                if (s.Rotation != 0f)
+                    path.Transform(m);
+                result.AddRange(ExtractContoursFromPath(path));
             }
 
             return result;
@@ -256,13 +336,15 @@ namespace PlotterTool
                         break;
                     }
 
-                    var rings = ExtractClosedPolys(next);
+                    var rings = ExtractClosedPolysWithWinding(next);
                     if (rings.Count == 0)
                     {
                         next.Dispose();
                         break;
                     }
 
+                    // For concentric fill, we want rings from outside to inside
+                    // The erosion naturally produces them in that order
                     result.AddRange(rings);
                     current.Dispose();
                     current = next;
@@ -276,10 +358,179 @@ namespace PlotterTool
             return result;
         }
 
+        // Extract contours with proper winding for concentric fill
+        // Returns contours with CCW winding (outer rings) - consistent for pen path ordering
+        static List<List<SKPoint>> ExtractClosedPolysWithWinding(SKPath path)
+        {
+            const int Steps = 8;
+            var polys = new List<List<SKPoint>>();
+            List<SKPoint>? cur = null;
+
+            void AddPoint(SKPoint p)
+            {
+                if (cur == null) return;
+                if (cur.Count == 0 || SKPoint.DistanceSquared(cur[^1], p) > 1e-8f)
+                    cur.Add(p);
+            }
+
+            void Finish()
+            {
+                if (cur != null)
+                {
+                    if (cur.Count > 1 && SKPoint.DistanceSquared(cur[0], cur[^1]) < 1e-8f)
+                        cur.RemoveAt(cur.Count - 1);
+
+                    if (cur.Count >= 3)
+                    {
+                        float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                        float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                        if (maxX - minX > 0.01f || maxY - minY > 0.01f)
+                        {
+                            // Ensure consistent CCW winding for all concentric rings
+                            // (pen follows the ring in one direction)
+                            if (!IsClockwise(cur)) cur.Reverse(); // Make CCW
+                            cur.Add(cur[0]);
+                            polys.Add(cur);
+                        }
+                    }
+                }
+                cur = null;
+            }
+
+            using var it = path.CreateRawIterator();
+            var pts = new SKPoint[4];
+            SKPathVerb verb;
+
+            while ((verb = it.Next(pts)) != SKPathVerb.Done)
+            {
+                switch (verb)
+                {
+                    case SKPathVerb.Move:
+                        Finish();
+                        cur = new List<SKPoint> { pts[0] };
+                        break;
+
+                    case SKPathVerb.Line:
+                        AddPoint(pts[1]);
+                        break;
+
+                    case SKPathVerb.Quad:
+                        for (int i = 1; i <= Steps; i++)
+                        {
+                            float t = i / (float)Steps, u = 1 - t;
+                            AddPoint(new SKPoint(
+                                u * u * pts[0].X + 2 * u * t * pts[1].X + t * t * pts[2].X,
+                                u * u * pts[0].Y + 2 * u * t * pts[1].Y + t * t * pts[2].Y));
+                        }
+                        break;
+
+                    case SKPathVerb.Conic:
+                        {
+                            var w = it.ConicWeight();
+                            for (int i = 1; i <= Steps; i++)
+                            {
+                                float t = i / (float)Steps, u = 1 - t;
+                                float a = u * u, b = 2 * u * t * w, c = t * t, d = a + b + c;
+                                AddPoint(new SKPoint(
+                                    (a * pts[0].X + b * pts[1].X + c * pts[2].X) / d,
+                                    (a * pts[0].Y + b * pts[1].Y + c * pts[2].Y) / d));
+                            }
+                            break;
+                        }
+
+                    case SKPathVerb.Cubic:
+                        for (int i = 1; i <= Steps; i++)
+                        {
+                            float t = i / (float)Steps, u = 1 - t;
+                            float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                            AddPoint(new SKPoint(
+                                a * pts[0].X + b * pts[1].X + c * pts[2].X + d * pts[3].X,
+                                a * pts[0].Y + b * pts[1].Y + c * pts[2].Y + d * pts[3].Y));
+                        }
+                        break;
+
+                    case SKPathVerb.Close:
+                        Finish();
+                        break;
+                }
+            }
+
+            Finish();
+            return polys;
+        }
+
+        static bool IsClockwise(List<SKPoint> pts)
+        {
+            float area = 0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var p = pts[i];
+                var q = pts[(i + 1) % pts.Count];
+                area += (q.X - p.X) * (q.Y + p.Y);
+            }
+            return area > 0; // Positive = clockwise in Y-down coords
+        }
+
         static SKPath? ErodePath(SKPath source, float distance)
         {
             if (distance <= 1e-4f)
                 return new SKPath(source);
+
+            // Check if any contour is too small to erode (would create full circles)
+            // Compute bounds of each contour and skip if smaller than 2*distance
+            bool hasValidContour = false;
+            using var it = source.CreateRawIterator();
+            var pts = new SKPoint[4];
+            SKPathVerb verb;
+            List<SKPoint>? cur = null;
+            float minContourSize = float.MaxValue;
+
+            while ((verb = it.Next(pts)) != SKPathVerb.Done)
+            {
+                switch (verb)
+                {
+                    case SKPathVerb.Move:
+                        if (cur != null && cur.Count >= 3)
+                        {
+                            float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                            float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                            float size = Math.Max(maxX - minX, maxY - minY);
+                            minContourSize = Math.Min(minContourSize, size);
+                            if (size > distance * 2f) hasValidContour = true;
+                        }
+                        cur = new List<SKPoint> { pts[0] };
+                        break;
+                    case SKPathVerb.Line:
+                    case SKPathVerb.Quad:
+                    case SKPathVerb.Conic:
+                    case SKPathVerb.Cubic:
+                        if (cur != null) cur.Add(pts[pts.Length - 1]);
+                        break;
+                    case SKPathVerb.Close:
+                        if (cur != null && cur.Count >= 3)
+                        {
+                            float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                            float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                            float size = Math.Max(maxX - minX, maxY - minY);
+                            minContourSize = Math.Min(minContourSize, size);
+                            if (size > distance * 2f) hasValidContour = true;
+                        }
+                        cur = null;
+                        break;
+                }
+            }
+            // Check final contour
+            if (cur != null && cur.Count >= 3)
+            {
+                float minX = cur.Min(p => p.X), maxX = cur.Max(p => p.X);
+                float minY = cur.Min(p => p.Y), maxY = cur.Max(p => p.Y);
+                float size = Math.Max(maxX - minX, maxY - minY);
+                minContourSize = Math.Min(minContourSize, size);
+                if (size > distance * 2f) hasValidContour = true;
+            }
+
+            if (!hasValidContour)
+                return null; // All contours too small, erosion would create artifacts
 
             using var strokePaint = new SKPaint
             {

@@ -1,4 +1,4 @@
-﻿using PlotterTool.Modules.Paths;
+using PlotterTool.Modules.Paths;
 using SkiaSharp;
 using System.Diagnostics;
 using System.Globalization;
@@ -228,7 +228,8 @@ namespace PlotterTool
                     if (!TryCircleFrom3Points(pts[i], pts[mid], pts[end], out var center, out float radius))
                         break;
 
-                    if (radius > 500f || radius < 1.0f) break;
+                    var chordLen = SKPoint.Distance(pts[i], pts[end]);
+                    if (radius > 500f || radius < 0.05f || radius > chordLen * 10f) break;
 
                     var withinTol = true;
 
@@ -257,7 +258,7 @@ namespace PlotterTool
                         var cross = (pts[mid].X - pts[i].X) * (pts[end].Y - pts[i].Y)
                                     - (pts[mid].Y - pts[i].Y) * (pts[end].X - pts[i].X);
 
-                        bestCw = cross > 0; // In screen/world Y-down coordinates, positive cross = clockwise
+                        bestCw = cross > 0;
                     }
                     else
                     {
@@ -336,6 +337,108 @@ namespace PlotterTool
             center = new SKPoint((float)ux, (float)uy);
             radius = (float)Math.Sqrt(dx * dx + dy * dy);
             return true;
+        }
+
+        // --- Curve flattening helpers for text outlines ---
+
+        static void FlattenQuadToPoints(List<SKPoint> pts, SKPoint p0, SKPoint p1, SKPoint p2, float tolerance = 0.05f)
+        {
+            // Adaptive subdivision based on curve flatness
+            var stack = new Stack<(SKPoint a, SKPoint b, SKPoint c)>();
+            stack.Push((p0, p1, p2));
+
+            while (stack.Count > 0)
+            {
+                var (a, b, c) = stack.Pop();
+                // Check if curve is flat enough (distance from midpoint to chord)
+                var mid = new SKPoint((a.X + 2 * b.X + c.X) * 0.25f, (a.Y + 2 * b.Y + c.Y) * 0.25f);
+                var chordMid = new SKPoint((a.X + c.X) * 0.5f, (a.Y + c.Y) * 0.5f);
+                float dx = mid.X - chordMid.X, dy = mid.Y - chordMid.Y;
+                float dist = dx * dx + dy * dy;
+
+                if (dist > tolerance * tolerance)
+                {
+                    // Subdivide
+                    var ab = new SKPoint((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
+                    var bc = new SKPoint((b.X + c.X) * 0.5f, (b.Y + c.Y) * 0.5f);
+                    var abc = new SKPoint((ab.X + bc.X) * 0.5f, (ab.Y + bc.Y) * 0.5f);
+                    stack.Push((abc, bc, c));
+                    stack.Push((a, ab, abc));
+                }
+                else
+                {
+                    pts.Add(c);
+                }
+            }
+        }
+
+        static void FlattenCubicToPoints(List<SKPoint> pts, SKPoint p0, SKPoint p1, SKPoint p2, SKPoint p3, float tolerance = 0.05f)
+        {
+            var stack = new Stack<(SKPoint a, SKPoint b, SKPoint c, SKPoint d)>();
+            stack.Push((p0, p1, p2, p3));
+
+            while (stack.Count > 0)
+            {
+                var (a, b, c, d) = stack.Pop();
+                // Check flatness using midpoint distance from chord
+                var q0 = new SKPoint((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
+                var q1 = new SKPoint((b.X + c.X) * 0.5f, (b.Y + c.Y) * 0.5f);
+                var q2 = new SKPoint((c.X + d.X) * 0.5f, (c.Y + d.Y) * 0.5f);
+                var r0 = new SKPoint((q0.X + q1.X) * 0.5f, (q0.Y + q1.Y) * 0.5f);
+                var r1 = new SKPoint((q1.X + q2.X) * 0.5f, (q1.Y + q2.Y) * 0.5f);
+                var mid = new SKPoint((r0.X + r1.X) * 0.5f, (r0.Y + r1.Y) * 0.5f);
+                var chordMid = new SKPoint((a.X + d.X) * 0.5f, (a.Y + d.Y) * 0.5f);
+                float dx = mid.X - chordMid.X, dy = mid.Y - chordMid.Y;
+                float dist = dx * dx + dy * dy;
+
+                if (dist > tolerance * tolerance)
+                {
+                    // Subdivide (de Casteljau)
+                    var s = new SKPoint((r0.X + r1.X) * 0.5f, (r0.Y + r1.Y) * 0.5f);
+                    stack.Push((s, r1, q2, d));
+                    stack.Push((a, q0, r0, s));
+                }
+                else
+                {
+                    pts.Add(d);
+                }
+            }
+        }
+
+        static void FlattenConicToPoints(List<SKPoint> pts, SKPoint p0, SKPoint p1, SKPoint p2, float weight, float tolerance = 0.05f)
+        {
+            // Conic (rational quadratic) - use midpoint subdivision
+            var stack = new Stack<(SKPoint a, SKPoint b, SKPoint c, float w)>();
+            stack.Push((p0, p1, p2, weight));
+
+            while (stack.Count > 0)
+            {
+                var (a, b, c, w) = stack.Pop();
+                // Evaluate at t=0.5
+                float u = 1f - 0.5f;
+                float denom = u * u + 2 * u * 0.5f * w + 0.5f * 0.5f;
+                var mid = new SKPoint(
+                    (u * u * a.X + 2 * u * 0.5f * w * b.X + 0.5f * 0.5f * c.X) / denom,
+                    (u * u * a.Y + 2 * u * 0.5f * w * b.Y + 0.5f * 0.5f * c.Y) / denom);
+                var chordMid = new SKPoint((a.X + c.X) * 0.5f, (a.Y + c.Y) * 0.5f);
+                float dx = mid.X - chordMid.X, dy = mid.Y - chordMid.Y;
+                float dist = dx * dx + dy * dy;
+
+                if (dist > tolerance * tolerance)
+                {
+                    // Subdivide conic at t=0.5
+                    float wMid = w * 0.5f / (0.5f * w + 0.5f * 1f);
+                    var aMid = new SKPoint((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
+                    var bMid = new SKPoint((b.X + c.X) * 0.5f, (b.Y + c.Y) * 0.5f);
+                    var cMid = new SKPoint((aMid.X + bMid.X) * 0.5f, (aMid.Y + bMid.Y) * 0.5f);
+                    stack.Push((cMid, bMid, c, wMid));
+                    stack.Push((a, aMid, cMid, wMid));
+                }
+                else
+                {
+                    pts.Add(c);
+                }
+            }
         }
 
         // Hittar vilken Gcode rad som representerar punkten
@@ -554,7 +657,8 @@ namespace PlotterTool
                     case "text":
                         {
                             System.Diagnostics.Debug.WriteLine($"Generating outline for text: {s.Text}");
-                            var font = new SKFont(SKTypeface.FromFamilyName("Arial"), 12f);
+                            var typeface = SKTypeface.FromFamilyName(s.FontFamily) ?? SKTypeface.Default;
+                            using var font = new SKFont(typeface, s.FontSize);
                             var textPath = font.GetTextPath(s.Text ?? "New text");
                             var bounds = new SKRect();
                             textPath.GetBounds(out bounds);
@@ -562,13 +666,55 @@ namespace PlotterTool
                             var offsetX = r.MidX - bounds.MidX;
                             var offsetY = r.MidY - bounds.MidY;
 
-                            using (var path = new SKPath())
+                            using var path = new SKPath();
+                            path.AddPath(textPath, offsetX, offsetY);
+
+                            // Properly flatten the text path to points (handles Bezier curves)
+                            using var it = path.CreateRawIterator();
+                            var verbPts = new SKPoint[4];
+                            SKPathVerb verb;
+                            SKPoint? contourStart = null;
+
+                            while ((verb = it.Next(verbPts)) != SKPathVerb.Done)
                             {
-                                path.AddPath(textPath, offsetX, offsetY);
-                                var points = s.ToSKPoints();
-                                System.Diagnostics.Debug.WriteLine(points);
-                                pts.AddRange(points);
+                                switch (verb)
+                                {
+                                    case SKPathVerb.Move:
+                                        if (contourStart.HasValue)
+                                            pts.Add(contourStart.Value); // Close previous contour
+                                        contourStart = verbPts[0];
+                                        pts.Add(verbPts[0]);
+                                        break;
+
+                                    case SKPathVerb.Line:
+                                        pts.Add(verbPts[1]);
+                                        break;
+
+                                    case SKPathVerb.Quad:
+                                        FlattenQuadToPoints(pts, verbPts[0], verbPts[1], verbPts[2]);
+                                        break;
+
+                                    case SKPathVerb.Cubic:
+                                        FlattenCubicToPoints(pts, verbPts[0], verbPts[1], verbPts[2], verbPts[3]);
+                                        break;
+
+                                    case SKPathVerb.Conic:
+                                        {
+                                            float w = it.ConicWeight();
+                                            FlattenConicToPoints(pts, verbPts[0], verbPts[1], verbPts[2], w);
+                                            break;
+                                        }
+
+                                    case SKPathVerb.Close:
+                                        if (contourStart.HasValue)
+                                            pts.Add(contourStart.Value);
+                                        contourStart = null;
+                                        break;
+                                }
                             }
+                            // Close final contour if not closed
+                            if (contourStart.HasValue)
+                                pts.Add(contourStart.Value);
 
                             break;
                         }
