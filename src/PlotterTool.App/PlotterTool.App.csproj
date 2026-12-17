@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\..\Assets\favicon.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <StartupObject>PlotterTool.App.App</StartupObject>
+    <Version>2026.12.16.1</Version>
+    <AssemblyVersion>2026.12.16.1</AssemblyVersion>
+    <FileVersion>2026.12.16.1</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PlotterTool.Core\PlotterTool.Core.csproj" />
+    <ProjectReference Include="..\PlotterTool.UI\PlotterTool.UI.csproj" />
+    <PackageReference Include="OpenTK" Version="3.3.1" />
+    <PackageReference Include="OpenTK.GLWpfControl" Version="3.3.0" />
+    <PackageReference Include="System.Management" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\Assets\PlotterToolLogo.png" />
+    <Resource Include="..\..\Assets\favicon.ico" />
+    <Resource Include="..\..\Assets\PlotterToolSplash.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,368 @@
+<Window
+    x:Class="PlotterTool.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:PlotterTool.App.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="clr-namespace:PlotterTool.UI.Views.Controls.Workspace;assembly=PlotterTool.UI"
+    xmlns:sidebar="clr-namespace:PlotterTool.UI.Views.Controls.Sidebar;assembly=PlotterTool.UI"
+    Title="PlotterEditor"
+    Width="1920"
+    Height="1080"
+    MinWidth="1100"
+    MinHeight="650"
+    Background="#1e1e1e"
+    KeyDown="Window_KeyDown"
+    Loaded="Window_Loaded"
+    WindowStartupLocation="CenterScreen"
+    WindowState="Maximized"
+    mc:Ignorable="d">
+
+    <Window.Resources>
+        <Style
+            x:Key="ToolButton"
+            TargetType="Button">
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="#333333" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style
+            x:Key="ToolToggle"
+            TargetType="ToggleButton">
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="#333333" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style x:Key="ToolbarDivider" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="8,6" />
+            <Setter Property="Background" Value="#444444" />
+        </Style>
+
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border
+            Grid.Row="0"
+            Padding="6,4"
+            BorderBrush="#444444"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+
+                <Button
+                    x:Name="OpenSettingsButton"
+                    Click="OpenSettingsClick"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Open settings (Ctrl+,)">
+                    <TextBlock Text="⚙" FontSize="14" />
+                </Button>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <!-- Mode Toggle Button -->
+                <ToggleButton
+                    x:Name="ModeToggleButton"
+                    Click="ModeToggleButton_Click"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTip="Switch mode: Editor / G-code (Tab)">
+                    <TextBlock x:Name="ModeIcon" Text="📐" FontSize="14" />
+                </ToggleButton>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <Button
+                    x:Name="NewButton"
+                    Click="NewProject"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="New project (Ctrl+N)">
+                    <TextBlock Text="+" FontSize="14" />
+                </Button>
+                <Button
+                    x:Name="SaveButton"
+                    Click="SaveProject"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Save project (Ctrl+S)">
+                    <TextBlock Text="💾" FontSize="14" />
+                </Button>
+                <Button
+                    x:Name="OpenButton"
+                    Click="LoadProject"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Open project (Ctrl+O)">
+                    <TextBlock Text="📁" FontSize="14" />
+                </Button>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <Button
+                    x:Name="UndoButton"
+                    Click="UndoClick"
+                    IsEnabled="False"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Undo (Ctrl+Z)">
+                    <TextBlock Text="↩" FontSize="14" />
+                </Button>
+                <Button
+                    x:Name="RedoButton"
+                    Click="RedoClick"
+                    IsEnabled="False"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Redo (Ctrl+Y)">
+                    <TextBlock Text="↪" FontSize="14" />
+                </Button>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <Button
+                    Click="AddRectangle_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Add rectangle">
+                    <TextBlock Text="▭" FontSize="14" />
+                </Button>
+                <Button
+                    Click="AddRoundedRectangle_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Add rounded rectangle">
+                    <TextBlock Text="◭" FontSize="14" />
+                </Button>
+                <Button
+                    Click="AddCircle_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Add circle">
+                    <TextBlock Text="○" FontSize="14" />
+                </Button>
+                <Button
+                    Click="AddTriangle_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Add triangle">
+                    <TextBlock Text="△" FontSize="14" />
+                </Button>
+                <Button
+                    Click="ImportImage_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Import image / Edge detection">
+                    <TextBlock Text="🖼" FontSize="14" />
+                </Button>
+                <Button
+                    Click="AddText_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Add text">
+                    <TextBlock Text="T" FontSize="14" />
+                </Button>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <StackPanel x:Name="Operations" Orientation="Horizontal">
+                    <Button
+                        Click="Union"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Union (merge selected shapes)">
+                        <TextBlock Text="∪" FontSize="14" />
+                    </Button>
+                    <Button
+                        Click="Difference"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Difference (subtract from first shape)">
+                        <TextBlock Text="∖" FontSize="14" />
+                    </Button>
+                    <Button
+                        Click="Intersection"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Intersection (keep overlap)">
+                        <TextBlock Text="∩" FontSize="14" />
+                    </Button>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <Button
+                        Click="FlipHorizontal"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Flip horizontally">
+                        <TextBlock Text="↔" FontSize="14" />
+                    </Button>
+                    <Button
+                        Click="FlipVertical"
+                        Style="{StaticResource ToolButton}"
+                        ToolTip="Flip vertically">
+                        <TextBlock Text="↕" FontSize="14" />
+                    </Button>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Align -->
+                    <StackPanel x:Name="AlignButtons" Orientation="Horizontal">
+                        <Button Click="AlignLeft" Style="{StaticResource ToolButton}" ToolTip="Align left (Ctrl+Shift+Left)">
+                            <TextBlock Text="←" FontSize="14" />
+                        </Button>
+                        <Button Click="AlignCenter" Style="{StaticResource ToolButton}" ToolTip="Align center horizontal">
+                            <TextBlock Text="⇆" FontSize="14" />
+                        </Button>
+                        <Button Click="AlignRight" Style="{StaticResource ToolButton}" ToolTip="Align right (Ctrl+Shift+Right)">
+                            <TextBlock Text="→" FontSize="14" />
+                        </Button>
+                        <Button Click="AlignTop" Style="{StaticResource ToolButton}" ToolTip="Align top (Ctrl+Shift+Up)">
+                            <TextBlock Text="↑" FontSize="14" />
+                        </Button>
+                        <Button Click="AlignMiddle" Style="{StaticResource ToolButton}" ToolTip="Align middle vertical">
+                            <TextBlock Text="⇅" FontSize="14" />
+                        </Button>
+                        <Button Click="AlignBottom" Style="{StaticResource ToolButton}" ToolTip="Align bottom (Ctrl+Shift+Down)">
+                            <TextBlock Text="↓" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Distribute -->
+                    <StackPanel x:Name="DistributeButtons" Orientation="Horizontal">
+                        <Button Click="DistributeHorizontal" Style="{StaticResource ToolButton}" ToolTip="Distribute horizontally">
+                            <TextBlock Text="↔" FontSize="14" />
+                        </Button>
+                        <Button Click="DistributeVertical" Style="{StaticResource ToolButton}" ToolTip="Distribute vertically">
+                            <TextBlock Text="↕" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Order (Z-index) -->
+                    <StackPanel x:Name="OrderButtons" Orientation="Horizontal">
+                        <Button Click="BringToFront" Style="{StaticResource ToolButton}" ToolTip="Bring to front (Ctrl+Shift+])">
+                            <TextBlock Text="⇧" FontSize="14" />
+                        </Button>
+                        <Button Click="BringForward" Style="{StaticResource ToolButton}" ToolTip="Bring forward (Ctrl+])">
+                            <TextBlock Text="▲" FontSize="14" />
+                        </Button>
+                        <Button Click="SendBackward" Style="{StaticResource ToolButton}" ToolTip="Send backward (Ctrl+[)">
+                            <TextBlock Text="▼" FontSize="14" />
+                        </Button>
+                        <Button Click="SendToBack" Style="{StaticResource ToolButton}" ToolTip="Send to back (Ctrl+Shift+[)">
+                            <TextBlock Text="⇩" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- View (Fit/Center) -->
+                    <StackPanel x:Name="ViewButtons" Orientation="Horizontal">
+                        <Button Click="FitSelection" Style="{StaticResource ToolButton}" ToolTip="Fit selection (Ctrl+F)">
+                            <TextBlock Text="⛶" FontSize="14" />
+                        </Button>
+                        <Button Click="CenterViewPressed" Style="{StaticResource ToolButton}" ToolTip="Center view (Ctrl+0)">
+                            <TextBlock Text="⌂" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ToolbarDivider}" />
+
+                    <!-- Match Size -->
+                    <StackPanel x:Name="MatchSizeButtons" Orientation="Horizontal">
+                        <Button Click="MatchWidth" Style="{StaticResource ToolButton}" ToolTip="Match width (Ctrl+Shift+W)">
+                            <TextBlock Text="≡" FontSize="14" />
+                        </Button>
+                        <Button Click="MatchHeight" Style="{StaticResource ToolButton}" ToolTip="Match height (Ctrl+Shift+H)">
+                            <TextBlock Text="≡" FontSize="14" />
+                        </Button>
+                        <Button Click="MatchBoth" Style="{StaticResource ToolButton}" ToolTip="Match both width and height (Ctrl+Shift+B)">
+                            <TextBlock Text="≡" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Style="{StaticResource ToolbarDivider}" />
+
+                <ToggleButton
+                    x:Name="ShowGridCheckbox"
+                    Click="ShowGridCheckbox_Click"
+                    IsChecked="True"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTip="Toggle grid (Ctrl+G)">
+                    <TextBlock Text="#" FontSize="14" />
+                </ToggleButton>
+                <Button
+                    Click="CenterViewPressed"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Center view">
+                    <TextBlock Text="⌂" FontSize="14" />
+                </Button>
+                <Button
+                    Click="ClearWorkspace"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Clear workspace">
+                    <TextBlock Text="🗑" FontSize="14" />
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Workspace + Sidebar -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Workspace Canvas -->
+            <controls:WorkspaceCanvas x:Name="WorkspaceCanvas" Grid.Column="0" />
+
+            <!-- Sidebar -->
+            <Border
+                Grid.Column="1"
+                BorderBrush="#444444"
+                BorderThickness="1,0,0,0">
+                <sidebar:Sidebar x:Name="Sidebar" />
+            </Border>
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border
+            Grid.Row="2"
+            Grid.ColumnSpan="2"
+            Padding="0,4"
+            BorderBrush="#444444"
+            BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock
+                    x:Name="StatusCursor"
+                    Style="{StaticResource StatusText}"
+                    Text="X: – mm  Y: – mm" />
+                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
+                <TextBlock
+                    x:Name="StatusZoom"
+                    Style="{StaticResource StatusText}"
+                    Text="Zoom 100%" />
+                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
+                <TextBlock
+                    x:Name="StatusSelection"
+                    Style="{StaticResource StatusText}"
+                    Text="Nothing selected" />
+                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
