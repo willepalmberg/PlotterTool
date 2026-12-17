@@ -255,10 +255,11 @@ namespace PlotterTool
         // Falls back to the original contours if the shape is thinner than the pen.
         static List<SKPoint[]> InsetContours(List<SKPoint[]> contours, float pen)
         {
-            using var raw = new SKPath { FillType = SKPathFillType.EvenOdd };
+            using var rawBuilder = new SKPathBuilder { FillType = SKPathFillType.EvenOdd };
             foreach (var c in contours)
-                raw.AddPoly(c, true);
+                rawBuilder.AddPoly(c);
 
+            using var raw = rawBuilder.Detach();
             using var simple = raw.Simplify() ?? new SKPath(raw);
             using var eroded = ErodePath(simple, pen / 2f);
             if (eroded == null) return contours;

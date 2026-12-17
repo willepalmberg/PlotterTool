@@ -9,7 +9,6 @@ namespace PlotterTool
     {
         SKColor shapeColor = SKColors.Cyan;
         SKColor selectedColor = SKColors.Red;
-        float handleSize = 8f;
 
         // Call once from the constructor, right after InitializeComponent()
         // Call once from the constructor, right after InitializeComponent()

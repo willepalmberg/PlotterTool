@@ -630,13 +630,14 @@ namespace PlotterTool
                 }
 
                 // Use SKPath to simplify and fix self-intersections
-                using var path = new SKPath { FillType = SKPathFillType.EvenOdd };
+                using var builder = new SKPathBuilder { FillType = SKPathFillType.EvenOdd };
                 if (pts.Count >= 2)
                 {
-                    path.MoveTo(pts[0].X, pts[0].Y);
+                    builder.MoveTo(pts[0].X, pts[0].Y);
                     for (int i = 1; i < pts.Count; i++)
-                        path.LineTo(pts[i].X, pts[i].Y);
+                        builder.LineTo(pts[i].X, pts[i].Y);
                 }
+                using var path = builder.Detach();
 
                 using var simple = path.Simplify();
                 if (simple != null && !simple.IsEmpty)

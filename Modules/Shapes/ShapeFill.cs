@@ -185,26 +185,27 @@ namespace PlotterTool
             {
                 var r = s.ToSKRect();
                 // Use true SKPath for shapes with curves (roundrect, circle)
-                using var path = new SKPath();
+                using var builder = new SKPathBuilder();
                 switch (s.Shape)
                 {
                     case "rect":
-                        path.AddRect(r);
+                        builder.AddRect(r);
                         break;
                     case "roundrect":
                         var rad = Math.Min(s.Radius, Math.Min(r.Width, r.Height) / 2f);
-                        path.AddRoundRect(r, rad, rad);
+                        builder.AddRoundRect(r, rad, rad);
                         break;
                     case "circle":
-                        path.AddOval(r);
+                        builder.AddOval(r);
                         break;
                     case "triangle":
-                        path.MoveTo(r.Left, r.Bottom);
-                        path.LineTo(r.Right, r.Bottom);
-                        path.LineTo(r.MidX, r.Top);
-                        path.Close();
+                        builder.MoveTo(r.Left, r.Bottom);
+                        builder.LineTo(r.Right, r.Bottom);
+                        builder.LineTo(r.MidX, r.Top);
+                        builder.Close();
                         break;
                 }
+                using var path = builder.Detach();
                 if (s.Rotation != 0f)
                     path.Transform(m);
                 result.AddRange(ExtractContoursFromPath(path));
@@ -317,10 +318,11 @@ namespace PlotterTool
         {
             var result = new List<List<SKPoint>>();
 
-            using var rawBase = new SKPath { FillType = SKPathFillType.EvenOdd };
+            using var rawBuilder = new SKPathBuilder { FillType = SKPathFillType.EvenOdd };
             foreach (var c in contours)
-                rawBase.AddPoly(c, true);
+                rawBuilder.AddPoly(c);
 
+            using var rawBase = rawBuilder.Detach();
             SKPath current = rawBase.Simplify() ?? new SKPath(rawBase);
 
             try
@@ -540,8 +542,12 @@ namespace PlotterTool
                 StrokeCap = SKStrokeCap.Round
             };
 
-            using var rawBand = new SKPath();
-            if (!strokePaint.GetFillPath(source, rawBand) || rawBand.IsEmpty)
+            using var bandBuilder = new SKPathBuilder();
+            if (!strokePaint.GetFillPath(source, bandBuilder))
+                return null;
+
+            using var rawBand = bandBuilder.Detach();
+            if (rawBand.IsEmpty)
                 return null;
 
             using var band = rawBand.Simplify() ?? new SKPath(rawBand);

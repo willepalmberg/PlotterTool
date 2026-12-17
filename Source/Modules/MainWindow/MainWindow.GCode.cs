@@ -666,8 +666,9 @@ namespace PlotterTool
                             var offsetX = r.MidX - bounds.MidX;
                             var offsetY = r.MidY - bounds.MidY;
 
-                            using var path = new SKPath();
-                            path.AddPath(textPath, offsetX, offsetY);
+                            using var builder = new SKPathBuilder();
+                            builder.AddPath(textPath, offsetX, offsetY);
+                            using var path = builder.Detach();
 
                             // Properly flatten the text path to points (handles Bezier curves)
                             using var it = path.CreateRawIterator();
