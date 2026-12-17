@@ -519,7 +519,7 @@ namespace PlotterTool
         {
             mode = "editor";
             PreviewGcodeCheckbox.IsChecked = false;
-            if (ModeToggleButton != null) ModeToggleButton.IsChecked = false;
+            ModeToggleButton?.IsChecked = false;
             UpdateModeIcon();
             RequestRedraw();
             GcodeTextColumn.Width = new GridLength(0);
@@ -531,7 +531,7 @@ namespace PlotterTool
         {
             mode = "gcode";
             PreviewGcodeCheckbox.IsChecked = true;
-            if (ModeToggleButton != null) ModeToggleButton.IsChecked = true;
+            ModeToggleButton?.IsChecked = true;
             UpdateModeIcon();
             GcodeSlider.Maximum = exportPoints.Sum(p => p?.Count ?? 0);
             GcodeSlider.Value = GcodeSlider.Maximum;
