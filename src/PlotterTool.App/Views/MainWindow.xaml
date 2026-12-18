@@ -6,56 +6,85 @@
     xmlns:local="clr-namespace:PlotterTool.App.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="clr-namespace:PlotterTool.UI.Views.Controls.Workspace;assembly=PlotterTool.UI"
-    xmlns:sidebar="clr-namespace:PlotterTool.UI.Views.Controls.Sidebar;assembly=PlotterTool.UI"
-    Title="PlotterEditor"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    Title="PlotterTool"
     Width="1920"
     Height="1080"
     MinWidth="1100"
     MinHeight="650"
-    Background="#1e1e1e"
+    Background="{DynamicResource MaterialDesignPaper}"
     KeyDown="Window_KeyDown"
     Loaded="Window_Loaded"
+    Style="{StaticResource MaterialDesignWindow}"
     WindowStartupLocation="CenterScreen"
     WindowState="Maximized"
     mc:Ignorable="d">
 
     <Window.Resources>
+        <Style x:Key="ToolbarDivider" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="8,2" />
+            <Setter Property="BorderBrush" Value="#666666" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
+
+        <Style TargetType="md:PackIcon">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+
         <Style
             x:Key="ToolButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
             TargetType="Button">
             <Setter Property="Margin" Value="2" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="36" />
-            <Setter Property="Background" Value="#333333" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
 
         <Style
             x:Key="ToolToggle"
+            BasedOn="{StaticResource MaterialDesignFlatPrimaryToggleButton}"
             TargetType="ToggleButton">
             <Setter Property="Margin" Value="2" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="36" />
-            <Setter Property="Background" Value="#333333" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
-        <Style x:Key="ToolbarDivider" TargetType="Border">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Margin" Value="8,6" />
-            <Setter Property="Background" Value="#444444" />
+        <Style
+            x:Key="PropBox"
+            BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
+            TargetType="TextBox">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,8" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="StatusText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Margin" Value="12,0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Opacity" Value="0.8" />
-            <Setter Property="Foreground" Value="White" />
+        <Style
+            x:Key="PropCombo"
+            BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
+            TargetType="ComboBox">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,8" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
     </Window.Resources>
 
@@ -63,7 +92,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
@@ -320,49 +348,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Workspace + Sidebar -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="300" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Workspace Canvas -->
-            <controls:WorkspaceCanvas x:Name="WorkspaceCanvas" Grid.Column="0" />
-
-            <!-- Sidebar -->
-            <Border
-                Grid.Column="1"
-                BorderBrush="#444444"
-                BorderThickness="1,0,0,0">
-                <sidebar:Sidebar x:Name="Sidebar" />
-            </Border>
-        </Grid>
-
-        <!-- Status Bar -->
-        <Border
-            Grid.Row="2"
-            Grid.ColumnSpan="2"
-            Padding="0,4"
-            BorderBrush="#444444"
-            BorderThickness="0,1,0,0">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock
-                    x:Name="StatusCursor"
-                    Style="{StaticResource StatusText}"
-                    Text="X: – mm  Y: – mm" />
-                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
-                <TextBlock
-                    x:Name="StatusZoom"
-                    Style="{StaticResource StatusText}"
-                    Text="Zoom 100%" />
-                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
-                <TextBlock
-                    x:Name="StatusSelection"
-                    Style="{StaticResource StatusText}"
-                    Text="Nothing selected" />
-                <Border Margin="0,2" Style="{StaticResource ToolbarDivider}" />
-            </StackPanel>
-        </Border>
+        <!-- Workspace Canvas (canvas, sidebar, status bar och hint bar finns inuti WorkspaceCanvas) -->
+        <controls:WorkspaceCanvas x:Name="WorkspaceCanvas" Grid.Row="1" />
     </Grid>
 </Window>
