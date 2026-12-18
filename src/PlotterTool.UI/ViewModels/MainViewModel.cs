@@ -7,16 +7,16 @@ using SkiaSharp;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using PlotterTool.UI.Commands;
 
 namespace PlotterTool.UI.ViewModels;
 
 /// <summary>
 /// Huvud-ViewModel för applikationen.
 /// </summary>
-public class MainViewModel : INotifyPropertyChanged
+public partial class MainViewModel : INotifyPropertyChanged
 {
     private readonly UndoRedoService _undoRedo;
     private readonly FillCacheService _fillCache;
@@ -44,24 +44,6 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsEditorMode => _currentMode == EditorMode.Editor;
     public bool IsGCodeMode => _currentMode == EditorMode.GCode;
 
-    private bool _showGrid = true;
-    public bool ShowGrid { get => _showGrid; set => SetField(ref _showGrid, value); }
-
-    private float _gridSize = 10f;
-    public float GridSize { get => _gridSize; set => SetField(ref _gridSize, value); }
-
-    private int _gridDivisions = 10;
-    public int GridDivisions { get => _gridDivisions; set => SetField(ref _gridDivisions, value); }
-
-    private SKColor _gridMinorColor = new SKColor(0x33, 0x33, 0x33);
-    public SKColor GridMinorColor { get => _gridMinorColor; set => SetField(ref _gridMinorColor, value); }
-
-    private SKColor _gridMajorColor = new SKColor(0x44, 0x44, 0x44);
-    public SKColor GridMajorColor { get => _gridMajorColor; set => SetField(ref _gridMajorColor, value); }
-
-    private bool _showFills = true;
-    public bool ShowFills { get => _showFills; set => SetField(ref _showFills, value); }
-
     private double _zoom = 1.0;
     public double Zoom { get => _zoom; set => SetField(ref _zoom, value); }
 
@@ -69,42 +51,7 @@ public class MainViewModel : INotifyPropertyChanged
     public double PanX { get => _panX; set => SetField(ref _panX, value); }
     public double PanY { get => _panY; set => SetField(ref _panY, value); }
 
-    // Machine settings (proxy to AppSettings)
-    public float MachineBedWidth { get => _settings.MachineBedWidth; set { _settings.MachineBedWidth = value; OnPropertyChanged(); } }
-    public float MachineBedHeight { get => _settings.MachineBedHeight; set { _settings.MachineBedHeight = value; OnPropertyChanged(); } }
-    public float DrawFeedRate { get => _settings.DrawFeedRate; set { _settings.DrawFeedRate = value; OnPropertyChanged(); } }
-    public float TravelFeedRate { get => _settings.TravelFeedRate; set { _settings.TravelFeedRate = value; OnPropertyChanged(); } }
-    public string PenUpCommand { get => _settings.PenUpCommand; set { _settings.PenUpCommand = value; OnPropertyChanged(); } }
-    public string PenDownCommand { get => _settings.PenDownCommand; set { _settings.PenDownCommand = value; OnPropertyChanged(); } }
-    public float JogStep { get => _settings.JogStep; set { _settings.JogStep = value; OnPropertyChanged(); } }
-    public float JogFeedRate { get => _settings.JogFeedRate; set { _settings.JogFeedRate = value; OnPropertyChanged(); } }
-    public OriginCorner OriginCorner { get => _settings.OriginCorner; set { _settings.OriginCorner = value; OnPropertyChanged(); } }
-
-    // Serial
-    public string SelectedPort { get => _settings.PortName; set { _settings.PortName = value; OnPropertyChanged(); } }
-    public int BaudRate { get => _settings.BaudRate; set { _settings.BaudRate = value; OnPropertyChanged(); } }
-    public string[] AvailablePorts { get; private set; } = System.IO.Ports.SerialPort.GetPortNames();
-
-    // G-code
-    public GCodeResult? GCodeResult { get; private set; }
-    public bool IsGeneratingGCode { get; private set; }
-
-    private bool _showDrawPaths = true;
-    public bool ShowDrawPaths { get => _showDrawPaths; set => SetField(ref _showDrawPaths, value); }
-
-    private bool _showTravelPaths = true;
-    public bool ShowTravelPaths { get => _showTravelPaths; set => SetField(ref _showTravelPaths, value); }
-
-    private bool _showPen = true;
-    public bool ShowPen { get => _showPen; set => SetField(ref _showPen, value); }
-
-    // Status
-    private string _statusText = "Ready";
-    public string StatusText { get => _statusText; private set => SetField(ref _statusText, value); }
-
-    private string _machineStatus = "Disconnected";
-    public string MachineStatus { get => _machineStatus; private set => SetField(ref _machineStatus, value); }
-
+    // Selection
     private SKRect? _selectionRect;
     public SKRect? SelectionRect { get => _selectionRect; set => SetField(ref _selectionRect, value); }
 
@@ -310,83 +257,6 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    private async Task GenerateGCodeAsync()
-    {
-        IsGeneratingGCode = true;
-        StatusText = "Generating G-code...";
-        OnPropertyChanged(nameof(IsGeneratingGCode));
-        OnPropertyChanged(nameof(StatusText));
-
-        var settings = new GCodeSettings
-        {
-            BedWidth = (float)MachineBedWidth,
-            BedHeight = (float)MachineBedHeight,
-            DrawFeed = (float)DrawFeedRate,
-            TravelFeed = (float)TravelFeedRate,
-            PenUpCmd = PenUpCommand,
-            PenDownCmd = PenDownCommand,
-            Origin = OriginCorner
-        };
-
-        GCodeResult = await GCodeAsync.GenerateAsync(Shapes, settings);
-        IsGeneratingGCode = false;
-        StatusText = $"G-code generated: {GCodeResult.TotalLines} lines";
-        OnPropertyChanged(nameof(GCodeResult));
-        OnPropertyChanged(nameof(IsGeneratingGCode));
-        OnPropertyChanged(nameof(StatusText));
-
-        // Auto-switch to G-code mode
-        CurrentMode = EditorMode.GCode;
-    }
-
-    private void ExportGCode()
-    {
-        if (GCodeResult == null) return;
-
-        var dialog = new Microsoft.Win32.SaveFileDialog
-        {
-            Filter = "G-code (*.gcode;*.nc;*.tap)|*.gcode;*.nc;*.tap",
-            DefaultExt = ".gcode"
-        };
-        if (dialog.ShowDialog() == true)
-        {
-            try
-            {
-                GCodeExport.SaveToFile(GCodeResult, dialog.FileName);
-                StatusText = "G-code exported";
-            }
-            catch (Exception ex)
-            {
-                StatusText = $"Export failed: {ex.Message}";
-            }
-        }
-    }
-
-    private void Connect()
-    {
-        if (_machineControl.Connect(SelectedPort, BaudRate))
-        {
-            StatusText = "Connected";
-        }
-        else
-        {
-            StatusText = "Connection failed";
-        }
-    }
-
-    private void Disconnect()
-    {
-        _machineControl.Disconnect();
-        StatusText = "Disconnected";
-    }
-
-    private void StreamGCode()
-    {
-        if (GCodeResult == null) return;
-        _machineControl.StreamGCodeAsync(GCodeResult);
-        StatusText = "Streaming...";
-    }
-
     private void FitSelection()
     {
         // Handled by InputHandler/ViewManager
@@ -564,41 +434,4 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(propertyName);
         return true;
     }
-}
-
-/// <summary>
-/// Enkel RelayCommand-implementation.
-/// </summary>
-public class RelayCommand : ICommand
-{
-    private readonly Action<object?> _execute;
-    private readonly Func<object?, bool>? _canExecute;
-
-    public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
-    {
-        _execute = execute;
-        _canExecute = canExecute;
-    }
-
-    public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
-    public void Execute(object? parameter) => _execute(parameter);
-    public event EventHandler? CanExecuteChanged;
-    public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-}
-
-public class RelayCommand<T> : ICommand
-{
-    private readonly Action<T> _execute;
-    private readonly Func<T, bool>? _canExecute;
-
-    public RelayCommand(Action<T> execute, Func<T, bool>? canExecute = null)
-    {
-        _execute = execute;
-        _canExecute = canExecute;
-    }
-
-    public bool CanExecute(object? parameter) => _canExecute?.Invoke((T)parameter!) ?? true;
-    public void Execute(object? parameter) => _execute((T)parameter!);
-    public event EventHandler? CanExecuteChanged;
-    public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
