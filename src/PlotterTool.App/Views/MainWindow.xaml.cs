@@ -3,11 +3,14 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using SkiaSharp;
+using SkiaSharp.Views.Desktop;
+using SkiaSharp.Views.WPF;
 using Microsoft.Extensions.DependencyInjection;
 using MaterialDesignThemes.Wpf;
 using PlotterTool.Core.Domain.Shapes;
+using PlotterTool.UI.Rendering;
 using PlotterTool.UI.ViewModels;
-using PlotterTool.UI.Views.Controls.Workspace;
 using PlotterTool.UI.Views.Dialogs;
 using PlotterTool.App;
 
@@ -16,6 +19,10 @@ namespace PlotterTool.App.Views
     public partial class MainWindow : Window
     {
         private MainViewModel? _viewModel;
+        private readonly ShapeRenderer _shapeRenderer = new();
+        private readonly GridRenderer _gridRenderer = new();
+        private readonly GCodeRenderer _gcodeRenderer = new();
+        private readonly SelectionRenderer _selectionRenderer = new();
 
         public MainWindow()
         {
@@ -33,21 +40,10 @@ namespace PlotterTool.App.Views
 
             if (_viewModel != null)
             {
-                // Wire up workspace canvas
-                WorkspaceCanvas.DataContext = _viewModel;
-
-                // Give WorkspaceCanvas the canvas size so SkiaSharp layers get a render target
-                WorkspaceCanvas.Width = Workspace.ActualWidth;
-                WorkspaceCanvas.Height = Workspace.ActualHeight;
-
-                // Wire up sidebar
                 Sidebar.SetViewModel(_viewModel);
-
-                // Wire up property changes
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-
-                // Update UI from view model
                 UpdateUIFromViewModel();
+                RequestRedraw();
             }
         }
 
@@ -63,6 +59,7 @@ namespace PlotterTool.App.Views
                         break;
                     case nameof(MainViewModel.ShowGrid):
                         ShowGridCheckbox.IsChecked = _viewModel!.ShowGrid;
+                        UpdateGridVisibility();
                         break;
                     case nameof(MainViewModel.CanUndo):
                         UndoButton.IsEnabled = _viewModel!.CanUndo;
@@ -71,7 +68,6 @@ namespace PlotterTool.App.Views
                         RedoButton.IsEnabled = _viewModel!.CanRedo;
                         break;
                     case nameof(MainViewModel.StatusText):
-                        // StatusText is shown in sidebar
                         break;
                 }
             });
@@ -80,30 +76,76 @@ namespace PlotterTool.App.Views
         private void UpdateUIFromViewModel()
         {
             if (_viewModel == null) return;
-
             ShowGridCheckbox.IsChecked = _viewModel.ShowGrid;
             UndoButton.IsEnabled = _viewModel.CanUndo;
             RedoButton.IsEnabled = _viewModel.CanRedo;
             UpdateModeUI();
+            UpdateGridVisibility();
         }
 
         private void UpdateModeUI()
         {
             if (_viewModel == null) return;
-
             var isEditor = _viewModel.CurrentMode == EditorMode.Editor;
-            ModeToggleButton.IsChecked = !isEditor; // Checked = GCode mode
+            ModeToggleButton.IsChecked = !isEditor;
             ModeIcon.Kind = isEditor ? PackIconKind.VectorPolygon : PackIconKind.FileDocument;
-
-            // Show/hide operations panel based on mode
             Operations.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
-
-            // Update sidebar tab
+            ShapeObjectLayer.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
+            GCodeLayer.Visibility = isEditor ? Visibility.Collapsed : Visibility.Visible;
             Sidebar?.UpdateForMode(_viewModel.CurrentMode);
-
+            RequestRedraw();
         }
 
-        // Toolbar event handlers
+        private void UpdateGridVisibility()
+        {
+            if (_viewModel == null) return;
+            GridLayer.Visibility = _viewModel.ShowGrid ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void RequestRedraw()
+        {
+            ShapeObjectLayer.InvalidateVisual();
+            GridLayer.InvalidateVisual();
+            GCodeLayer.InvalidateVisual();
+        }
+
+        private void ShapeObjectLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+        {
+            if (_viewModel == null) return;
+            var canvas = e.Surface.Canvas;
+            canvas.Clear();
+            var matrix = _viewModel.GetViewMatrix();
+            canvas.SetMatrix(matrix);
+            if (_viewModel.ShowFills)
+            {
+                _shapeRenderer.DrawFills(canvas, _viewModel.Shapes.ToList());
+            }
+            _shapeRenderer.DrawShapes(canvas, _viewModel.Shapes.ToList());
+            _selectionRenderer.DrawHandles(canvas, _viewModel.Shapes.ToList());
+            if (_viewModel.SelectionRect.HasValue)
+                _selectionRenderer.DrawSelectionRect(canvas, _viewModel.SelectionRect.Value);
+        }
+
+        private void GridLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+        {
+            if (_viewModel == null) return;
+            var canvas = e.Surface.Canvas;
+            canvas.Clear();
+            var matrix = _viewModel.GetViewMatrix();
+            canvas.SetMatrix(matrix);
+            _gridRenderer.Draw(canvas, (float)_viewModel.MachineBedWidth, (float)_viewModel.MachineBedHeight,
+                _viewModel.GridSize, _viewModel.GridDivisions, _viewModel.GridMinorColor, _viewModel.GridMajorColor);
+        }
+
+        private void GCodeLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+        {
+            if (_viewModel == null) return;
+            var canvas = e.Surface.Canvas;
+            canvas.Clear();
+            var matrix = _viewModel.GetViewMatrix();
+            canvas.SetMatrix(matrix);
+        }
+
         private void OpenSettingsClick(object sender, RoutedEventArgs e)
         {
             var window = App.Services?.GetRequiredService<SettingsWindow>();
@@ -191,12 +233,10 @@ namespace PlotterTool.App.Views
 
         private void FlipHorizontal(object sender, RoutedEventArgs e)
         {
-            // TODO: Implement
         }
 
         private void FlipVertical(object sender, RoutedEventArgs e)
         {
-            // TODO: Implement
         }
 
         private void AlignLeft(object sender, RoutedEventArgs e)
@@ -311,7 +351,6 @@ namespace PlotterTool.App.Views
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
-            // Global shortcuts
             if (e.KeyboardDevice.Modifiers == ModifierKeys.Control)
             {
                 switch (e.Key)
@@ -360,7 +399,6 @@ namespace PlotterTool.App.Views
                 }
             }
 
-            // Tab for mode toggle
             if (e.Key == Key.Tab && e.KeyboardDevice.Modifiers == ModifierKeys.None)
             {
                 _viewModel?.ToggleModeCommand.Execute(null);
@@ -370,14 +408,6 @@ namespace PlotterTool.App.Views
 
         private void Sidebar_Loaded(object sender, RoutedEventArgs e)
         {
-
-        }
-
-        private void Workspace_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            WorkspaceCanvas.Width = e.NewSize.Width;
-            WorkspaceCanvas.Height = e.NewSize.Height;
-            WorkspaceCanvas.Redraw();
         }
     }
 }
