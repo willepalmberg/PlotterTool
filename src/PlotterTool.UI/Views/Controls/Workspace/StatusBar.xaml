@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="28" d:DesignWidth="800">
-    <Border Background="#2d2d2d" BorderBrush="#444444" BorderThickness="0,1,0,0">
+    <Border Background="{DynamicResource MaterialDesignCardBackground}" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -20,7 +20,7 @@
                        VerticalAlignment="Center"
                        Margin="8,0"
                        FontSize="11"
-                       Foreground="#b0b0b0" />
+                       Foreground="{DynamicResource MaterialDesignBodyLight}" />
 
             <!-- Coordinates -->
             <TextBlock x:Name="CoordinateText"
@@ -28,7 +28,7 @@
                        VerticalAlignment="Center"
                        Margin="8,0"
                        FontSize="11"
-                       Foreground="#b0b0b0" />
+                       Foreground="{DynamicResource MaterialDesignBodyLight}" />
 
             <!-- Mode indicator -->
             <TextBlock x:Name="ModeText"
@@ -37,7 +37,7 @@
                        VerticalAlignment="Center"
                        FontSize="11"
                        FontWeight="Medium"
-                       Foreground="White" />
+                       Foreground="{DynamicResource MaterialDesignBody}" />
 
             <!-- Zoom -->
             <TextBlock x:Name="ZoomText"
@@ -45,7 +45,7 @@
                        VerticalAlignment="Center"
                        Margin="8,0"
                        FontSize="11"
-                       Foreground="#b0b0b0" />
+                       Foreground="{DynamicResource MaterialDesignBodyLight}" />
 
             <!-- Units -->
             <TextBlock x:Name="UnitsText"
@@ -53,7 +53,7 @@
                        VerticalAlignment="Center"
                        Margin="8,0"
                        FontSize="11"
-                       Foreground="#b0b0b0"
+                       Foreground="{DynamicResource MaterialDesignBodyLight}"
                        Text="mm" />
         </Grid>
     </Border>

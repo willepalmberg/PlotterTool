@@ -5,10 +5,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="24" d:DesignWidth="800">
-    <Border Background="#1e1e1e" BorderBrush="#444444" BorderThickness="0,1,0,0" Padding="8,2">
+    <Border Background="{DynamicResource MaterialDesignCardBackground}" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,1,0,0" Padding="8,2">
         <TextBlock x:Name="HintText"
                    FontSize="11"
-                   Foreground="#b0b0b0"
+                   Foreground="{DynamicResource MaterialDesignBodyLight}"
                    TextWrapping="NoWrap"
                    TextTrimming="CharacterEllipsis" />
     </Border>

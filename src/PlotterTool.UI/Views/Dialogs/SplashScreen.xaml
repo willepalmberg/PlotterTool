@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
         Title="PlotterEditor" Height="350" Width="500"
         WindowStartupLocation="CenterScreen"
@@ -11,7 +12,7 @@
         Background="Transparent"
         ShowInTaskbar="False"
         ResizeMode="NoResize">
-    <Border Background="#1e1e1e" CornerRadius="8" BorderBrush="#444444" BorderThickness="1">
+    <Border Background="{DynamicResource MaterialDesignCardBackground}" CornerRadius="8" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
@@ -19,14 +20,14 @@
             </Grid.RowDefinitions>
 
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Width="80" Height="80" Text="📐" FontSize="48" TextAlignment="Center" Margin="0,0,0,16" />
-                <TextBlock Text="PlotterEditor" FontSize="28" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
-                <TextBlock Text="v1.0.0" FontSize="14" Foreground="#b0b0b0" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                <md:PackIcon Width="80" Height="80" Kind="VectorPolygon" Foreground="{DynamicResource PrimaryHueMidBrush}" HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <TextBlock Text="PlotterEditor" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="v1.0.0" FontSize="14" Foreground="{DynamicResource MaterialDesignBodyLight}" HorizontalAlignment="Center" Margin="0,4,0,0" />
             </StackPanel>
 
             <StackPanel Grid.Row="1" Margin="24,0,24,24">
                 <ProgressBar x:Name="LoadProgress" Height="4" IsIndeterminate="True" Margin="0,0,0,8" />
-                <TextBlock x:Name="LoadText" FontSize="12" Foreground="#b0b0b0" HorizontalAlignment="Center" Text="Startar..." />
+                <TextBlock x:Name="LoadText" FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}" HorizontalAlignment="Center" Text="Starting..." />
             </StackPanel>
         </Grid>
     </Border>

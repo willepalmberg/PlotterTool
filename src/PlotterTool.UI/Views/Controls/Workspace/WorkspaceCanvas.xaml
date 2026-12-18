@@ -13,8 +13,8 @@
             <!-- Build plate / bed background -->
             <Border x:Name="BuildPlate"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="#2d2d2d"
-                    BorderBrush="#444444"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
                     BorderThickness="1"
                     CornerRadius="2" />
 

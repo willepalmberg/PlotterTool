@@ -3,9 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
         Title="Edge Detection" Height="550" Width="700"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MaterialDesignPaper}"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -13,7 +16,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Edge Detection / Image Vectorization" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" Foreground="White" />
+        <TextBlock Text="Edge Detection / Image Vectorization" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -22,36 +25,36 @@
             </Grid.ColumnDefinitions>
 
             <!-- Original image -->
-            <Border BorderBrush="#444444" BorderThickness="1" CornerRadius="4">
-                <Grid Background="#2d2d2d">
+            <Border BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="4">
+                <Grid Background="{DynamicResource MaterialDesignCardBackground}">
                     <Image x:Name="OriginalImage" Stretch="Uniform" />
                     <TextBlock x:Name="OriginalPlaceholder"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Foreground="#b0b0b0"
-                               Text="Ingen bild laddad" />
+                               Foreground="{DynamicResource MaterialDesignBodyLight}"
+                               Text="No image loaded" />
                 </Grid>
             </Border>
 
             <!-- Preview -->
-            <Border Grid.Column="1" BorderBrush="#444444" BorderThickness="1" CornerRadius="4" Margin="8,0,0,0">
-                <Grid Background="#2d2d2d">
+            <Border Grid.Column="1" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="4" Margin="8,0,0,0">
+                <Grid Background="{DynamicResource MaterialDesignCardBackground}">
                     <Image x:Name="PreviewImage" Stretch="Uniform" />
                     <TextBlock x:Name="PreviewPlaceholder"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Foreground="#b0b0b0"
-                               Text="Förhandsvisning visas här" />
+                               Foreground="{DynamicResource MaterialDesignBodyLight}"
+                               Text="Preview appears here" />
                 </Grid>
             </Border>
         </Grid>
 
         <StackPanel Grid.Row="2" Margin="0,16,0,0">
-            <TextBlock Text="Inställningar" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="White" />
+            <TextBlock Text="Settings" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
 
             <UniformGrid Columns="4" Margin="0,0,0,8">
-                <Button Content="Ladda bild" Click="LoadImage_Click" Margin="4" />
-                <Button Content="Auto-detektera" Click="AutoDetect_Click" Margin="4" />
-                <Button Content="Rensa" Click="Clear_Click" Margin="4" />
-                <Button Content="Applicera" Click="Apply_Click" Margin="4" IsDefault="True" />
+                <Button Content="Load image" Click="LoadImage_Click" Margin="4" Style="{StaticResource MaterialDesignRaisedButton}" />
+                <Button Content="Auto-detect" Click="AutoDetect_Click" Margin="4" Style="{StaticResource MaterialDesignRaisedButton}" />
+                <Button Content="Clear" Click="Clear_Click" Margin="4" Style="{StaticResource MaterialDesignRaisedButton}" />
+                <Button Content="Apply" Click="Apply_Click" Margin="4" IsDefault="True" Style="{StaticResource MaterialDesignRaisedButton}" />
             </UniformGrid>
 
             <Grid>
@@ -63,16 +66,16 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Method -->
-                <TextBlock Grid.Column="0" Text="Metod:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White" />
-                <ComboBox x:Name="MethodBox" Grid.Column="1" Margin="0,0,16,0">
+                <TextBlock Grid.Column="0" Text="Method:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="MethodBox" Grid.Column="1" Margin="0,0,16,0" Style="{StaticResource MaterialDesignOutlinedComboBox}">
                     <ComboBoxItem Content="Canny Edge Detection" IsSelected="True" Tag="Canny" />
-                    <ComboBoxItem Content="Tröskelvärde" Tag="Threshold" />
-                    <ComboBoxItem Content="Adaptivt tröskelvärde" Tag="Adaptive" />
+                    <ComboBoxItem Content="Threshold" Tag="Threshold" />
+                    <ComboBoxItem Content="Adaptive threshold" Tag="Adaptive" />
                 </ComboBox>
 
                 <!-- Canny params -->
-                <TextBlock Grid.Column="2" Text="Tröskel 1:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White" />
-                <TextBox x:Name="CannyThresh1" Grid.Column="3" Text="50" Width="80" />
+                <TextBlock Grid.Column="2" Text="Threshold 1:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="CannyThresh1" Grid.Column="3" Text="50" Width="80" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
             </Grid>
 
             <Grid Margin="0,8,0,0">
@@ -83,20 +86,22 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="Tröskel 2:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White" />
-                <TextBox x:Name="CannyThresh2" Grid.Column="1" Text="150" Width="80" />
+                <TextBlock Grid.Column="0" Text="Threshold 2:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="CannyThresh2" Grid.Column="1" Text="150" Width="80" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
 
-                <TextBlock Grid.Column="2" Text="Bländare:" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="White" />
-                <ComboBox x:Name="CannyAperture" Grid.Column="3" Width="80" SelectedIndex="1">
+                <TextBlock Grid.Column="2" Text="Aperture:" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <ComboBox x:Name="CannyAperture" Grid.Column="3" Width="80" SelectedIndex="1" Style="{StaticResource MaterialDesignOutlinedComboBox}">
                     <ComboBoxItem Content="3" />
                     <ComboBoxItem Content="5" />
                     <ComboBoxItem Content="7" />
                 </ComboBox>
 
-                <TextBlock Grid.Column="4" Text="Förenkla:" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="White" />
-                <TextBox x:Name="SimplifyEps" Grid.Column="5" Text="1.0" Width="80" ToolTip="ε (pixlar)" />
+                <TextBlock Grid.Column="4" Text="Simplify:" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <TextBox x:Name="SimplifyEps" Grid.Column="5" Text="1.0" Width="80" ToolTip="ε (pixels)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
             </Grid>
 
             <Grid Margin="0,8,0,0">
@@ -107,14 +112,14 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="Min area:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White" />
-                <TextBox x:Name="MinArea" Grid.Column="1" Text="100" Width="80" />
+                <TextBlock Grid.Column="0" Text="Min area:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="MinArea" Grid.Column="1" Text="100" Width="80" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
 
-                <TextBlock Grid.Column="2" Text="Max konturer:" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="White" />
-                <TextBox x:Name="MaxContours" Grid.Column="3" Text="1000" Width="80" />
+                <TextBlock Grid.Column="2" Text="Max contours:" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <TextBox x:Name="MaxContours" Grid.Column="3" Text="1000" Width="80" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
             </Grid>
 
-            <CheckBox x:Name="InvertCheck" Content="Invertera" Margin="0,8,0,0" Foreground="White" />
+            <CheckBox x:Name="InvertCheck" Content="Invert" Margin="0,8,0,0" Style="{StaticResource MaterialDesignCheckBox}" />
         </StackPanel>
     </Grid>
 </Window>

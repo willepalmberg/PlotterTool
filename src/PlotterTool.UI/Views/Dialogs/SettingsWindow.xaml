@@ -3,10 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
-        Title="Inställningar" Height="500" Width="500"
+        Title="Settings" Height="500" Width="500"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        Background="{DynamicResource MaterialDesignPaper}"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -14,57 +17,57 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Inställningar" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" Foreground="White" />
+        <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- General -->
-                <TextBlock Text="Allmänt" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="White" />
-                <ComboBox Margin="0,0,0,8" ToolTip="Språk" />
-                <CheckBox Content="Auto-spara projekt" Margin="0,0,0,8" Foreground="White" />
-                <CheckBox Content="Kolla efter uppdateringar vid start" Margin="0,0,0,8" Foreground="White" />
+                <TextBlock Text="General" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Language" Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                <CheckBox Content="Auto-save project" Margin="0,0,0,8" Style="{StaticResource MaterialDesignCheckBox}" />
+                <CheckBox Content="Check for updates on startup" Margin="0,0,0,8" Style="{StaticResource MaterialDesignCheckBox}" />
 
                 <!-- Appearance -->
-                <TextBlock Text="Utseende" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
-                <ComboBox Margin="0,0,0,8" ToolTip="Tema">
-                    <ComboBoxItem Content="Ljust" />
-                    <ComboBoxItem Content="Mörkt" />
+                <TextBlock Text="Appearance" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Theme" Style="{StaticResource MaterialDesignOutlinedComboBox}">
+                    <ComboBoxItem Content="Light" />
+                    <ComboBoxItem Content="Dark" />
                     <ComboBoxItem Content="System" />
                 </ComboBox>
-                <ComboBox Margin="0,0,0,8" ToolTip="Accentfärg" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Accent color" Style="{StaticResource MaterialDesignOutlinedComboBox}" />
 
                 <!-- Units -->
-                <TextBlock Text="Enheter" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
-                <ComboBox Margin="0,0,0,8" ToolTip="Standardenheter">
+                <TextBlock Text="Units" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
+                <ComboBox Margin="0,0,0,8" ToolTip="Default units" Style="{StaticResource MaterialDesignOutlinedComboBox}">
                     <ComboBoxItem Content="Millimeter (mm)" IsSelected="True" />
-                    <ComboBoxItem Content="Tum (in)" />
+                    <ComboBoxItem Content="Inch (in)" />
                 </ComboBox>
-                <TextBox Margin="0,0,0,8" ToolTip="Rutstorlek (mm)" />
+                <TextBox Margin="0,0,0,8" ToolTip="Grid size (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
 
                 <!-- Machine defaults -->
-                <TextBlock Text="Maskinställningar" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
+                <TextBlock Text="Machine defaults" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
                 <UniformGrid Columns="2">
-                    <TextBox Margin="4" ToolTip="Bäddens bredd (mm)" />
-                    <TextBox Margin="4" ToolTip="Bäddens höjd (mm)" />
+                    <TextBox Margin="4" ToolTip="Bed width (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                    <TextBox Margin="4" ToolTip="Bed height (mm)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
                 </UniformGrid>
                 <UniformGrid Columns="2" Margin="0,8,0,0">
-                    <TextBox Margin="4" ToolTip="Ritningshastighet (mm/min)" />
-                    <TextBox Margin="4" ToolTip="Transportshastighet (mm/min)" />
+                    <TextBox Margin="4" ToolTip="Draw speed (mm/min)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                    <TextBox Margin="4" ToolTip="Travel speed (mm/min)" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
                 </UniformGrid>
 
                 <!-- G-code -->
-                <TextBlock Text="G-kod" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" Foreground="White" />
-                <TextBox Margin="0,0,0,8" ToolTip="Kommando för penna upp" />
-                <TextBox Margin="0,0,0,8" ToolTip="Kommando för penna ner" />
-                <CheckBox Content="Inkludera header-kommentarer" Margin="0,8,0,8" Foreground="White" />
-                <CheckBox Content="Optimera transportrörelser" Margin="0,0,0,8" Foreground="White" />
+                <TextBlock Text="G-code" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
+                <TextBox Margin="0,0,0,8" ToolTip="Pen up command" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                <TextBox Margin="0,0,0,8" ToolTip="Pen down command" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                <CheckBox Content="Include header comments" Margin="0,8,0,8" Style="{StaticResource MaterialDesignCheckBox}" />
+                <CheckBox Content="Optimize travel moves" Margin="0,0,0,8" Style="{StaticResource MaterialDesignCheckBox}" />
             </StackPanel>
         </ScrollViewer>
 
         <!-- Buttons -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Avbryt" Margin="8,0,0,0" IsCancel="True" />
-            <Button Content="Spara" Margin="8,0,0,0" IsDefault="True" Click="Save_Click" />
+            <Button Content="Cancel" Margin="8,0,0,0" IsCancel="True" Style="{StaticResource MaterialDesignButton}" />
+            <Button Content="Save" Margin="8,0,0,0" IsDefault="True" Click="Save_Click" Style="{StaticResource MaterialDesignRaisedButton}" />
         </StackPanel>
     </Grid>
 </Window>
