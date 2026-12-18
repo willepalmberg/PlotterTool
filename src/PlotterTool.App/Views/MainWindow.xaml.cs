@@ -158,9 +158,21 @@ namespace PlotterTool.App.Views
         {
             if (_viewModel == null) return;
             var canvas = e.Surface.Canvas;
-            canvas.Clear();
-            var matrix = _viewModel.GetViewMatrix();
-            canvas.SetMatrix(matrix);
+            var pw = e.Info.Width;
+            var ph = e.Info.Height;
+
+            // Solid bakgrund så SkiaSharp alltid målar något synligt (matchar .old clearColor)
+            canvas.Clear(new SKColor(0xF5, 0xF5, 0xF5));
+
+            if (pw <= 0 || ph <= 0) return;
+
+            var dpiX = pw / (float)ShapeObjectLayer.ActualWidth;
+            var dpiY = ph / (float)ShapeObjectLayer.ActualHeight;
+
+            canvas.Save();
+            canvas.Scale(dpiX, dpiY);
+            canvas.Translate((float)_viewModel.PanX, (float)_viewModel.PanY);
+            canvas.Scale((float)_viewModel.Zoom);
 
             // Rutnät + bädd (matchar .old DrawGrid)
             if (_viewModel.ShowGrid)
@@ -181,6 +193,8 @@ namespace PlotterTool.App.Views
             _selectionRenderer.DrawHandles(canvas, _viewModel.Shapes.ToList());
             if (_viewModel.SelectionRect.HasValue)
                 _selectionRenderer.DrawSelectionRect(canvas, _viewModel.SelectionRect.Value);
+
+            canvas.Restore();
         }
 
         private void DrawBedBorder(SKCanvas canvas, float w, float h)
