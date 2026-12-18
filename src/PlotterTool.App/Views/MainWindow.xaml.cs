@@ -64,6 +64,7 @@ namespace PlotterTool.App.Views
             {
                 Sidebar.SetViewModel(_viewModel);
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+                _viewModel.Shapes.CollectionChanged += (s, e) => RequestRedraw();
                 UpdateUIFromViewModel();
                 RequestRedraw();
             }
@@ -82,6 +83,15 @@ namespace PlotterTool.App.Views
                     case nameof(MainViewModel.ShowGrid):
                         ShowGridCheckbox.IsChecked = _viewModel!.ShowGrid;
                         UpdateGridVisibility();
+                        RequestRedraw();
+                        break;
+                    case nameof(MainViewModel.PanX):
+                    case nameof(MainViewModel.PanY):
+                    case nameof(MainViewModel.Zoom):
+                        RequestRedraw();
+                        break;
+                    case nameof(MainViewModel.ShowFills):
+                        RequestRedraw();
                         break;
                     case nameof(MainViewModel.CanUndo):
                         UndoButton.IsEnabled = _viewModel!.CanUndo;
@@ -122,6 +132,7 @@ namespace PlotterTool.App.Views
         {
             if (_viewModel == null) return;
             GridLayer.Visibility = _viewModel.ShowGrid ? Visibility.Visible : Visibility.Collapsed;
+            RequestRedraw();
         }
 
         private void ShapeObjectLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
