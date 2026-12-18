@@ -446,8 +446,9 @@
             <Canvas
                 x:Name="Workspace"
                 Background="{DynamicResource WorkspaceBrush}"
-                ClipToBounds="True">
-                <controls:WorkspaceCanvas x:Name="WorkspaceCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                ClipToBounds="True"
+                SizeChanged="Workspace_SizeChanged">
+                <controls:WorkspaceCanvas x:Name="WorkspaceCanvas" />
             </Canvas>
         </Grid>
 

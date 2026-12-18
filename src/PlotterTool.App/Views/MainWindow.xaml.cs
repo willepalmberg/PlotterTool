@@ -36,6 +36,10 @@ namespace PlotterTool.App.Views
                 // Wire up workspace canvas
                 WorkspaceCanvas.DataContext = _viewModel;
 
+                // Give WorkspaceCanvas the canvas size so SkiaSharp layers get a render target
+                WorkspaceCanvas.Width = Workspace.ActualWidth;
+                WorkspaceCanvas.Height = Workspace.ActualHeight;
+
                 // Wire up sidebar
                 Sidebar.SetViewModel(_viewModel);
 
@@ -367,6 +371,13 @@ namespace PlotterTool.App.Views
         private void Sidebar_Loaded(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void Workspace_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            WorkspaceCanvas.Width = e.NewSize.Width;
+            WorkspaceCanvas.Height = e.NewSize.Height;
+            WorkspaceCanvas.Redraw();
         }
     }
 }

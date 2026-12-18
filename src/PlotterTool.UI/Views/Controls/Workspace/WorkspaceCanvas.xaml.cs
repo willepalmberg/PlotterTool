@@ -263,4 +263,9 @@ public partial class WorkspaceCanvas : UserControl
         GCodeLayer.Invalidate();
         GridLayer.Invalidate();
     }
+
+    public void Redraw()
+    {
+        RequestRedraw();
+    }
 }
