@@ -1,20 +1,27 @@
-<UserControl x:Class="PlotterTool.UI.Views.Controls.Sidebar.MachineTab"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
-             mc:Ignorable="d"
-             d:DesignWidth="280">
+<UserControl
+    x:Class="PlotterTool.UI.Views.Controls.Sidebar.MachineTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    d:DesignWidth="280"
+    mc:Ignorable="d">
     <UserControl.Resources>
-        <Style x:Key="PropBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" TargetType="TextBox">
+        <Style
+            x:Key="PropBox"
+            BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
+            TargetType="TextBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="PropCombo" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}" TargetType="ComboBox">
+        <Style
+            x:Key="PropCombo"
+            BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
+            TargetType="ComboBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
@@ -27,23 +34,35 @@
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="GroupHeader" BasedOn="{StaticResource SectionHeader}" TargetType="TextBlock">
+        <Style
+            x:Key="GroupHeader"
+            BasedOn="{StaticResource SectionHeader}"
+            TargetType="TextBlock">
             <Setter Property="Margin" Value="3,6,3,4" />
         </Style>
 
-        <Style x:Key="SidebarButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+        <Style
+            x:Key="SidebarButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+            TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="36" />
         </Style>
 
-        <Style x:Key="PrimaryButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+        <Style
+            x:Key="PrimaryButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+            TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />
         </Style>
 
-        <Style x:Key="DangerButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+        <Style
+            x:Key="DangerButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+            TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource MaterialDesignErrorBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignErrorForegroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignErrorBrush}" />
@@ -53,13 +72,19 @@
             <Setter Property="BorderThickness" Value="1" />
         </Style>
 
-        <Style x:Key="SidebarCheck" BasedOn="{StaticResource MaterialDesignCheckBox}" TargetType="CheckBox">
+        <Style
+            x:Key="SidebarCheck"
+            BasedOn="{StaticResource MaterialDesignCheckBox}"
+            TargetType="CheckBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="ToolButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+        <Style
+            x:Key="ToolButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+            TargetType="Button">
             <Setter Property="Margin" Value="2" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Width" Value="38" />
@@ -76,45 +101,101 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="10,6,10,10">
-            <!-- Bed -->
+            <!--  Bed  -->
             <TextBlock Style="{StaticResource GroupHeader}" Text="Bed" />
             <UniformGrid Columns="2">
-                <TextBox x:Name="BedWidth" Style="{StaticResource PropBox}" Text="200" ToolTip="Bed width (mm)" />
-                <TextBox x:Name="BedHeight" Style="{StaticResource PropBox}" Text="200" ToolTip="Bed height (mm)" />
+                <TextBox
+                    x:Name="BedWidth"
+                    Style="{StaticResource PropBox}"
+                    Text="200"
+                    ToolTip="Bed width (mm)" />
+                <TextBox
+                    x:Name="BedHeight"
+                    Style="{StaticResource PropBox}"
+                    Text="200"
+                    ToolTip="Bed height (mm)" />
             </UniformGrid>
 
-            <!-- Speed -->
+            <!--  Speed  -->
             <TextBlock Style="{StaticResource GroupHeader}" Text="Speed" />
             <UniformGrid Columns="2">
-                <TextBox x:Name="DrawFeedText" Style="{StaticResource PropBox}" ToolTip="Speed while the pen is down" />
-                <TextBox x:Name="TravelFeedText" Style="{StaticResource PropBox}" ToolTip="Speed while moving with the pen up" />
+                <TextBox
+                    x:Name="DrawFeedText"
+                    Style="{StaticResource PropBox}"
+                    ToolTip="Speed while the pen is down" />
+                <TextBox
+                    x:Name="TravelFeedText"
+                    Style="{StaticResource PropBox}"
+                    ToolTip="Speed while moving with the pen up" />
             </UniformGrid>
 
-            <!-- Pen -->
+            <!--  Pen  -->
             <TextBlock Style="{StaticResource GroupHeader}" Text="Pen" />
             <UniformGrid Columns="2">
-                <TextBox x:Name="PenUpText" Style="{StaticResource PropBox}" ToolTip="Pen up command" />
-                <TextBox x:Name="PenDownText" Style="{StaticResource PropBox}" ToolTip="Pen down command" />
+                <TextBox
+                    x:Name="PenUpText"
+                    Style="{StaticResource PropBox}"
+                    ToolTip="Pen up command" />
+                <TextBox
+                    x:Name="PenDownText"
+                    Style="{StaticResource PropBox}"
+                    ToolTip="Pen down command" />
             </UniformGrid>
 
-            <!-- Origin -->
+            <!--  Origin  -->
             <Grid Margin="3,8,3,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="OriginText" VerticalAlignment="Center" FontWeight="Normal" Style="{StaticResource SectionHeader}" Text="Origin" />
-                <Border Grid.Column="1" Width="64" Height="64" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="3">
+                <TextBlock
+                    x:Name="OriginText"
+                    VerticalAlignment="Center"
+                    FontWeight="Normal"
+                    Style="{StaticResource SectionHeader}"
+                    Text="Origin" />
+                <Border
+                    Grid.Column="1"
+                    Width="64"
+                    Height="64"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    CornerRadius="3">
                     <Grid>
-                        <RadioButton x:Name="OriginTopLeft" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Top" GroupName="Origin" IsChecked="True" ToolTip="Origin: top left" />
-                        <RadioButton x:Name="OriginTopRight" Margin="4" HorizontalAlignment="Right" VerticalAlignment="Top" GroupName="Origin" ToolTip="Origin: top right" />
-                        <RadioButton x:Name="OriginBottomLeft" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" GroupName="Origin" ToolTip="Origin: bottom left" />
-                        <RadioButton x:Name="OriginBottomRight" Margin="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" GroupName="Origin" ToolTip="Origin: bottom right" />
+                        <RadioButton
+                            x:Name="OriginTopLeft"
+                            Margin="4"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            GroupName="Origin"
+                            IsChecked="True"
+                            ToolTip="Origin: top left" />
+                        <RadioButton
+                            x:Name="OriginTopRight"
+                            Margin="4"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            GroupName="Origin"
+                            ToolTip="Origin: top right" />
+                        <RadioButton
+                            x:Name="OriginBottomLeft"
+                            Margin="4"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            GroupName="Origin"
+                            ToolTip="Origin: bottom left" />
+                        <RadioButton
+                            x:Name="OriginBottomRight"
+                            Margin="4"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            GroupName="Origin"
+                            ToolTip="Origin: bottom right" />
                     </Grid>
                 </Border>
             </Grid>
 
-            <!-- Connection -->
+            <!--  Connection  -->
             <TextBlock Style="{StaticResource GroupHeader}" Text="Connection" />
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -122,21 +203,40 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <ComboBox x:Name="PortBox" Style="{StaticResource PropCombo}" />
-                <Button x:Name="RefreshPortsButton" Grid.Column="1" Style="{StaticResource ToolButton}" ToolTip="Refresh ports" Click="RefreshButton_Click">
+                <Button
+                    x:Name="RefreshPortsButton"
+                    Grid.Column="1"
+                    Click="RefreshButton_Click"
+                    Style="{StaticResource ToolButton}"
+                    ToolTip="Refresh ports">
                     <md:PackIcon Kind="Refresh" />
                 </Button>
             </Grid>
             <ComboBox x:Name="BaudBox" Style="{StaticResource PropCombo}" />
-            <Button x:Name="ConnectButton" Margin="3,3" Content="Connect" Style="{StaticResource PrimaryButton}" Click="ConnectButton_Click" />
-            <TextBlock x:Name="MachineStatusText" Style="{StaticResource StatusText}" Text="Disconnected" />
+            <Button
+                x:Name="ConnectButton"
+                Margin="3,3"
+                Click="ConnectButton_Click"
+                Content="Connect"
+                Style="{StaticResource PrimaryButton}" />
+            <TextBlock
+                x:Name="MachineStatusText"
+                Style="{StaticResource StatusText}"
+                Text="Disconnected" />
 
-            <!-- Machine Panel (enabled when connected) -->
+            <!--  Machine Panel (enabled when connected)  -->
             <StackPanel x:Name="MachinePanel" IsEnabled="False">
-                <!-- Jog -->
+                <!--  Jog  -->
                 <TextBlock Style="{StaticResource GroupHeader}" Text="Jog" />
                 <UniformGrid Columns="2">
-                    <TextBox x:Name="JogStepText" Style="{StaticResource PropBox}" ToolTip="Jog step (mm)" />
-                    <TextBox x:Name="JogFeedText" Style="{StaticResource PropBox}" ToolTip="Feed rate (mm/min)" />
+                    <TextBox
+                        x:Name="JogStepText"
+                        Style="{StaticResource PropBox}"
+                        ToolTip="Jog step (mm)" />
+                    <TextBox
+                        x:Name="JogFeedText"
+                        Style="{StaticResource PropBox}"
+                        ToolTip="Feed rate (mm/min)" />
                 </UniformGrid>
 
                 <Grid Margin="0,6,0,0" HorizontalAlignment="Center">
@@ -147,63 +247,142 @@
 
                     <UniformGrid Columns="3">
                         <Border />
-                        <Button x:Name="JogYPlusButton" Style="{StaticResource ToolButton}" Tag="0,1" ToolTip="Jog Y+" Click="JogButton_Click">
+                        <Button
+                            x:Name="JogYPlusButton"
+                            Click="JogButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            Tag="0,1"
+                            ToolTip="Jog Y+">
                             <md:PackIcon Kind="ArrowUp" />
                         </Button>
                         <Border />
-                        <Button x:Name="JogXMinusButton" Style="{StaticResource ToolButton}" Tag="-1,0" ToolTip="Jog X-" Click="JogButton_Click">
+                        <Button
+                            x:Name="JogXMinusButton"
+                            Click="JogButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            Tag="-1,0"
+                            ToolTip="Jog X-">
                             <md:PackIcon Kind="ArrowLeft" />
                         </Button>
-                        <Button x:Name="ZeroButton" Style="{StaticResource ToolButton}" ToolTip="Go to work zero" Click="ZeroButton_Click">
+                        <Button
+                            x:Name="ZeroButton"
+                            Click="ZeroButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Go to work zero">
                             <md:PackIcon Kind="Target" />
                         </Button>
-                        <Button x:Name="JogXPlusButton" Style="{StaticResource ToolButton}" Tag="1,0" ToolTip="Jog X+" Click="JogButton_Click">
+                        <Button
+                            x:Name="JogXPlusButton"
+                            Click="JogButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            Tag="1,0"
+                            ToolTip="Jog X+">
                             <md:PackIcon Kind="ArrowRight" />
                         </Button>
                         <Border />
-                        <Button x:Name="JogYMinusButton" Style="{StaticResource ToolButton}" Tag="0,-1" ToolTip="Jog Y-" Click="JogButton_Click">
+                        <Button
+                            x:Name="JogYMinusButton"
+                            Click="JogButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            Tag="0,-1"
+                            ToolTip="Jog Y-">
                             <md:PackIcon Kind="ArrowDown" />
                         </Button>
                         <Border />
                     </UniformGrid>
 
-                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <Button x:Name="HomeButton" Style="{StaticResource ToolButton}" ToolTip="Home ($H)" Click="HomeButton_Click">
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center">
+                        <Button
+                            x:Name="HomeButton"
+                            Click="HomeButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Home ($H)">
                             <md:PackIcon Kind="Home" />
                         </Button>
-                        <Button x:Name="UnlockButton" Style="{StaticResource ToolButton}" ToolTip="Unlock ($X)" Click="UnlockButton_Click">
+                        <Button
+                            x:Name="UnlockButton"
+                            Click="UnlockButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Unlock ($X)">
                             <md:PackIcon Kind="LockOpenVariant" />
                         </Button>
-                        <Button x:Name="SetZeroButton" Style="{StaticResource ToolButton}" ToolTip="Set current position as zero" Click="ZeroButton_Click">
+                        <Button
+                            x:Name="SetZeroButton"
+                            Click="ZeroButton_Click"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Set current position as zero">
                             <md:PackIcon Kind="CrosshairsGps" />
                         </Button>
                     </StackPanel>
                 </Grid>
 
                 <UniformGrid Margin="3,10,3,0" Columns="2">
-                    <Button x:Name="PenUpButton" Margin="3" Content="Pen up" Style="{StaticResource SidebarButton}" Click="PenUpButton_Click" />
-                    <Button x:Name="PenDownButton" Margin="3" Content="Pen down" Style="{StaticResource SidebarButton}" Click="PenDownButton_Click" />
+                    <Button
+                        x:Name="PenUpButton"
+                        Margin="3"
+                        Click="PenUpButton_Click"
+                        Content="Pen up"
+                        Style="{StaticResource SidebarButton}" />
+                    <Button
+                        x:Name="PenDownButton"
+                        Margin="3"
+                        Click="PenDownButton_Click"
+                        Content="Pen down"
+                        Style="{StaticResource SidebarButton}" />
                 </UniformGrid>
 
-                <!-- Plot -->
+                <!--  Plot  -->
                 <TextBlock Style="{StaticResource GroupHeader}" Text="Plot" />
-                <Button x:Name="RunButton" Margin="3" Content="Send G-code to machine" Style="{StaticResource PrimaryButton}" Click="RunButton_Click" />
+                <Button
+                    x:Name="RunButton"
+                    Margin="3"
+                    Click="RunButton_Click"
+                    Content="Send G-code to machine"
+                    Style="{StaticResource PrimaryButton}" />
                 <UniformGrid Columns="2">
-                    <Button x:Name="PauseResumeButton" Margin="3" Content="Pause" Style="{StaticResource SidebarButton}" Click="PauseResumeButton_Click" />
-                    <Button x:Name="StopButton" Margin="3" Content="Stop" Style="{StaticResource DangerButton}" Click="StopButton_Click" />
+                    <Button
+                        x:Name="PauseResumeButton"
+                        Margin="3"
+                        Click="PauseResumeButton_Click"
+                        Content="Pause"
+                        Style="{StaticResource SidebarButton}" />
+                    <Button
+                        x:Name="StopButton"
+                        Margin="3"
+                        Click="StopButton_Click"
+                        Content="Stop"
+                        Style="{StaticResource DangerButton}" />
                 </UniformGrid>
-                <ProgressBar x:Name="StreamProgress" Margin="3,6" Maximum="1" Minimum="0" Value="0" />
+                <ProgressBar
+                    x:Name="StreamProgress"
+                    Margin="3,6"
+                    Maximum="1"
+                    Minimum="0"
+                    Value="0" />
 
-                <!-- Console -->
+                <!--  Console  -->
                 <Expander Margin="0,6,0,0" IsExpanded="False">
                     <Expander.Header>
                         <TextBlock Style="{StaticResource SectionHeader}" Text="Console" />
                     </Expander.Header>
                     <StackPanel>
-                        <TextBox x:Name="ConsoleLog" Height="150" FontFamily="Consolas" FontSize="11"
-                                 HorizontalScrollBarVisibility="Auto" IsReadOnly="True" Style="{StaticResource PropBox}"
-                                 TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" />
-                        <TextBox x:Name="ConsoleInput" Style="{StaticResource PropBox}" ToolTip="Send command (Enter)" />
+                        <TextBox
+                            x:Name="ConsoleLog"
+                            Height="150"
+                            FontFamily="Consolas"
+                            FontSize="11"
+                            HorizontalScrollBarVisibility="Auto"
+                            IsReadOnly="True"
+                            Style="{StaticResource PropBox}"
+                            TextWrapping="NoWrap"
+                            VerticalScrollBarVisibility="Auto" />
+                        <TextBox
+                            x:Name="ConsoleInput"
+                            Style="{StaticResource PropBox}"
+                            ToolTip="Send command (Enter)" />
                     </StackPanel>
                 </Expander>
             </StackPanel>

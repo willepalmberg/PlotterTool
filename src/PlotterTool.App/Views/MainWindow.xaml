@@ -2,23 +2,23 @@
     x:Class="PlotterTool.App.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:PlotterTool.UI.Views.Controls.Workspace;assembly=PlotterTool.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:PlotterTool.App.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="clr-namespace:PlotterTool.UI.Views.Controls.Workspace;assembly=PlotterTool.UI"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:sidebar="clr-namespace:PlotterTool.UI.Views.Controls.Sidebar;assembly=PlotterTool.UI"
     xmlns:skia="clr-namespace:SkiaSharp.Views.WPF;assembly=SkiaSharp.Views.WPF"
-    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
     Title="PlotterTool"
     Width="1920"
     Height="1080"
     MinWidth="1100"
     MinHeight="650"
     Background="{DynamicResource MaterialDesignPaper}"
-    TextElement.Foreground="{DynamicResource MaterialDesignBody}"
     KeyDown="Window_KeyDown"
     Loaded="Window_Loaded"
     Style="{StaticResource MaterialDesignWindow}"
+    TextElement.Foreground="{DynamicResource MaterialDesignBody}"
     WindowStartupLocation="CenterScreen"
     WindowState="Maximized"
     mc:Ignorable="d">
@@ -164,7 +164,7 @@
             <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
 
-        <!-- Toolbar -->
+        <!--  Toolbar  -->
         <Border
             Grid.Row="0"
             Grid.ColumnSpan="2"
@@ -183,7 +183,7 @@
 
                 <Border Style="{StaticResource ToolbarDivider}" />
 
-                <!-- Mode Toggle Button -->
+                <!--  Mode Toggle Button  -->
                 <ToggleButton
                     x:Name="ModeToggleButton"
                     Click="ModeToggleButton_Click"
@@ -320,81 +320,132 @@
 
                     <Border Style="{StaticResource ToolbarDivider}" />
 
-                    <!-- Align -->
+                    <!--  Align  -->
                     <StackPanel x:Name="AlignButtons" Orientation="Horizontal">
-                        <Button Click="AlignLeft" Style="{StaticResource ToolButton}" ToolTip="Align left (Ctrl+Shift+Left)">
+                        <Button
+                            Click="AlignLeft"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align left (Ctrl+Shift+Left)">
                             <md:PackIcon Kind="AlignHorizontalLeft" />
                         </Button>
-                        <Button Click="AlignCenter" Style="{StaticResource ToolButton}" ToolTip="Align center horizontal">
+                        <Button
+                            Click="AlignCenter"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align center horizontal">
                             <md:PackIcon Kind="AlignHorizontalCenter" />
                         </Button>
-                        <Button Click="AlignRight" Style="{StaticResource ToolButton}" ToolTip="Align right (Ctrl+Shift+Right)">
+                        <Button
+                            Click="AlignRight"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align right (Ctrl+Shift+Right)">
                             <md:PackIcon Kind="AlignHorizontalRight" />
                         </Button>
-                        <Button Click="AlignTop" Style="{StaticResource ToolButton}" ToolTip="Align top (Ctrl+Shift+Up)">
+                        <Button
+                            Click="AlignTop"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align top (Ctrl+Shift+Up)">
                             <md:PackIcon Kind="AlignVerticalTop" />
                         </Button>
-                        <Button Click="AlignMiddle" Style="{StaticResource ToolButton}" ToolTip="Align middle vertical">
+                        <Button
+                            Click="AlignMiddle"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align middle vertical">
                             <md:PackIcon Kind="AlignVerticalCenter" />
                         </Button>
-                        <Button Click="AlignBottom" Style="{StaticResource ToolButton}" ToolTip="Align bottom (Ctrl+Shift+Down)">
+                        <Button
+                            Click="AlignBottom"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Align bottom (Ctrl+Shift+Down)">
                             <md:PackIcon Kind="AlignVerticalBottom" />
                         </Button>
                     </StackPanel>
 
                     <Border Style="{StaticResource ToolbarDivider}" />
 
-                    <!-- Distribute -->
+                    <!--  Distribute  -->
                     <StackPanel x:Name="DistributeButtons" Orientation="Horizontal">
-                        <Button Click="DistributeHorizontal" Style="{StaticResource ToolButton}" ToolTip="Distribute horizontally">
+                        <Button
+                            Click="DistributeHorizontal"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Distribute horizontally">
                             <md:PackIcon Kind="DistributeHorizontalCenter" />
                         </Button>
-                        <Button Click="DistributeVertical" Style="{StaticResource ToolButton}" ToolTip="Distribute vertically">
+                        <Button
+                            Click="DistributeVertical"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Distribute vertically">
                             <md:PackIcon Kind="DistributeVerticalCenter" />
                         </Button>
                     </StackPanel>
 
                     <Border Style="{StaticResource ToolbarDivider}" />
 
-                    <!-- Order (Z-index) -->
+                    <!--  Order (Z-index)  -->
                     <StackPanel x:Name="OrderButtons" Orientation="Horizontal">
-                        <Button Click="BringToFront" Style="{StaticResource ToolButton}" ToolTip="Bring to front (Ctrl+Shift+])">
+                        <Button
+                            Click="BringToFront"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Bring to front (Ctrl+Shift+])">
                             <md:PackIcon Kind="ArrangeBringToFront" />
                         </Button>
-                        <Button Click="BringForward" Style="{StaticResource ToolButton}" ToolTip="Bring forward (Ctrl+])">
+                        <Button
+                            Click="BringForward"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Bring forward (Ctrl+])">
                             <md:PackIcon Kind="ArrangeBringForward" />
                         </Button>
-                        <Button Click="SendBackward" Style="{StaticResource ToolButton}" ToolTip="Send backward (Ctrl+[)">
+                        <Button
+                            Click="SendBackward"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Send backward (Ctrl+[)">
                             <md:PackIcon Kind="ArrangeSendBackward" />
                         </Button>
-                        <Button Click="SendToBack" Style="{StaticResource ToolButton}" ToolTip="Send to back (Ctrl+Shift+[)">
+                        <Button
+                            Click="SendToBack"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Send to back (Ctrl+Shift+[)">
                             <md:PackIcon Kind="ArrangeSendToBack" />
                         </Button>
                     </StackPanel>
 
                     <Border Style="{StaticResource ToolbarDivider}" />
 
-                    <!-- View (Fit/Center) -->
+                    <!--  View (Fit/Center)  -->
                     <StackPanel x:Name="ViewButtons" Orientation="Horizontal">
-                        <Button Click="FitSelection" Style="{StaticResource ToolButton}" ToolTip="Fit selection (Ctrl+F)">
+                        <Button
+                            Click="FitSelection"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Fit selection (Ctrl+F)">
                             <md:PackIcon Kind="FitToPageOutline" />
                         </Button>
-                        <Button Click="CenterViewPressed" Style="{StaticResource ToolButton}" ToolTip="Center view (Ctrl+0)">
+                        <Button
+                            Click="CenterViewPressed"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Center view (Ctrl+0)">
                             <md:PackIcon Kind="FitToScreenOutline" />
                         </Button>
                     </StackPanel>
 
                     <Border Style="{StaticResource ToolbarDivider}" />
 
-                    <!-- Match Size -->
+                    <!--  Match Size  -->
                     <StackPanel x:Name="MatchSizeButtons" Orientation="Horizontal">
-                        <Button Click="MatchWidth" Style="{StaticResource ToolButton}" ToolTip="Match width">
+                        <Button
+                            Click="MatchWidth"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Match width">
                             <md:PackIcon Kind="ArrowExpandHorizontal" />
                         </Button>
-                        <Button Click="MatchHeight" Style="{StaticResource ToolButton}" ToolTip="Match height">
+                        <Button
+                            Click="MatchHeight"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Match height">
                             <md:PackIcon Kind="ArrowExpandVertical" />
                         </Button>
-                        <Button Click="MatchBoth" Style="{StaticResource ToolButton}" ToolTip="Match both width and height">
+                        <Button
+                            Click="MatchBoth"
+                            Style="{StaticResource ToolButton}"
+                            ToolTip="Match both width and height">
                             <md:PackIcon Kind="ArrowExpandAll" />
                         </Button>
                     </StackPanel>
@@ -437,7 +488,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Workspace (canvas + sidebar) -->
+        <!--  Workspace (canvas + sidebar)  -->
         <Grid Grid.Row="1" Grid.Column="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="GcodeTextColumn" Width="0" />
@@ -456,17 +507,17 @@
                     Focusable="True"
                     IgnorePixelScaling="True"
                     IsHitTestVisible="True"
-                    PaintSurface="ShapeObjectLayer_PaintSurface"
                     MouseLeftButtonDown="ShapeObjectLayer_MouseLeftButtonDown"
                     MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
+                    MouseMove="ShapeObjectLayer_MouseMove"
                     MouseRightButtonDown="ShapeObjectLayer_MouseRightButtonDown"
                     MouseRightButtonUp="ShapeObjectLayer_MouseRightButtonUp"
-                    MouseMove="ShapeObjectLayer_MouseMove"
-                    MouseWheel="ShapeObjectLayer_MouseWheel" />
+                    MouseWheel="ShapeObjectLayer_MouseWheel"
+                    PaintSurface="ShapeObjectLayer_PaintSurface" />
             </Grid>
         </Grid>
 
-        <!-- Sidebar -->
+        <!--  Sidebar  -->
         <Border
             Grid.Row="1"
             Grid.Column="1"
@@ -475,7 +526,7 @@
             <sidebar:Sidebar x:Name="Sidebar" />
         </Border>
 
-        <!-- Status bar -->
+        <!--  Status bar  -->
         <Border
             Grid.Row="2"
             Grid.ColumnSpan="2"

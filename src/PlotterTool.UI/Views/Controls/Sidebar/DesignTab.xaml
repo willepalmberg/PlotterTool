@@ -1,20 +1,27 @@
-<UserControl x:Class="PlotterTool.UI.Views.Controls.Sidebar.DesignTab"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
-             mc:Ignorable="d"
-             d:DesignWidth="280">
+<UserControl
+    x:Class="PlotterTool.UI.Views.Controls.Sidebar.DesignTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    d:DesignWidth="280"
+    mc:Ignorable="d">
     <UserControl.Resources>
-        <Style x:Key="PropBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" TargetType="TextBox">
+        <Style
+            x:Key="PropBox"
+            BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
+            TargetType="TextBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="PropCombo" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}" TargetType="ComboBox">
+        <Style
+            x:Key="PropCombo"
+            BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
+            TargetType="ComboBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
@@ -27,17 +34,26 @@
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="GroupHeader" BasedOn="{StaticResource SectionHeader}" TargetType="TextBlock">
+        <Style
+            x:Key="GroupHeader"
+            BasedOn="{StaticResource SectionHeader}"
+            TargetType="TextBlock">
             <Setter Property="Margin" Value="3,14,3,4" />
         </Style>
 
-        <Style x:Key="SidebarButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+        <Style
+            x:Key="SidebarButton"
+            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+            TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="36" />
         </Style>
 
-        <Style x:Key="SidebarCheck" BasedOn="{StaticResource MaterialDesignCheckBox}" TargetType="CheckBox">
+        <Style
+            x:Key="SidebarCheck"
+            BasedOn="{StaticResource MaterialDesignCheckBox}"
+            TargetType="CheckBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
@@ -46,60 +62,111 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="10,6,10,10">
-            <!-- No Selection Text -->
-            <TextBlock x:Name="NoSelectionText" Margin="3,24" HorizontalAlignment="Center"
-                       Foreground="{DynamicResource MaterialDesignBodyLight}" FontSize="13"
-                       Text="Select a shape to edit it" />
+            <!--  No Selection Text  -->
+            <TextBlock
+                x:Name="NoSelectionText"
+                Margin="3,24"
+                HorizontalAlignment="Center"
+                FontSize="13"
+                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                Text="Select a shape to edit it" />
 
-            <!-- Properties Panel (Rect, RoundRect, Circle, Triangle) -->
+            <!--  Properties Panel (Rect, RoundRect, Circle, Triangle)  -->
             <StackPanel x:Name="RectPanel" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource GroupHeader}" Text="Properties" />
                 <UniformGrid Columns="2">
-                    <TextBox x:Name="XText" Style="{StaticResource PropBox}" Text="0" ToolTip="X position (mm)" />
-                    <TextBox x:Name="YText" Style="{StaticResource PropBox}" Text="0" ToolTip="Y position (mm)" />
-                    <TextBox x:Name="WidthText" Style="{StaticResource PropBox}" Text="0" ToolTip="Width (mm)" />
-                    <TextBox x:Name="HeightText" Style="{StaticResource PropBox}" Text="0" ToolTip="Height (mm)" />
-                    <TextBox x:Name="RotationText" Style="{StaticResource PropBox}" Text="0" ToolTip="Rotation (°)" />
-                    <TextBox x:Name="RadiusText" Style="{StaticResource PropBox}" Text="0" ToolTip="Corner radius (mm)" />
+                    <TextBox
+                        x:Name="XText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="X position (mm)" />
+                    <TextBox
+                        x:Name="YText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="Y position (mm)" />
+                    <TextBox
+                        x:Name="WidthText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="Width (mm)" />
+                    <TextBox
+                        x:Name="HeightText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="Height (mm)" />
+                    <TextBox
+                        x:Name="RotationText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="Rotation (°)" />
+                    <TextBox
+                        x:Name="RadiusText"
+                        Style="{StaticResource PropBox}"
+                        Text="0"
+                        ToolTip="Corner radius (mm)" />
                 </UniformGrid>
 
                 <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
-                    <ToggleButton x:Name="LockAspectToggle" Width="38" Height="36" ToolTip="Lock aspect ratio">
+                    <ToggleButton
+                        x:Name="LockAspectToggle"
+                        Width="38"
+                        Height="36"
+                        ToolTip="Lock aspect ratio">
                         <md:PackIcon Kind="Link" />
                     </ToggleButton>
-                    <Button x:Name="DuplicateButton" Style="{StaticResource SidebarButton}" ToolTip="Duplicate selected">
+                    <Button
+                        x:Name="DuplicateButton"
+                        Style="{StaticResource SidebarButton}"
+                        ToolTip="Duplicate selected">
                         <md:PackIcon Kind="ContentCopy" />
                     </Button>
-                    <Button x:Name="DeleteButton" Style="{StaticResource SidebarButton}" ToolTip="Delete selected">
+                    <Button
+                        x:Name="DeleteButton"
+                        Style="{StaticResource SidebarButton}"
+                        ToolTip="Delete selected">
                         <md:PackIcon Kind="Delete" />
                     </Button>
                 </StackPanel>
             </StackPanel>
 
-            <!-- Text Panel -->
+            <!--  Text Panel  -->
             <StackPanel x:Name="TextPanel" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource GroupHeader}" Text="Text" />
 
-                <TextBox x:Name="TextContent" MinHeight="60"
-                         AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                         Style="{StaticResource PropBox}" />
+                <TextBox
+                    x:Name="TextContent"
+                    MinHeight="60"
+                    AcceptsReturn="True"
+                    Style="{StaticResource PropBox}"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto" />
 
                 <ComboBox x:Name="FontFamilyBox" Style="{StaticResource PropCombo}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock FontFamily="{Binding}" FontSize="15" Text="{Binding}" />
+                            <TextBlock
+                                FontFamily="{Binding}"
+                                FontSize="15"
+                                Text="{Binding}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
 
-                <TextBox x:Name="FontSizeText" Style="{StaticResource PropBox}" ToolTip="Font size (mm)" />
+                <TextBox
+                    x:Name="FontSizeText"
+                    Style="{StaticResource PropBox}"
+                    ToolTip="Font size (mm)" />
             </StackPanel>
 
-            <!-- Fill Panel -->
+            <!--  Fill Panel  -->
             <StackPanel x:Name="FillPanel">
                 <TextBlock Style="{StaticResource GroupHeader}" Text="Fill" />
 
-                <ComboBox x:Name="FillModeBox" SelectedIndex="0" Style="{StaticResource PropCombo}">
+                <ComboBox
+                    x:Name="FillModeBox"
+                    SelectedIndex="0"
+                    Style="{StaticResource PropCombo}">
                     <ComboBoxItem Content="None" />
                     <ComboBoxItem Content="Scanline" />
                     <ComboBoxItem Content="Crosshatch" />
@@ -118,13 +185,30 @@
 
                 <StackPanel x:Name="FillOptions">
                     <UniformGrid Columns="2">
-                        <TextBox x:Name="FillSpacingText" Style="{StaticResource PropBox}" ToolTip="Spacing (mm)" />
-                        <TextBox x:Name="PenWidthText" Style="{StaticResource PropBox}" ToolTip="Pen width (mm)" />
-                        <TextBox x:Name="FillAngleText" Style="{StaticResource PropBox}" ToolTip="Angle (°)" />
-                        <TextBox x:Name="InsetCountText" Style="{StaticResource PropBox}" ToolTip="Rings" />
+                        <TextBox
+                            x:Name="FillSpacingText"
+                            Style="{StaticResource PropBox}"
+                            ToolTip="Spacing (mm)" />
+                        <TextBox
+                            x:Name="PenWidthText"
+                            Style="{StaticResource PropBox}"
+                            ToolTip="Pen width (mm)" />
+                        <TextBox
+                            x:Name="FillAngleText"
+                            Style="{StaticResource PropBox}"
+                            ToolTip="Angle (°)" />
+                        <TextBox
+                            x:Name="InsetCountText"
+                            Style="{StaticResource PropBox}"
+                            ToolTip="Rings" />
                     </UniformGrid>
 
-                    <CheckBox x:Name="DrawOutlineCheck" Margin="3" Content="Draw outline" IsChecked="True" Style="{StaticResource SidebarCheck}" />
+                    <CheckBox
+                        x:Name="DrawOutlineCheck"
+                        Margin="3"
+                        Content="Draw outline"
+                        IsChecked="True"
+                        Style="{StaticResource SidebarCheck}" />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
