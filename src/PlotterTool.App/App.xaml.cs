@@ -41,18 +41,6 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Ladda MaterialDesign-tema (MaterialDesignInXamlToolkit 5.x: MaterialDesign2.Defaults + Light bas-tema)
-        Resources.MergedDictionaries.Add(
-            new ResourceDictionary
-            {
-                Source = new Uri("pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml")
-            });
-        Resources.MergedDictionaries.Add(
-            new ResourceDictionary
-            {
-                Source = new Uri("pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Light.xaml")
-            });
-
         Services = Bootstrapper.ConfigureServices();
 
         var mainWindow = Services.GetRequiredService<Views.MainWindow>();
