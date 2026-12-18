@@ -33,9 +33,6 @@ namespace PlotterTool.App.Views
                 // Wire up workspace canvas
                 WorkspaceCanvas.DataContext = _viewModel;
 
-                // Wire up sidebar
-                Sidebar.SetViewModel(_viewModel);
-
                 // Wire up property changes
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
@@ -90,8 +87,6 @@ namespace PlotterTool.App.Views
             // Show/hide operations panel based on mode
             Operations.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
 
-            // Update sidebar
-            Sidebar.UpdateForMode(_viewModel.CurrentMode);
         }
 
         // Toolbar event handlers
