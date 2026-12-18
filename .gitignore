@@ -364,3 +364,9 @@ FodyWeavers.xsd
 /Setup
 
 log.txt
+
+# Temporary debug / reference files (not part of source code)
+.old/
+*plottertrace.txt
+*wpfminProgram.cs
+NuGet Gallery *
