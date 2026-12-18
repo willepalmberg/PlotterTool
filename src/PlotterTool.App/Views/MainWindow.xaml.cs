@@ -25,6 +25,7 @@ namespace PlotterTool.App.Views
         private readonly SelectionRenderer _selectionRenderer = new();
 
         private bool _redrawRequested;
+        private bool _needsInitialCenter;
 
         public MainWindow()
         {
@@ -48,6 +49,11 @@ namespace PlotterTool.App.Views
         {
             if (!_redrawRequested) return;
             _redrawRequested = false;
+            if (_needsInitialCenter)
+            {
+                TryCenterView();
+                _needsInitialCenter = false;
+            }
             DoRedraw();
         }
 
@@ -67,7 +73,23 @@ namespace PlotterTool.App.Views
                 _viewModel.Shapes.CollectionChanged += (s, e) => RequestRedraw();
                 UpdateUIFromViewModel();
                 RequestRedraw();
+                _needsInitialCenter = true;
             }
+        }
+
+        private void TryCenterView()
+        {
+            if (_viewModel == null) return;
+            var vw = ShapeObjectLayer.ActualWidth;
+            var vh = ShapeObjectLayer.ActualHeight;
+            var bw = (double)_viewModel.MachineBedWidth;
+            var bh = (double)_viewModel.MachineBedHeight;
+            if (vw <= 0 || vh <= 0 || bw <= 0 || bh <= 0) return;
+            var z = Math.Min(vw / bw, vh / bh) * 0.9;
+            _viewModel.Zoom = z;
+            _viewModel.PanX = (vw - bw * z) / 2;
+            _viewModel.PanY = (vh - bh * z) / 2;
+            RequestRedraw();
         }
 
         private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -332,7 +354,7 @@ namespace PlotterTool.App.Views
 
         private void CenterViewPressed(object sender, RoutedEventArgs e)
         {
-            _viewModel?.CenterViewCommand.Execute(null);
+            TryCenterView();
         }
 
         private void MatchWidth(object sender, RoutedEventArgs e)
@@ -410,7 +432,7 @@ namespace PlotterTool.App.Views
                         break;
                     case Key.D0:
                     case Key.NumPad0:
-                        _viewModel?.CenterViewCommand.Execute(null);
+                        TryCenterView();
                         e.Handled = true;
                         break;
                     case Key.G:

@@ -456,7 +456,13 @@
                     Focusable="True"
                     IgnorePixelScaling="True"
                     IsHitTestVisible="True"
-                    PaintSurface="ShapeObjectLayer_PaintSurface" />
+                    PaintSurface="ShapeObjectLayer_PaintSurface"
+                    MouseLeftButtonDown="ShapeObjectLayer_MouseLeftButtonDown"
+                    MouseLeftButtonUp="ShapeObjectLayer_MouseLeftButtonUp"
+                    MouseRightButtonDown="ShapeObjectLayer_MouseRightButtonDown"
+                    MouseRightButtonUp="ShapeObjectLayer_MouseRightButtonUp"
+                    MouseMove="ShapeObjectLayer_MouseMove"
+                    MouseWheel="ShapeObjectLayer_MouseWheel" />
                 <skia:SKElement
                     x:Name="GridLayer"
                     HorizontalAlignment="Stretch"
