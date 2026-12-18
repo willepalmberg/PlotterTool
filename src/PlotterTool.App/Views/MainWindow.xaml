@@ -444,10 +444,11 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Canvas
-                x:Name="Workspace"
-                Background="{DynamicResource WorkspaceBrush}"
-                ClipToBounds="True">
+            <Grid Grid.Column="1">
+                <Canvas
+                    x:Name="Workspace"
+                    Background="{DynamicResource WorkspaceBrush}"
+                    ClipToBounds="True" />
                 <skia:SKElement
                     x:Name="ShapeObjectLayer"
                     HorizontalAlignment="Stretch"
@@ -468,7 +469,7 @@
                     VerticalAlignment="Stretch"
                     Visibility="Collapsed"
                     PaintSurface="GCodeLayer_PaintSurface" />
-            </Canvas>
+            </Grid>
         </Grid>
 
         <!-- Sidebar -->
