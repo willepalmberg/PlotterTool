@@ -27,8 +27,12 @@ namespace PlotterTool.Core.Infrastructure.Serial
             // Tom portnamn innebär att ingen serieport är konfigurerad ännu
             if (string.IsNullOrEmpty(portName))
             {
-                _port = new SerialPort(baudRate: baudRate, parity: Parity.None, dataBits: 8, stopBits: StopBits.One)
+                _port = new SerialPort
                 {
+                    BaudRate = baudRate,
+                    Parity = Parity.None,
+                    DataBits = 8,
+                    StopBits = StopBits.One,
                     ReadTimeout = 500,
                     WriteTimeout = 500,
                     NewLine = "\n",
@@ -45,12 +49,6 @@ namespace PlotterTool.Core.Infrastructure.Serial
                     Encoding = Encoding.ASCII
                 };
             }
-            {
-                ReadTimeout = 500,
-                WriteTimeout = 500,
-                NewLine = "\n",
-                Encoding = Encoding.ASCII
-            };
             _port.DataReceived += OnDataReceived;
             _port.ErrorReceived += OnErrorReceived;
         }

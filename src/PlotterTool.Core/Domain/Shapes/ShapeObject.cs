@@ -181,5 +181,15 @@ namespace PlotterTool.Core.Domain.Shapes
         }
 
         public override string ToString() => $"{ShapeType} #{Id} @({X:F1},{Y:F1}) {Width:F1}x{Height:F1}";
+
+        /// <summary>
+        /// Kollar om en punkt är inom formen (med liten marginal för träffyta).
+        /// </summary>
+        public bool ContainsPoint(SKPoint p, float hitInflation = 5f)
+        {
+            var bounds = Bounds;
+            bounds.Inflate(hitInflation, hitInflation);
+            return bounds.Contains(p.X, p.Y);
+        }
     }
 }
