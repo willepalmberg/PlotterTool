@@ -14,6 +14,7 @@
     MinWidth="1100"
     MinHeight="650"
     Background="{DynamicResource MaterialDesignPaper}"
+    TextElement.Foreground="{DynamicResource MaterialDesignBody}"
     KeyDown="Window_KeyDown"
     Loaded="Window_Loaded"
     Style="{StaticResource MaterialDesignWindow}"
