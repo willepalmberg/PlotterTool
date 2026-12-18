@@ -463,18 +463,6 @@
                     MouseRightButtonUp="ShapeObjectLayer_MouseRightButtonUp"
                     MouseMove="ShapeObjectLayer_MouseMove"
                     MouseWheel="ShapeObjectLayer_MouseWheel" />
-                <skia:SKElement
-                    x:Name="GridLayer"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    Visibility="Collapsed"
-                    PaintSurface="GridLayer_PaintSurface" />
-                <skia:SKElement
-                    x:Name="GCodeLayer"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    Visibility="Collapsed"
-                    PaintSurface="GCodeLayer_PaintSurface" />
             </Grid>
         </Grid>
 

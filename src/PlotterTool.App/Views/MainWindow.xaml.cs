@@ -41,8 +41,6 @@ namespace PlotterTool.App.Views
         private void DoRedraw()
         {
             ShapeObjectLayer.InvalidateVisual();
-            GridLayer.InvalidateVisual();
-            GCodeLayer.InvalidateVisual();
         }
 
         private void OnRendering(object? sender, EventArgs e)
@@ -144,8 +142,7 @@ namespace PlotterTool.App.Views
             ModeToggleButton.IsChecked = !isEditor;
             ModeIcon.Kind = isEditor ? PackIconKind.VectorPolygon : PackIconKind.FileDocument;
             Operations.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
-            ShapeObjectLayer.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
-            GCodeLayer.Visibility = isEditor ? Visibility.Collapsed : Visibility.Visible;
+            ShapeObjectLayer.Visibility = Visibility.Visible;
             Sidebar?.UpdateForMode(_viewModel.CurrentMode);
             RequestRedraw();
         }
@@ -153,7 +150,7 @@ namespace PlotterTool.App.Views
         private void UpdateGridVisibility()
         {
             if (_viewModel == null) return;
-            GridLayer.Visibility = _viewModel.ShowGrid ? Visibility.Visible : Visibility.Collapsed;
+            ShowGridCheckbox.IsChecked = _viewModel.ShowGrid;
             RequestRedraw();
         }
 
@@ -164,6 +161,18 @@ namespace PlotterTool.App.Views
             canvas.Clear();
             var matrix = _viewModel.GetViewMatrix();
             canvas.SetMatrix(matrix);
+
+            // Rutnät + bädd (matchar .old DrawGrid)
+            if (_viewModel.ShowGrid)
+            {
+                _gridRenderer.Draw(canvas, (float)_viewModel.MachineBedWidth, (float)_viewModel.MachineBedHeight,
+                    _viewModel.GridSize, _viewModel.GridDivisions, _viewModel.GridMinorColor, _viewModel.GridMajorColor);
+                DrawBedBorder(canvas, (float)_viewModel.MachineBedWidth, (float)_viewModel.MachineBedHeight);
+            }
+
+            // Ursprungskors vid bäddens (0,0)
+            DrawOrigin(canvas, (float)_viewModel.MachineBedWidth, (float)_viewModel.MachineBedHeight);
+
             if (_viewModel.ShowFills)
             {
                 _shapeRenderer.DrawFills(canvas, _viewModel.Shapes.ToList());
@@ -174,24 +183,27 @@ namespace PlotterTool.App.Views
                 _selectionRenderer.DrawSelectionRect(canvas, _viewModel.SelectionRect.Value);
         }
 
-        private void GridLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+        private void DrawBedBorder(SKCanvas canvas, float w, float h)
         {
-            if (_viewModel == null) return;
-            var canvas = e.Surface.Canvas;
-            canvas.Clear();
-            var matrix = _viewModel.GetViewMatrix();
-            canvas.SetMatrix(matrix);
-            _gridRenderer.Draw(canvas, (float)_viewModel.MachineBedWidth, (float)_viewModel.MachineBedHeight,
-                _viewModel.GridSize, _viewModel.GridDivisions, _viewModel.GridMinorColor, _viewModel.GridMajorColor);
+            using var paint = new SKPaint
+            {
+                Style = SKPaintStyle.Stroke,
+                Color = new SKColor(0x50, 0x50, 0x50),
+                StrokeWidth = 1.5f,
+                IsAntialias = true
+            };
+            canvas.DrawRect(-0.5f, -0.5f, w + 1f, h + 1f, paint);
         }
 
-        private void GCodeLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+        private void DrawOrigin(SKCanvas canvas, float w, float h)
         {
-            if (_viewModel == null) return;
-            var canvas = e.Surface.Canvas;
-            canvas.Clear();
-            var matrix = _viewModel.GetViewMatrix();
-            canvas.SetMatrix(matrix);
+            using var paintX = new SKPaint { Style = SKPaintStyle.Stroke, Color = SKColors.Red, StrokeWidth = 1.5f, IsAntialias = true };
+            using var paintY = new SKPaint { Style = SKPaintStyle.Stroke, Color = SKColors.Green, StrokeWidth = 1.5f, IsAntialias = true };
+            using var paintC = new SKPaint { Style = SKPaintStyle.Fill, Color = SKColors.White, IsAntialias = true };
+
+            canvas.DrawLine(0, 0, w * 0.5f, 0, paintX);
+            canvas.DrawLine(0, 0, 0, h * 0.5f, paintY);
+            canvas.DrawCircle(0, 0, 4f, paintC);
         }
 
         private void OpenSettingsClick(object sender, RoutedEventArgs e)
