@@ -24,9 +24,31 @@ namespace PlotterTool.App.Views
         private readonly GCodeRenderer _gcodeRenderer = new();
         private readonly SelectionRenderer _selectionRenderer = new();
 
+        private bool _redrawRequested;
+
         public MainWindow()
         {
             InitializeComponent();
+            CompositionTarget.Rendering += OnRendering;
+        }
+
+        private void RequestRedraw()
+        {
+            _redrawRequested = true;
+        }
+
+        private void DoRedraw()
+        {
+            ShapeObjectLayer.InvalidateVisual();
+            GridLayer.InvalidateVisual();
+            GCodeLayer.InvalidateVisual();
+        }
+
+        private void OnRendering(object? sender, EventArgs e)
+        {
+            if (!_redrawRequested) return;
+            _redrawRequested = false;
+            DoRedraw();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -100,13 +122,6 @@ namespace PlotterTool.App.Views
         {
             if (_viewModel == null) return;
             GridLayer.Visibility = _viewModel.ShowGrid ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        private void RequestRedraw()
-        {
-            ShapeObjectLayer.InvalidateVisual();
-            GridLayer.InvalidateVisual();
-            GCodeLayer.InvalidateVisual();
         }
 
         private void ShapeObjectLayer_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
