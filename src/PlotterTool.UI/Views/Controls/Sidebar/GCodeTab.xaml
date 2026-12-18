@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d"
              d:DesignWidth="280">
     <UserControl.Resources>
@@ -10,38 +11,32 @@
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />
-            <Setter Property="Background" Value="#333333" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />
-            <Setter Property="Background" Value="#0078d4" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
 
         <Style x:Key="StatusText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Margin" Value="3,6" />
-            <Setter Property="Foreground" Value="#b0b0b0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
         <Style x:Key="GroupHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
             <Setter Property="Margin" Value="0,16,0,4" />
         </Style>
 
         <Style x:Key="SidebarCheck" TargetType="CheckBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Margin" Value="3" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
     </UserControl.Resources>
 
@@ -49,21 +44,21 @@
         <StackPanel Margin="13,10,13,10">
             <!-- Generate/Export -->
             <Button x:Name="GenerateGcodeButton"
-                    Content="Generera G-kod"
+                    Content="Generate G-code"
                     Style="{StaticResource PrimaryButton}"
                     Click="GenerateGcodeButton_Click" />
             <Button x:Name="ExportGcodeButton"
-                    Content="Exportera G-kod"
+                    Content="Export G-code"
                     IsEnabled="False"
                     Style="{StaticResource SidebarButton}"
                     Click="ExportGcodeButton_Click" />
 
-            <TextBlock x:Name="GcodeStatusText" Style="{StaticResource StatusText}" Text="Inte genererad ännu" />
+            <TextBlock x:Name="GcodeStatusText" Style="{StaticResource StatusText}" Text="Not generated yet" />
 
             <!-- Stats Panel -->
             <Border x:Name="GcodeStatsPanel" Margin="0,4,0,0" Padding="10,8"
-                    Background="#2d2d2d"
-                    BorderBrush="#444444" BorderThickness="1" CornerRadius="4"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="4"
                     Visibility="Collapsed">
                 <StackPanel>
                     <ItemsControl x:Name="GcodeStatsList">
@@ -79,12 +74,12 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Width="18" Height="18" Margin="0,2,8,0" VerticalAlignment="Top"
-                                               Foreground="#0078d4" Text="{Binding Icon}" />
+                                    <md:PackIcon Width="18" Height="18" Margin="0,2,8,0" VerticalAlignment="Top"
+                                               Foreground="{DynamicResource PrimaryHueMidBrush}" Kind="{Binding Icon}" />
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="White"
+                                        <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource MaterialDesignBody}"
                                                    Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock FontSize="11" Foreground="#b0b0b0" Text="{Binding Label}" />
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource MaterialDesignBodyLight}" Text="{Binding Label}" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -96,52 +91,52 @@
                             <ColumnDefinition x:Name="DrawShareColumn" Width="*" />
                             <ColumnDefinition x:Name="TravelShareColumn" Width="0" />
                         </Grid.ColumnDefinitions>
-                        <Border Background="#0078d4" CornerRadius="3,0,0,3" />
-                        <Border Grid.Column="1" Background="#6c757d" CornerRadius="0,3,3,0" />
+                        <Border Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="3,0,0,3" />
+                        <Border Grid.Column="1" Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="0,3,3,0" />
                     </Grid>
-                    <TextBlock x:Name="DrawShareText" FontSize="11" Foreground="#b0b0b0" />
+                    <TextBlock x:Name="DrawShareText" FontSize="11" Foreground="{DynamicResource MaterialDesignBodyLight}" />
                 </StackPanel>
             </Border>
 
             <!-- Preview -->
-            <TextBlock Style="{StaticResource GroupHeader}" Text="Förhandsvisning" />
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Preview" />
 
-            <Border Padding="10,8" Background="#2d2d2d"
-                    BorderBrush="#444444" BorderThickness="1" CornerRadius="4">
+            <Border Padding="10,8" Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" CornerRadius="4">
                 <StackPanel>
                     <CheckBox x:Name="PreviewGcodeCheckbox" FontWeight="SemiBold"
                               Style="{StaticResource SidebarCheck}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"
-                                       Foreground="#0078d4" Text="👁" />
-                            <TextBlock VerticalAlignment="Center" Text="Förhandsvisa G-kod" />
+                            <md:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource PrimaryHueMidBrush}" Kind="EyeOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="Preview G-code" />
                         </StackPanel>
                     </CheckBox>
 
-                    <Border Height="1" Margin="0,6" Background="#444444" />
+                    <Border Height="1" Margin="0,6" Background="{DynamicResource MaterialDesignDivider}" />
 
                     <StackPanel Margin="6,0,0,0" IsEnabled="{Binding IsChecked, ElementName=PreviewGcodeCheckbox}">
                         <CheckBox x:Name="ShowDrawPaths" IsChecked="True" Style="{StaticResource SidebarCheck}">
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="12" Height="4" Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Background="#0078d4" CornerRadius="2" />
-                                <TextBlock VerticalAlignment="Center" Text="Visa ritbanor" />
+                                        Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="2" />
+                                <TextBlock VerticalAlignment="Center" Text="Show draw paths" />
                             </StackPanel>
                         </CheckBox>
 
                         <CheckBox x:Name="ShowTravelPaths" IsChecked="True" Style="{StaticResource SidebarCheck}">
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="12" Height="4" Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Background="#6c757d" CornerRadius="2" />
-                                <TextBlock VerticalAlignment="Center" Text="Visa transportbanor" />
+                                        Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="2" />
+                                <TextBlock VerticalAlignment="Center" Text="Show travel paths" />
                             </StackPanel>
                         </CheckBox>
 
                         <CheckBox x:Name="ShowPen" IsChecked="True" Style="{StaticResource SidebarCheck}">
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="12" Height="4" Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Background="#6c757d" CornerRadius="2" />
-                                <TextBlock VerticalAlignment="Center" Text="Visa penna" />
+                                        Background="{DynamicResource SecondaryHueMidBrush}" CornerRadius="2" />
+                                <TextBlock VerticalAlignment="Center" Text="Show pen" />
                             </StackPanel>
                         </CheckBox>
                     </StackPanel>

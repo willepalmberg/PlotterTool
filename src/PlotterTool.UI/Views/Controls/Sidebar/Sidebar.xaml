@@ -4,17 +4,44 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:PlotterTool.UI.Views.Controls.Sidebar"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d"
              d:DesignWidth="280">
+    <UserControl.Resources>
+        <Style x:Key="TabHeaderText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid>
-        <TabControl x:Name="SidebarTabs" TabStripPlacement="Top">
-            <TabItem Header="Design">
+        <TabControl x:Name="SidebarTabs" TabStripPlacement="Top" Style="{StaticResource MaterialDesignUniformTabControl}">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel>
+                        <md:PackIcon HorizontalAlignment="Center" Kind="VectorSquareEdit" />
+                        <TextBlock Style="{StaticResource TabHeaderText}" Text="Design" />
+                    </StackPanel>
+                </TabItem.Header>
                 <local:DesignTab x:Name="DesignTab" />
             </TabItem>
-            <TabItem Header="G-Code">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel>
+                        <md:PackIcon HorizontalAlignment="Center" Kind="FileCodeOutline" />
+                        <TextBlock Style="{StaticResource TabHeaderText}" Text="G-Code" />
+                    </StackPanel>
+                </TabItem.Header>
                 <local:GCodeTab x:Name="GCodeTab" />
             </TabItem>
-            <TabItem Header="Machine">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel>
+                        <md:PackIcon HorizontalAlignment="Center" Kind="Printer3d" />
+                        <TextBlock Style="{StaticResource TabHeaderText}" Text="Machine" />
+                    </StackPanel>
+                </TabItem.Header>
                 <local:MachineTab x:Name="MachineTab" />
             </TabItem>
         </TabControl>

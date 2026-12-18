@@ -44,6 +44,9 @@ public partial class MainViewModel : INotifyPropertyChanged
     public bool IsEditorMode => _currentMode == EditorMode.Editor;
     public bool IsGCodeMode => _currentMode == EditorMode.GCode;
 
+    private bool _snappingEnabled = true;
+    public bool SnappingEnabled { get => _snappingEnabled; set => SetField(ref _snappingEnabled, value); }
+
     private double _zoom = 1.0;
     public double Zoom { get => _zoom; set => SetField(ref _zoom, value); }
 

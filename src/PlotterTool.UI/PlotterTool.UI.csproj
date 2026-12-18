@@ -12,6 +12,7 @@
     <ProjectReference Include="..\PlotterTool.Core\PlotterTool.Core.csproj" />
     <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
     <PackageReference Include="FluentDialogs.Wpf" Version="2.1.1" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
 

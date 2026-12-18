@@ -1,10 +1,13 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Extensions.DependencyInjection;
+using MaterialDesignThemes.Wpf;
 using PlotterTool.Core.Domain.Shapes;
 using PlotterTool.UI.ViewModels;
+using PlotterTool.UI.Views.Controls.Workspace;
 using PlotterTool.UI.Views.Dialogs;
 using PlotterTool.App;
 
@@ -33,6 +36,9 @@ namespace PlotterTool.App.Views
                 // Wire up workspace canvas
                 WorkspaceCanvas.DataContext = _viewModel;
 
+                // Wire up sidebar
+                Sidebar.SetViewModel(_viewModel);
+
                 // Wire up property changes
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
@@ -49,6 +55,7 @@ namespace PlotterTool.App.Views
                 {
                     case nameof(MainViewModel.CurrentMode):
                         UpdateModeUI();
+                        Sidebar?.UpdateForMode(_viewModel!.CurrentMode);
                         break;
                     case nameof(MainViewModel.ShowGrid):
                         ShowGridCheckbox.IsChecked = _viewModel!.ShowGrid;
@@ -82,10 +89,13 @@ namespace PlotterTool.App.Views
 
             var isEditor = _viewModel.CurrentMode == EditorMode.Editor;
             ModeToggleButton.IsChecked = !isEditor; // Checked = GCode mode
-            ModeIcon.Text = isEditor ? "📐" : "📄";
+            ModeIcon.Kind = isEditor ? PackIconKind.VectorPolygon : PackIconKind.FileDocument;
 
             // Show/hide operations panel based on mode
             Operations.Visibility = isEditor ? Visibility.Visible : Visibility.Collapsed;
+
+            // Update sidebar tab
+            Sidebar?.UpdateForMode(_viewModel.CurrentMode);
 
         }
 
@@ -283,6 +293,15 @@ namespace PlotterTool.App.Views
             if (MessageBox.Show("Clear all shapes?", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 _viewModel?.NewProjectCommand.Execute(null);
+            }
+        }
+
+        private void SnappingToggle(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel != null)
+            {
+                var toggle = sender as ToggleButton;
+                _viewModel.SnappingEnabled = toggle?.IsChecked == true;
             }
         }
 
