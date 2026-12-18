@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<!-- saved from url=(0052)https://www.nuget.org/packages/MaterialDesignThemes/ -->
+<html lang="en" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="canonical" href="https://www.nuget.org/packages/MaterialDesignThemes/">
+
+    
+            <meta property="fb:app_id" content="235682883225736">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:site" content="@nuget">
+        <meta property="og:title" content="MaterialDesignThemes 5.4.0">
+        <meta property="og:type" content="nugetgallery:package">
+        <meta property="og:url" content="https://nuget.org/packages/MaterialDesignThemes/">
+        <meta property="og:description" content="ResourceDictionary instances containing Material Design templates and styles for WPF controls in .NET.">
+        <meta property="og:determiner" content="a">
+        <meta property="og:image" content="https://api.nuget.org/v3-flatcontainer/materialdesignthemes/5.4.0/icon">
+            <link rel="alternate" type="application/atom+xml" title="Subscribe to MaterialDesignThemes updates" href="https://www.nuget.org/packages/MaterialDesignThemes/atom.xml">
+
+    
+        <meta name="description" content="ResourceDictionary instances containing Material Design templates and styles for WPF controls in .NET.">
+
+
+    <title>
+        NuGet Gallery
+        | MaterialDesignThemes 5.4.0
+    </title>
+
+    <link href="https://www.nuget.org/favicon.ico" rel="shortcut icon" type="image/x-icon">
+        <link title="NuGet.org" type="application/opensearchdescription+xml" href="https://www.nuget.org/opensearch.xml" rel="search">
+
+    <link href="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/site.min.css" rel="stylesheet">
+
+    <link href="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/bootstrap.min.css" rel="stylesheet">
+
+
+    <script nonce="">
+        // Check the browser preferred color scheme
+        const prefersDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const defaultTheme = prefersDarkMode ? "dark" : "light";
+        const preferredTheme = localStorage.getItem("theme")
+
+        // Check if the localStorage item is set, if not set it to the system theme
+        if (!preferredTheme || !(preferredTheme === "dark" || preferredTheme === "light")) {
+            localStorage.setItem("theme", "system");
+        }
+
+        if (preferredTheme === "light" || preferredTheme === "dark") {
+            document.documentElement.setAttribute('data-theme', preferredTheme);
+        }
+        else {
+            document.documentElement.setAttribute('data-theme', defaultTheme);
+        }
+    </script>
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+    
+    
+    
+    
+                <script type="text/javascript">
+                var appInsights = window.appInsights || function (config) {
+                    function s(config) {
+                        t[config] = function () {
+                            var i = arguments;
+                            t.queue.push(function () { t[config].apply(t, i) })
+                        }
+                    }
+
+                    var t = { config: config }, r = document, f = window, e = "script", o = r.createElement(e), i, u;
+                    for (o.src = config.url || "//js.monitor.azure.com/scripts/a/ai.0.js", r.getElementsByTagName(e)[0].parentNode.appendChild(o), t.cookie = r.cookie, t.queue = [], i = ["Event", "Exception", "Metric", "PageView", "Trace"]; i.length;) s("track" + i.pop());
+                    return config.disableExceptionTracking || (i = "onerror", s("_" + i), u = f[i], f[i] = function (config, r, f, e, o) {
+                        var s = u && u(config, r, f, e, o);
+                        return s !== !0 && t["_" + i](config, r, f, e, o), s
+                    }), t
+                }({
+                    instrumentationKey: 'df3a36b9-dfba-401c-82ab-35690083be3e',
+                    samplingPercentage: 100
+                });
+
+                window.appInsights = appInsights;
+                appInsights.trackPageView();
+            </script><script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/ai.0.js.ladda ned"></script>
+
+<style id="ms-consent-banner-main-styles">.w8hcgFksdo30C8w-bygqu{color:#000}.ydkKdaztSS0AeHWIeIHsQ a{color:#0067b8}.erL690_8JwUW-R4bJRcfl{background-color:#ebebeb;border:none;color:#000}.erL690_8JwUW-R4bJRcfl:enabled:hover{color:#000;background-color:#dbdbdb;box-shadow:0px 4px 10px rgba(0,0,0,.25);border:none}.erL690_8JwUW-R4bJRcfl:enabled:focus{background-color:#dbdbdb;box-shadow:0px 4px 10px rgba(0,0,0,.25);border:2px solid #000}.erL690_8JwUW-R4bJRcfl:disabled{opacity:1;color:rgba(0,0,0,.2);background-color:rgba(0,0,0,.2);border:none}._1zNQOqxpBFSokeCLGi_hGr{border:none;background-color:#0067b8;color:#fff}._1zNQOqxpBFSokeCLGi_hGr:enabled:hover{color:#fff;background-color:#0067b8;box-shadow:0px 4px 10px rgba(0,0,0,.25);border:none}._1zNQOqxpBFSokeCLGi_hGr:enabled:focus{background-color:#0067b8;box-shadow:0px 4px 10px rgba(0,0,0,.25);border:2px solid #000}._1zNQOqxpBFSokeCLGi_hGr:disabled{opacity:1;color:rgba(0,0,0,.2);background-color:rgba(0,120,215,.2);border:none}._23tra1HsiiP6cT-Cka-ycB{position:relative;display:flex;z-index:9999;width:100%;background-color:#f2f2f2;justify-content:space-between;text-align:left}div[dir=rtl]._23tra1HsiiP6cT-Cka-ycB{text-align:right}._1Upc2NjY8AlDn177YoVj0y{margin:0;padding-left:5%;padding-top:8px;padding-bottom:8px}div[dir=rtl] ._1Upc2NjY8AlDn177YoVj0y{margin:0;padding:8px 5% 8px 0;float:none}._23tra1HsiiP6cT-Cka-ycB svg{fill:none;max-width:none;max-height:none}._1V_hlU-7jdtPiooHMu89BB{display:table-cell;padding:12px;width:24px;height:24px;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:24px;line-height:0}.f6QKJD7fhSbnJLarTL-W-{display:table-cell;vertical-align:middle;padding:0;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:13px;line-height:16px}.f6QKJD7fhSbnJLarTL-W- a{text-decoration:underline}._2j0fmugLb1FgYz6KPuB91w{display:inline-block;margin-left:5%;margin-right:5%;min-width:40%;min-width:calc((150px + 3 * 4px) * 2 + 150px);min-width:-moz-fit-content;min-width:fit-content;align-self:center;position:relative}._1XuCi2WhiqeWRUVp3pnFG3{margin:4px;padding:5px;min-width:150px;min-height:36px;vertical-align:top;cursor:pointer;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px;text-align:center}._1XuCi2WhiqeWRUVp3pnFG3:focus{box-sizing:border-box}._1XuCi2WhiqeWRUVp3pnFG3:disabled{cursor:not-allowed}._2bvsb3ubApyZ0UGoQA9O9T{display:block;position:fixed;z-index:10000;top:0;left:0;width:100%;height:100%;background-color:rgba(255,255,255,.6);overflow:auto;text-align:left}div[dir=rtl]._2bvsb3ubApyZ0UGoQA9O9T{text-align:right}div[dir=rtl] ._2bvsb3ubApyZ0UGoQA9O9T{left:auto;right:0}.AFsJE948muYyzCMktdzuk{position:relative;top:8%;margin-bottom:40px;margin-left:auto;margin-right:auto;box-sizing:border-box;width:640px;background-color:#fff;border:1px solid #0067b8}._3kWyBRbW_dgnMiEyx06Fu4{float:right;z-index:1;margin:2px;padding:12px;border:none;cursor:pointer;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:13px;line-height:13px;display:flex;align-items:center;text-align:center;color:#666;background-color:#fff}div[dir=rtl] ._3kWyBRbW_dgnMiEyx06Fu4{margin:2px;padding:12px;float:left}.uCYvKvHXrhjNgflv1VqdD{position:static;margin-top:36px;margin-left:36px;margin-right:36px}._17pX1m9O_W--iZbDt3Ta5r{margin-top:0;margin-bottom:12px;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:600;font-size:20px;line-height:24px;text-transform:none}._1kBkHQ1V1wu3kl-YcLgUr6{height:446px;overflow:auto}._20_nXDf6uFs9Q6wxRXG-I-{margin-top:0;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px}._20_nXDf6uFs9Q6wxRXG-I- a{text-decoration:underline}dl._2a0NH_GDQEQe5Ynfo7suVH{margin-top:36px;margin-bottom:0;padding:0;list-style:none;text-transform:none}dt._3j_LCPv7fyXv3A8FIXVwZ4{margin-top:20px;float:none;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:600;font-size:18px;line-height:24px;list-style:none}.k-vxTGFbdq1aOZB2HHpjh{margin:0;padding:0;border:none}._2Bucyy75c_ogoU1g-liB5R{margin:0;padding:0;border-bottom:none;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:600;font-size:18px;line-height:24px;text-transform:none}._63gwfzV8dclrsl2cfd90r{display:inline-block;margin-top:0;margin-bottom:13px;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px}._1l8wM_4mRYGz3Iu7l3BZR7{display:block}._2UE03QS02aZGkslegN_F-i{display:inline-block;position:relative;left:5px;margin-bottom:13px;margin-right:34px;padding:3px}div[dir=rtl] ._2UE03QS02aZGkslegN_F-i{margin:0 0 13px 34px;padding:3px;float:none}div[dir=rtl] ._2UE03QS02aZGkslegN_F-i{left:auto;right:5px}._23tra1HsiiP6cT-Cka-ycB *::before,._2bvsb3ubApyZ0UGoQA9O9T *::before,._23tra1HsiiP6cT-Cka-ycB *::after,._2bvsb3ubApyZ0UGoQA9O9T *::after{box-sizing:inherit}._1HSFn0HzGo6w4ADApV8-c4{outline:2px solid rgba(0,0,0,.8)}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2{display:inline-block;position:relative;margin-top:0;margin-left:0;margin-right:0;height:0;width:0;border-radius:0;cursor:pointer;outline:none;box-sizing:border-box;appearance:none}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2+label::before{display:block;position:absolute;top:5px;left:3px;height:19px;width:19px;content:"";border-radius:50%;border:1px solid #000;background-color:#fff}div[dir=rtl] input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2+label::before{left:auto;right:3px}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:hover::before{border:1px solid #0067b8}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:hover::after{display:block;position:absolute;top:10px;left:8px;height:9px;width:9px;content:"";border-radius:50%;background-color:rgba(0,0,0,.8)}div[dir=rtl] input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:hover::after{left:auto;right:8px}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:focus::before{border:1px solid #0067b8}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:focus::after{display:block;position:absolute;top:10px;left:8px;height:9px;width:9px;content:"";border-radius:50%;background-color:#000}div[dir=rtl] input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:not(:disabled)+label:focus::after{left:auto;right:8px}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:checked+label::after{display:block;position:absolute;top:10px;left:8px;height:9px;width:9px;content:"";border-radius:50%;background-color:#000}div[dir=rtl] input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:checked+label::after{left:auto;right:8px}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:disabled+label{cursor:not-allowed}input[type=radio]._1dp8Vp5m3HwAqGx8qBmFV2:disabled+label::before{border:1px solid rgba(0,0,0,.2);background-color:rgba(0,0,0,.2)}._3RJzeL3l9Rl_lAQEm6VwdX{display:block;position:static;float:right;margin-top:0;margin-bottom:0;margin-left:19px;margin-right:0;padding-top:0;padding-bottom:0;padding-left:8px;padding-right:0;width:80%;width:calc(100% - 19px);font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px;text-transform:none;cursor:pointer;box-sizing:border-box}div[dir=rtl] ._3RJzeL3l9Rl_lAQEm6VwdX{margin:0 19px 0 0;padding:0 8px 0 0;float:left}.nohp3sIG12ZBhzcMnPala{margin-top:20px;margin-bottom:48px}._2uhaEsmeotZ3P-M0AXo2kF{padding:0;width:278px;height:36px;cursor:pointer;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px;text-align:center}._2uhaEsmeotZ3P-M0AXo2kF:focus{box-sizing:border-box}._2uhaEsmeotZ3P-M0AXo2kF:disabled{cursor:not-allowed}._3tOu1FJ59c_xz_PmI1lKV5{float:right;padding:0;width:278px;height:36px;cursor:pointer;font-family:Segoe UI,SegoeUI,Arial,sans-serif;font-style:normal;font-weight:normal;font-size:15px;line-height:20px;text-align:center}._3tOu1FJ59c_xz_PmI1lKV5:focus{box-sizing:border-box}._3tOu1FJ59c_xz_PmI1lKV5:disabled{cursor:not-allowed}div[dir=rtl] ._3tOu1FJ59c_xz_PmI1lKV5{margin:0;padding:0;float:left}@media only screen and (max-width: 768px){._2j0fmugLb1FgYz6KPuB91w,._1Upc2NjY8AlDn177YoVj0y{padding-top:8px;padding-bottom:12px;padding-left:3.75%;padding-right:3.75%;margin:0;width:92.5%}._23tra1HsiiP6cT-Cka-ycB{display:block}._1XuCi2WhiqeWRUVp3pnFG3{margin-bottom:8px;margin-left:0;margin-right:0;width:100%}._2bvsb3ubApyZ0UGoQA9O9T{overflow:hidden}.AFsJE948muYyzCMktdzuk{top:1.8%;width:93.33%;height:96.4%;overflow:hidden}.uCYvKvHXrhjNgflv1VqdD{margin-top:24px;margin-left:24px;margin-right:24px;height:100%}._1kBkHQ1V1wu3kl-YcLgUr6{height:62%;height:calc(100% - 188px);min-height:50%}._2uhaEsmeotZ3P-M0AXo2kF{width:100%}._3tOu1FJ59c_xz_PmI1lKV5{margin-bottom:12px;margin-left:0;width:100%}div[dir=rtl] ._3tOu1FJ59c_xz_PmI1lKV5{margin:0 0 12px 0;padding:0;float:none}}@media only screen and (max-width: 768px)and (orientation: landscape),only screen and (max-height: 260px),only screen and (max-width: 340px){.AFsJE948muYyzCMktdzuk{overflow:auto}}@media only screen and (max-height: 260px),only screen and (max-width: 340px){._1XuCi2WhiqeWRUVp3pnFG3{min-width:0}._3kWyBRbW_dgnMiEyx06Fu4{padding:3%}.uCYvKvHXrhjNgflv1VqdD{margin-top:3%;margin-left:3%;margin-right:3%}._17pX1m9O_W--iZbDt3Ta5r{margin-bottom:3%}._1kBkHQ1V1wu3kl-YcLgUr6{height:calc(79% - 64px)}.nohp3sIG12ZBhzcMnPala{margin-top:5%;margin-bottom:10%}._3tOu1FJ59c_xz_PmI1lKV5{margin-bottom:3%}div[dir=rtl] ._3tOu1FJ59c_xz_PmI1lKV5{margin:0 0 3% 0;padding:0;float:none}}</style><style type="text/css" id="ms-consent-banner-theme-styles">._23tra1HsiiP6cT-Cka-ycB {
+            background-color: #F2F2F2 !important;
+        }.w8hcgFksdo30C8w-bygqu {
+            color: #000000 !important;
+        }.ydkKdaztSS0AeHWIeIHsQ a {
+            color: #0067B8 !important;
+        }._2bvsb3ubApyZ0UGoQA9O9T {
+            background-color: rgba(255, 255, 255, 0.6) !important;
+        }.AFsJE948muYyzCMktdzuk {
+            background-color: #FFFFFF !important;
+            border: 1px solid #0067B8 !important;
+        }._3kWyBRbW_dgnMiEyx06Fu4 {
+            color: #666666 !important;
+            background-color: #FFFFFF !important;
+        }._1zNQOqxpBFSokeCLGi_hGr {
+            border: none !important;
+            background-color: #0067B8 !important;
+            color: #FFFFFF !important;
+        }._1zNQOqxpBFSokeCLGi_hGr:enabled:hover {
+            color: #FFFFFF !important;
+            background-color: #0067B8 !important;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25) !important;
+            border: none !important;
+        }._1zNQOqxpBFSokeCLGi_hGr:enabled:focus {
+            background-color: #0067B8 !important;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25) !important;
+            border: 2px solid #000000 !important;
+        }._1zNQOqxpBFSokeCLGi_hGr:disabled {
+            opacity: 1 !important;
+            color: rgba(0, 0, 0, 0.2) !important;
+            background-color: rgba(0, 120, 215, 0.2) !important;
+            border: none !important;
+        }.erL690_8JwUW-R4bJRcfl {
+            border: none !important;
+            background-color: #EBEBEB !important;
+            color: #000000 !important;
+        }.erL690_8JwUW-R4bJRcfl:enabled:hover {
+            color: #000000 !important;
+            background-color: #DBDBDB !important;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25) !important;
+            border: none !important;
+        }.erL690_8JwUW-R4bJRcfl:enabled:focus {
+            background-color: #DBDBDB !important;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25) !important;
+            border: 2px solid #000000 !important;
+        }.erL690_8JwUW-R4bJRcfl:disabled {
+            opacity: 1 !important;
+            color: rgba(0, 0, 0, 0.2) !important;
+            background-color: rgba(0, 0, 0, 0.2) !important;
+            border: none !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2 + label::before {
+            border: 1px solid #000000 !important;
+            background-color: #FFFFFF !important;
+        }._1HSFn0HzGo6w4ADApV8-c4 {
+            outline: 2px solid rgba(0, 0, 0, 0.8) !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2:checked + label::after {
+            background-color: #000000 !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2 + label:hover::before {
+            border: 1px solid #0067B8 !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2 + label:hover::after {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2 + label:focus::before {
+            border: 1px solid #0067B8 !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2 + label:focus::after {
+            background-color: #000000 !important;
+        }input[type="radio"]._1dp8Vp5m3HwAqGx8qBmFV2:disabled + label::before {
+            border: 1px solid rgba(0, 0, 0, 0.2) !important;
+            background-color: rgba(0, 0, 0, 0.2) !important;
+        }</style></head>
+<body>
+    
+
+<div id="cookie-banner"></div>
+
+
+
+
+<nav class="navbar navbar-inverse" role="navigation">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 text-center">
+                <a href="https://www.nuget.org/packages/MaterialDesignThemes/#" id="skipToContent" class="showOnFocus" title="Skip To Content">Skip To Content</a>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a href="https://www.nuget.org/" class="home-link">
+                        <div class="navbar-logo nuget-logo-image" alt="NuGet home" role="img" aria-label="NuGet Home" onerror="this.src='https://nuget.org/Content/gallery/img/logo-header-94x29.png'; this.onerror = null;"></div>
+                    </a>
+                </div>
+                <div id="navbar" class="navbar-collapse collapse">
+                    <ul class="nav navbar-nav">
+                            <li class="active">
+        <a name="Packages" aria-current="page" href="https://www.nuget.org/packages" title="" class="link-to-add-local-search-filters">
+            <span>Packages</span>
+        </a>
+    </li>
+
+                            <li class="">
+        <a name="Upload" href="https://www.nuget.org/packages/manage/upload" title="" class="">
+            <span>Upload</span>
+        </a>
+    </li>
+
+    <li class="">
+        <a name="Statistics" href="https://www.nuget.org/stats" title="" class="">
+            <span>Statistics</span>
+        </a>
+    </li>
+                                                    <li class="">
+        <a name="Documentation" href="https://docs.microsoft.com/nuget/" title="" class="">
+            <span>Documentation</span>
+        </a>
+    </li>
+
+                            <li class="">
+        <a name="Downloads" href="https://www.nuget.org/downloads" title="" class="">
+            <span>Downloads</span>
+        </a>
+    </li>
+
+                            <li class="">
+        <a name="Blog" href="https://blog.nuget.org/" title="" class="">
+            <span>Blog</span>
+        </a>
+    </li>
+
+                    </ul>
+                        <ul class="nav navbar-nav navbar-right">
+    <li class="">
+        <a name="Sign in" href="https://www.nuget.org/users/account/LogOn?returnUrl=%2Fpackages%2FMaterialDesignThemes%2F" title="Sign in to an existing NuGet.org account" class="">
+            <span>Sign in</span>
+        </a>
+    </li>
+                        </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div id="search-bar-header" class="container search-container">
+            <div class="row">
+                <form aria-label="Package search bar" class="col-sm-12" id="form-to-add-local-search-filters" action="https://www.nuget.org/packages" method="get">
+                    <div class="input-group">
+    <input name="q" type="text" class="form-control input-brand" id="search" aria-label="Enter packages to search" placeholder="Search for packages..." autocomplete="off" value="">
+    <span class="input-group-btn">
+        <button class="btn btn-brand btn-search" type="submit" title="Search for packages" aria-label="Search">
+            <span class="ms-Icon ms-Icon--Search" aria-hidden="true"></span>
+        </button>
+    </span>
+</div>
+                    <div id="autocomplete-results-container" class="text-left" tabindex="0"></div>
+
+<script type="text/html" id="autocomplete-results-row">
+    <!-- ko if: $data -->
+    <!-- ko if: $data.PackageRegistration -->
+    <div class="col-sm-4 autocomplete-row-id autocomplete-row-data">
+        <span data-bind="attr: { id: 'autocomplete-result-id-' + $data.PackageRegistration.Id, title: $data.PackageRegistration.Id }, text: $data.PackageRegistration.Id"></span>
+    </div>
+    <div class="col-sm-4 autocomplete-row-downloadcount text-right autocomplete-row-data">
+        <span data-bind="text: $data.DownloadCount + ' downloads'"></span>
+    </div>
+    <div class="col-sm-4 autocomplete-row-owners text-left autocomplete-row-data">
+        <span data-bind="text: $data.OwnersString + ' '"></span>
+    </div>
+    <!-- /ko -->
+    <!-- ko ifnot: $data.PackageRegistration -->
+    <div class="col-sm-12 autocomplete-row-id autocomplete-row-data">
+        <span data-bind="attr: { id: 'autocomplete-result-id-' + $data, title: $data  }, text: $data"></span>
+    </div>
+    <!-- /ko -->
+    <!-- /ko -->
+</script>
+
+<script type="text/html" id="autocomplete-results-template">
+    <!-- ko if: $data.data.length > 0 -->
+    <div data-bind="foreach: $data.data" id="autocomplete-results-list">
+        <a data-bind="attr: { id: 'autocomplete-result-row-' + $data, href: '/packages/' + $data, title: $data }" tabindex="-1">
+            <div data-bind="attr:{ id: 'autocomplete-container-' + $data }" class="autocomplete-results-row">
+            </div>
+        </a>
+    </div>
+    <!-- /ko -->
+</script>
+
+                </form>
+            </div>
+        </div>
+</nav>
+
+
+
+
+
+
+    <div id="skippedToContent">
+    ﻿
+
+
+
+
+
+
+
+
+
+
+<section role="main" class="container main-container page-package-details">
+    <div class="row">
+        <div class="col-sm-9 package-details-main">
+            <div class="package-header">
+                    <div class="package-title">
+                        <h1>
+                            <span class="pull-left">
+                                <img class="package-icon img-responsive" aria-hidden="true" alt="" src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/icon" onerror="this.src='https://nuget.org/Content/gallery/img/default-package-icon-256x256.png'; this.onerror = null;">
+                            </span>
+                            <span class="title">
+                                MaterialDesignThemes
+                            </span>
+                            <span class="version-title">
+                                5.4.0
+                            </span>
+                        </h1>
+
+                    </div>
+
+
+
+
+
+
+<div class="framework framework-badges">
+    <a href="https://www.nuget.org/packages/MaterialDesignThemes#supportedframeworks-body-tab">
+        <span class="framework-badge-asset" data-original-title="" title="">
+            .NET 8.0
+        </span>
+        <span class="tooltip-block">
+            <span class="tooltip-wrapper popover right" role="tooltip">
+                <span class="arrow"></span>
+                <span class="popover-content">
+                    This package targets .NET 8.0. The package is compatible with this framework or higher.
+                </span>
+            </span>
+        </span>
+    </a>
+                <a href="https://www.nuget.org/packages/MaterialDesignThemes#supportedframeworks-body-tab">
+        <span class="framework-badge-asset" data-original-title="" title="">
+            .NET Framework 4.6.2
+        </span>
+        <span class="tooltip-block">
+            <span class="tooltip-wrapper popover right" role="tooltip">
+                <span class="arrow"></span>
+                <span class="popover-content">
+                    This package targets .NET Framework 4.6.2. The package is compatible with this framework or higher.
+                </span>
+            </span>
+        </span>
+    </a>
+</div>
+
+
+
+
+    <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+                                There is a newer prerelease version of this package available.
+                                <br> See the version list below for details.
+                            
+
+    </div>
+
+
+
+
+
+                    <div class="install-tabs">
+                        <ul class="nav nav-tabs" role="tablist">
+
+    <li role="presentation" class="active">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#dotnet-cli" id="dotnet-cli-tab" class="package-manager-tab" aria-selected="true" tabindex="0" aria-controls="dotnet-cli" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for .NET CLI">
+            .NET CLI
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#package-manager" id="package-manager-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="package-manager" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for Package Manager Console">
+            PMC
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#package-reference" id="package-reference-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="package-reference" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for PackageReference">
+            PackageReference
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#package-version" id="package-version-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="package-version" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for Central Package Management">
+            CPM
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#paket-cli" id="paket-cli-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="paket-cli" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for Paket CLI">
+            Paket CLI
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#script-interactive" id="script-interactive-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="script-interactive" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for Script &amp; Interactive">
+            Script &amp; Interactive
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#dotnet-run-file" id="dotnet-run-file-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="dotnet-run-file" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for File-Based Apps">
+            File-Based Apps
+        </a>
+    </li>
+    <li role="presentation" class="">
+        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#cake" id="cake-tab" class="package-manager-tab" aria-selected="false" tabindex="-1" aria-controls="cake" role="tab" data-toggle="tab" title="Switch to tab panel which contains package installation command for Cake">
+            Cake
+        </a>
+    </li>
+                        </ul>
+                        <div class="tab-content">
+
+    <div role="tabpanel" class="tab-pane active" id="dotnet-cli">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="dotnet-cli-0001-text"><span class="install-command-row">dotnet add package MaterialDesignThemes --version 5.4.0</span>
+                    <div class="copy-button">
+<button id="dotnet-cli-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the .NET CLI command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            </div>
+    <div role="tabpanel" class="tab-pane " id="package-manager">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="package-manager-0001-text"><span class="install-command-row">NuGet\Install-Package MaterialDesignThemes -Version 5.4.0</span>
+                    <div class="copy-button">
+<button id="package-manager-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the PMC command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+This command is intended to be used within the Package Manager Console in Visual Studio, as it uses the NuGet module's version of <a href="https://docs.microsoft.com/nuget/reference/ps-reference/ps-ref-install-package">Install-Package</a>.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="package-reference">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="package-reference-0001-text"><span class="install-command-row">&lt;PackageReference Include="MaterialDesignThemes" Version="5.4.0" /&gt;</span>
+                    <div class="copy-button">
+<button id="package-reference-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the PackageReference XML node" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+For projects that support <a href="https://docs.microsoft.com/nuget/consume-packages/package-references-in-project-files">PackageReference</a>, copy this XML node into the project file to reference the package.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="package-version">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="package-version-0001-text"><span class="install-command-row">&lt;PackageVersion Include="MaterialDesignThemes" Version="5.4.0" /&gt;</span>
+                    <div class="copy-button">
+<span class="package-manager-command-header">
+                            Directory.Packages.props
+                        </span>
+<button id="package-version-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the PackageVersion XML node" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="package-version-0002-text"><span class="install-command-row">&lt;PackageReference Include="MaterialDesignThemes" /&gt;</span>
+                    <div class="copy-button">
+<span class="package-manager-command-header">
+                            Project file
+                        </span>
+<button id="package-version-0002-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the PackageVersion XML node" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+For projects that support <a href="https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management">Central Package Management (CPM)</a>, copy this XML node into the solution Directory.Packages.props file to version the package.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="paket-cli">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="paket-cli-0001-text"><span class="install-command-row">paket add MaterialDesignThemes --version 5.4.0</span>
+                    <div class="copy-button">
+<button id="paket-cli-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the Paket CLI command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-warning" role="alert" aria-live="assertive">
+        <i class="ms-Icon ms-Icon--Warning" aria-hidden="true"></i>
+        
+<b display="none" aria-label="warning" role="alert"></b> The NuGet Team does not provide support for this client. Please contact its <a href="https://fsprojects.github.io/Paket/contact.html" aria-label="Contact the maintainers of the Paket CLI client">maintainers</a> for support.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="script-interactive">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="script-interactive-0001-text"><span class="install-command-row">#r "nuget: MaterialDesignThemes, 5.4.0"</span>
+                    <div class="copy-button">
+<button id="script-interactive-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the Script &amp; Interactive command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+#r directive can be used in F# Interactive and Polyglot Notebooks. Copy this into the interactive tool or source code of the script to reference the package.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="dotnet-run-file">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="dotnet-run-file-0001-text"><span class="install-command-row">#:package MaterialDesignThemes@5.4.0</span>
+                    <div class="copy-button">
+<button id="dotnet-run-file-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the File-Based Apps command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-info">
+        <i class="ms-Icon ms-Icon--Info" aria-hidden="true"></i>
+        
+#:package directive can be used in C# file-based apps starting in .NET 10 preview 4. Copy this into a .cs file before any lines of code to reference the package.
+                    
+    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane " id="cake">
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="cake-0001-text"><span class="install-command-row">#addin nuget:?package=MaterialDesignThemes&amp;version=5.4.0</span>
+                    <div class="copy-button">
+<span class="package-manager-command-header">
+                            Install as a Cake Addin
+                        </span>
+<button id="cake-0001-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the Cake command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="install-script-row">
+                
+                <pre class="install-script" id="cake-0002-text"><span class="install-command-row">#tool nuget:?package=MaterialDesignThemes&amp;version=5.4.0</span>
+                    <div class="copy-button">
+<span class="package-manager-command-header">
+                            Install as a Cake Tool
+                        </span>
+<button id="cake-0002-button" class="btn btn-brand-icon" type="button" data-toggle="popover" data-placement="bottom" data-content="Copied." aria-label="Copy the Cake command" role="button" data-original-title="" title="">
+                            <span class="ms-Icon ms-Icon--Copy" aria-hidden="true"></span>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </pre>
+            </div>
+            <div class="icon-text alert alert-brand-warning" role="alert" aria-live="assertive">
+        <i class="ms-Icon ms-Icon--Warning" aria-hidden="true"></i>
+        
+<b display="none" aria-label="warning" role="alert"></b> The NuGet Team does not provide support for this client. Please contact its <a href="https://cakebuild.net/support/nuget" aria-label="Contact the maintainers of the Cake client">maintainers</a> for support.
+                    
+    </div>
+    </div>
+                        </div>
+                    </div>
+            </div>
+
+            <div class="body-tabs">
+                <ul class="nav nav-tabs" role="tablist">
+
+                        <li role="presentation" class="active" id="show-readme-container">
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/#readme-body-tab" role="tab" data-toggle="tab" data-target="#readme-tab" id="readme-body-tab" class="body-tab" aria-controls="readme-tab" aria-selected="true" tabindex="0">
+                                    <i class="ms-Icon ms-Icon--Dictionary" aria-hidden="true"></i>
+                                README
+                            </a>
+                        </li>
+                        <li role="presentation" id="show-supportedframeworks-container">
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/#supportedframeworks-body-tab" role="tab" data-toggle="tab" data-target="#supportedframeworks-tab" id="supportedframeworks-body-tab" class="body-tab" aria-controls="supportedframeworks-tab" aria-selected="false" tabindex="-1">
+                                <i class="ms-Icon ms-Icon--Package" aria-hidden="true"></i>
+                                Frameworks
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/#dependencies-body-tab" role="tab" data-toggle="tab" data-target="#dependencies-tab" id="dependencies-body-tab" class="body-tab" aria-controls="dependencies-tab" aria-selected="false" tabindex="-1">
+                                <i class="ms-Icon ms-Icon--Packages" aria-hidden="true"></i>
+                                Dependencies
+                            </a>
+                        </li>
+
+                        <li role="presentation">
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/#usedby-body-tab" role="tab" data-toggle="tab" data-target="#usedby-tab" id="usedby-body-tab" class="body-tab" aria-controls="usedby-tab" aria-selected="false" tabindex="-1">
+                                <i class="ms-Icon ms-Icon--BranchFork2" aria-hidden="true"></i>
+                                Used By
+                            </a>
+                        </li>
+
+
+                    <li role="presentation">
+                        <a href="https://www.nuget.org/packages/MaterialDesignThemes/#versions-body-tab" role="tab" data-toggle="tab" data-target="#versions-tab" id="versions-body-tab" class="body-tab" aria-controls="versions-tab" aria-selected="false" tabindex="-1">
+                            <i class="ms-Icon ms-Icon--Stopwatch" aria-hidden="true"></i>
+                            Versions
+                        </a>
+                    </li>
+
+                        <li role="presentation">
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/#releasenotes-body-tab" role="tab" data-toggle="tab" data-target="#releasenotes-tab" id="releasenotes-body-tab" class="body-tab" aria-controls="releasenotes-tab" aria-selected="false" tabindex="-1">
+                                <i class="ms-Icon ms-Icon--ReadingMode" aria-hidden="true"></i>
+                                Release Notes
+                            </a>
+                        </li>
+                </ul>
+            </div>
+
+            <div class="tab-content body-tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="readme-tab" aria-label="Readme tab content">
+                            <div class="readme-common">
+                                <div id="readme-container">
+
+
+                                    <h2 id="material-design-in-xaml-toolkit-logo-of-material-design-in-xaml">Material Design In XAML Toolkit <img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Logo of Material Design in XAML"></h2>
+<p><a href="https://www.nuget.org/packages/MaterialDesignThemes/" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/MaterialDesignThemes.svg" class="img-fluid" alt="NuGet-Themes"></a>
+<a href="https://www.nuget.org/packages/MaterialDesignColors/" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/MaterialDesignColors.svg" class="img-fluid" alt="NuGet-Colors"></a></p>
+<p><a href="https://www.nuget.org/packages/MaterialDesignThemes/" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/MaterialDesignThemes(1).svg" class="img-fluid" alt="NuGet-Themes-CI"></a>
+<a href="https://www.nuget.org/packages/MaterialDesignColors/" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/MaterialDesignColors(1).svg" class="img-fluid" alt="NuGet-Colors-CI"></a></p>
+<p><a href="https://www.nuget.org/packages/MaterialDesignThemes/#backers" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/badge.svg" class="img-fluid" alt="Backers on Open Collective"></a>
+<a href="https://www.nuget.org/packages/MaterialDesignThemes/#sponsors" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/badge(1).svg" class="img-fluid" alt="Sponsors on Open Collective"></a>
+<a href="https://discord.keboo.dev/" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/chat-grey" class="img-fluid" alt="Chat"></a>
+<a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/issues" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/MaterialDesignInXamlToolkit.svg" class="img-fluid" alt="Issues"></a></p>
+<p>Comprehensive and easy to use Material Design theme and control library for the Windows desktop (WPF).</p>
+<ul>
+<li>Material Design styles for all major WPF Framework controls</li>
+<li>Additional controls to support the theme, including Multi Action Button, Cards, Dialogs, Clock</li>
+<li>Easy configuration of palette (at design <em>and</em> runtime), according to <a href="https://material.io/design/" rel="noopener noreferrer nofollow">Google's guidelines</a></li>
+<li>Full <a href="https://materialdesignicons.com/" rel="noopener noreferrer nofollow">Material Design Icons</a> icon pack</li>
+<li>Easy transition effects</li>
+<li>Compatible with <a href="https://github.com/ButchersBoy/Dragablz" rel="noopener noreferrer nofollow">Dragablz</a>, <a href="https://github.com/MahApps/MahApps.Metro" rel="noopener noreferrer nofollow">MahApps</a></li>
+<li>Demo applications included in the source project</li>
+</ul>
+<p><a href="https://www.nuget.org/packages/MaterialDesignThemes/#screenshots" rel="noopener noreferrer nofollow">See screenshots</a></p>
+<p>&lt;details&gt;
+&lt;summary&gt;Table of contents&lt;/summary&gt;</p>
+<ul>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#getting-started" rel="noopener noreferrer nofollow">Getting started</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#building-the-source" rel="noopener noreferrer nofollow">Building the source</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#screenshots" rel="noopener noreferrer nofollow">Screenshots</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#more-examples" rel="noopener noreferrer nofollow">More examples</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#faq" rel="noopener noreferrer nofollow">FAQ</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#contributing" rel="noopener noreferrer nofollow">Contributing</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#mentions" rel="noopener noreferrer nofollow">Mentions</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#backers" rel="noopener noreferrer nofollow">Backers</a></li>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/#sponsors" rel="noopener noreferrer nofollow">Sponsors</a></li>
+</ul>
+<p>&lt;/details&gt;</p>
+<hr>
+<h3 id="getting-started">Getting started</h3>
+<div class="markdown-alert markdown-alert-note alert alert-primary">
+<p class="mb-0">See the <a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/wiki/Getting-Started" rel="noopener noreferrer nofollow">full starting guide</a> for more in-depth information.</p>
+</div>
+<p>This quick guide assumes you have already created a WPF project and are using Microsoft Visual Studio 2022.</p>
+<ul>
+<li>Install the toolkit through the visual NuGet package manager in Visual Studio or use the following command:</li>
+</ul>
+<pre><code class="hljs language-powershell"><span class="hljs-built_in">Install-Package</span> MaterialDesignThemes
+</code></pre>
+<ul>
+<li>Alter your <code>App.xaml</code></li>
+</ul>
+<pre><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Application</span> 
+  <span class="hljs-attr">x:Class</span>=<span class="hljs-string">"Example.App"</span>
+  <span class="hljs-attr">xmlns</span>=<span class="hljs-string">"http://schemas.microsoft.com/winfx/2006/xaml/presentation"</span>
+  <span class="hljs-attr">xmlns:x</span>=<span class="hljs-string">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+  <span class="hljs-attr">xmlns:materialDesign</span>=<span class="hljs-string">"http://materialdesigninxaml.net/winfx/xaml/themes"</span>
+  <span class="hljs-attr">StartupUri</span>=<span class="hljs-string">"MainWindow.xaml"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Application.Resources</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary.MergedDictionaries</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">materialDesign:BundledTheme</span> <span class="hljs-attr">BaseTheme</span>=<span class="hljs-string">"Light"</span> <span class="hljs-attr">PrimaryColor</span>=<span class="hljs-string">"DeepPurple"</span> <span class="hljs-attr">SecondaryColor</span>=<span class="hljs-string">"Lime"</span> /&gt;</span>
+
+                <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary</span> <span class="hljs-attr">Source</span>=<span class="hljs-string">"pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml"</span> /&gt;</span> 
+            <span class="hljs-tag">&lt;/<span class="hljs-name">ResourceDictionary.MergedDictionaries</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Application.Resources</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Application</span>&gt;</span>
+</code></pre>
+<ul>
+<li><p>If you want to target Material Design 3, alter the <code>ResourceDictionary</code> line in the snippet above to use <code>MaterialDesign3.Defaults.xaml</code>.</p>
+</li>
+<li><p>Alter your <code>MainWindow.xaml</code></p>
+</li>
+</ul>
+<pre><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Window</span> [<span class="hljs-attr">...</span>]
+  <span class="hljs-attr">Style</span>=<span class="hljs-string">"{StaticResource MaterialDesignWindow}"</span>
+  [<span class="hljs-attr">...</span>] &gt;</span>
+</code></pre>
+<h4 id="xml-namespaces">XML Namespaces</h4>
+<p>The toolkit exposes two XML namespaces for use in XAML:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Prefix</th>
+<th>URI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>materialDesign</code></td>
+<td><code>http://materialdesigninxaml.net/winfx/xaml/themes</code></td>
+<td>Primary namespace for all public Material Design types, controls, and converters.</td>
+</tr>
+<tr>
+<td><code>materialDesignInternal</code></td>
+<td><code>http://materialdesigninxaml.net/winfx/xaml/themes-internal</code></td>
+<td>Namespace for types in internal sub-namespaces (<code>MaterialDesignThemes.Wpf.Internal</code>, <code>MaterialDesignThemes.Wpf.Converters.Internal</code>, <code>MaterialDesignThemes.Wpf.Behaviors.Internal</code>).</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-alert markdown-alert-warning alert alert-warning">
+<p class="mb-0">Types exposed via the <code>materialDesignInternal</code> namespace are considered <strong>internal implementation details</strong> and are <strong>not guaranteed to maintain backwards-compatibility between versions</strong>. Use them at your own risk.</p>
+</div>
+<p>To use the internal namespace in XAML:</p>
+<pre><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Window</span> <span class="hljs-attr">...</span>
+  <span class="hljs-attr">xmlns:materialDesignInternal</span>=<span class="hljs-string">"http://materialdesigninxaml.net/winfx/xaml/themes-internal"</span>&gt;</span>
+</code></pre>
+<h3 id="building-the-source">Building the source</h3>
+<p>To build the project, following is required:</p>
+<ul>
+<li>Microsoft Visual Studio 2022</li>
+<li>.NET desktop development workload</li>
+</ul>
+<p>This repository also contains 3 different demo applications:</p>
+<ul>
+<li><code>MaterialDesignDemo</code> - Reference WPF app with Material Design 2 styling, this contains all controls and is a recommended tool when developing apps with this library</li>
+<li><code>MaterialDesign3Demo</code> - Reference WPF app with Material Design 3 styling, under development</li>
+<li><code>MahAppsDragablzDemo</code> - Demo app for combining with Dragablz and MahApps</li>
+</ul>
+<h3 id="screenshots">Screenshots</h3>
+<p>&lt;details&gt;
+&lt;summary&gt;Material Design 3 demo app screenshots&lt;/summary&gt;</p>
+<p><img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Buttons">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Cards">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Chips">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Colortool">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Colorzones">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Comboboxes">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Datagrids">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Dialogs">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Drawer">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Elevation">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Expander">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Fields">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Fieldslineup">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Groupboxes">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Home">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Iconpack">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Lists">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Menustoolbars">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Navigationbar">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Navigationrail">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Pallete">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Pickers">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Progressindicators">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Ratingbar">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Slider">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Snackbar">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Toggles">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Tooltips">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Transitions">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Trees">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Typography"></p>
+<p>&lt;/details&gt;</p>
+<p>&lt;details&gt;</p>
+<p>&lt;summary&gt;Material Design 2 demo app screenshots&lt;/summary&gt;</p>
+<div class="markdown-alert markdown-alert-warning alert alert-warning">
+<p class="mb-0">The screenshots below are taken from the Material Design 2 demo app.
+Material Design 3 is the latest version, so the UI shown here may differ from the latest design.</p>
+</div>
+<p><img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Screenshot of WPF Material Design 2 demo application home page">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Buttons">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Toggles">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Fields">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="ComboBoxes">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Palette">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Color Tools">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Pickers">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Icons">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Cards">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Menus and Toolbars">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Progress Bars">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Dialogs">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Lists">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Tree View">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Sliders">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Chips">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Typography">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Group Box">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Snackbars">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Elevation">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Colorzones">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Datagrids">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Drawer">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Expander">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Fieldslineup">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Navigationrail">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="NumericUpDown">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Ratingbar">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Tabs">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Tooltips">
+<img src="https://www.nuget.org/packages/MaterialDesignThemes/" class="img-fluid" alt="Transitions">
+&lt;/details&gt;</p>
+<h3 id="more-examples">More examples</h3>
+<ul>
+<li><a href="https://github.com/Keboo/MaterialDesignInXaml.Examples" rel="noopener noreferrer nofollow">Keboo/MaterialDesign.Examples</a></li>
+<li><a href="https://github.com/MaterialDesignInXAML/MotionList" rel="noopener noreferrer nofollow">Motion List</a></li>
+</ul>
+<h3 id="faq">FAQ</h3>
+<ul>
+<li><a href="https://www.nuget.org/packages/MaterialDesignThemes/" rel="noopener noreferrer nofollow">How to increase rendering performance?</a></li>
+</ul>
+<h3 id="contributing">Contributing</h3>
+<p>Before contributing code read the <a href="https://www.nuget.org/packages/MaterialDesignThemes/" rel="noopener noreferrer nofollow">Contribution Guidelines</a></p>
+<ul>
+<li>GitHub issues are for bugs and feature requests.</li>
+<li>For questions, help and chat in general, please use the <a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/discussions" rel="noopener noreferrer nofollow">GitHub discussion tab</a> or the <a href="https://discord.keboo.dev/" rel="noopener noreferrer nofollow">Discord server</a>.</li>
+<li>Stack Overflow tag: <a href="http://stackoverflow.com/questions/tagged/material-design-in-xaml" rel="noopener noreferrer nofollow"><code>material-design-in-xaml</code></a></li>
+</ul>
+<p>Want to say thanks? 🙏🏻</p>
+<ul>
+<li>Hit the ⭐ star ⭐ button</li>
+<li>If you'd like to make a very much appreciated financial donation please visit &lt;a href='https://opencollective.com/materialdesigninxaml'&gt;open collective&lt;/a&gt;</li>
+</ul>
+<p>This project exists thanks to all the people who contribute.</p>
+<p>&lt;a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/graphs/contributors"&gt;
+&lt;img src="https://contrib.rocks/image?repo=MaterialDesignInXAML/MaterialDesignInXamlToolkit" /&gt;
+&lt;/a&gt;</p>
+<h3 id="mentions">Mentions</h3>
+<ul>
+<li><strong><a href="https://github.com/ButchersBoy" rel="noopener noreferrer nofollow">James Willock</a>
+<a href="https://twitter.com/James_Willock" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/twitter-@james__willock-55acee.svg" class="img-fluid" alt="Twitter"></a></strong> - Founder of the project</li>
+<li><strong><a href="https://github.com/Keboo" rel="noopener noreferrer nofollow">Kevin Bost</a>
+<a href="https://twitter.com/kitokeboo" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/twitter-@kitokeboo-55acee.svg" class="img-fluid" alt="Twitter"></a></strong> - Maintainer of the repository</li>
+<li><a href="https://github.com/snalty" rel="noopener noreferrer nofollow">Snalty</a>
+<a href="https://twitter.com/snalty" rel="noopener noreferrer nofollow"><img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/twitter-@snalty-55acee.svg" class="img-fluid" alt="Twitter"></a> - Designer of the logo</li>
+<li>Icon pack sourced from <a href="https://materialdesignicons.com/" rel="noopener noreferrer nofollow">Material Design Icons</a></li>
+<li><a href="https://github.com/ControlzEx/ControlzEx" rel="noopener noreferrer nofollow">ControlzEx</a> - Library used in MaterialDesignInXAML</li>
+<li><a href="https://github.com/IgnaceMaes" rel="noopener noreferrer nofollow">Ignace Maes</a> - Whose <a href="https://github.com/IgnaceMaes/MaterialSkin" rel="noopener noreferrer nofollow">Material Skin</a> project inspired the original material design theme for <a href="https://github.com/ButchersBoy/Dragablz" rel="noopener noreferrer nofollow">Dragablz</a>, which in turn led James Willock start this project</li>
+<li><a href="https://github.com/spiegelp/MaterialDesignExtensions" rel="noopener noreferrer nofollow">Material Design Extensions</a> - A community repository based on this library that provides additional controls and features.</li>
+<li><strong><a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/graphs/contributors" rel="noopener noreferrer nofollow">Contributors</a></strong> - A big thank you to all the contributors of the project!</li>
+</ul>
+<h3 id="backers">Backers</h3>
+<p>Thank you to all our backers! 🙏 <a href="https://opencollective.com/materialdesigninxaml#backer" rel="noopener noreferrer nofollow">Become a backer.</a></p>
+<p>&lt;a href="https://opencollective.com/materialdesigninxaml#backers" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/backers.svg?width=890"&gt;&lt;/a&gt;</p>
+<h3 id="sponsors">Sponsors</h3>
+<p>Support this project by becoming a sponsor. Your logo will show up here with a link to your website. <a href="https://opencollective.com/materialdesigninxaml#sponsor" rel="noopener noreferrer nofollow">Become a sponsor.</a></p>
+<p>&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/0/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/0/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/1/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/1/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/2/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/2/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/3/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/3/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/4/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/4/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/5/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/5/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/6/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/6/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/7/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/7/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/8/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/8/avatar.svg"&gt;&lt;/a&gt;
+&lt;a href="https://opencollective.com/materialdesigninxaml/sponsor/9/website" target="_blank"&gt;&lt;img src="https://opencollective.com/materialdesigninxaml/sponsor/9/avatar.svg"&gt;&lt;/a&gt;</p>
+                                </div>
+                            </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane " id="supportedframeworks-tab" aria-label="Supported frameworks tab content">
+<table class="framework framework-table" aria-label="Supported frameworks">
+    <thead>
+        <tr>
+            <th scope="col" class="framework-table-title"><b>Product</b></th>
+            <th scope="col" class="framework-table-title">
+                <b aria-hidden="true">Versions</b>
+                <span class="sr-only">Compatible and additional computed target framework versions.</span>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+                <tr>
+                    <td class="framework-table-product">
+                        .NET
+                    </td>
+
+                    <td class="framework-table-frameworks">
+                                <span aria-hidden="true" class="framework-badge-asset framework-table-margin" data-original-title="" title="">net8.0-windows7.0</span>
+                                <span class="sr-only">net8.0-windows7.0 is compatible.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net9.0-windows</span>
+                                <span class="sr-only">net9.0-windows was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net10.0-windows</span>
+                                <span class="sr-only">net10.0-windows was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-asset framework-table-margin" data-original-title="" title="">net10.0-windows7.0</span>
+                                <span class="sr-only">net10.0-windows7.0 is compatible.&nbsp;</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="framework-table-product">
+                        .NET Framework
+                    </td>
+
+                    <td class="framework-table-frameworks">
+                                <span aria-hidden="true" class="framework-badge-asset framework-table-margin" data-original-title="" title="">net462</span>
+                                <span class="sr-only">net462 is compatible.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net463</span>
+                                <span class="sr-only">net463 was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net47</span>
+                                <span class="sr-only">net47 was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net471</span>
+                                <span class="sr-only">net471 was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net472</span>
+                                <span class="sr-only">net472 was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net48</span>
+                                <span class="sr-only">net48 was computed.&nbsp;</span>
+                                <span aria-hidden="true" class="framework-badge-computed framework-table-margin">net481</span>
+                                <span class="sr-only">net481 was computed.&nbsp;</span>
+                    </td>
+                </tr>
+    </tbody>
+</table>
+<div>
+    <div>
+        <i class="frameworktableinfo-computed-icon framework-badge-computed"></i>
+        <span class="frameworktableinfo-text">Compatible target framework(s)</span>
+    </div>
+    <div>
+        <i class="frameworktableinfo-asset-icon"></i>
+        <span class="frameworktableinfo-text">Included target framework(s) (in package)</span>
+    </div>
+    <span class="frameworktableinfo-text"><i>Learn more about <a href="https://learn.microsoft.com/dotnet/standard/frameworks" aria-label="Learn more about Target Frameworks">Target Frameworks</a> and <a href="https://learn.microsoft.com/dotnet/standard/net-standard" aria-label="Learn more about .NET Standard">.NET Standard</a>.</i></span>
+</div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane " id="dependencies-tab" aria-label="Dependencies tab content">
+                                    <ul class="list-unstyled dependency-groups" id="dependency-groups">
+                                            <li>
+                                                    <h4><span>.NETFramework 4.6.2</span></h4>
+                                                <ul class="list-unstyled dependency-group">
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/MaterialDesignColors/">MaterialDesignColors</a>
+                                                                <span>(&gt;= 5.4.0)</span>
+                                                        </li>
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/Microsoft.Xaml.Behaviors.Wpf/">Microsoft.Xaml.Behaviors.Wpf</a>
+                                                                <span>(&gt;= 1.1.142)</span>
+                                                        </li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                    <h4><span>net10.0-windows7.0</span></h4>
+                                                <ul class="list-unstyled dependency-group">
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/MaterialDesignColors/">MaterialDesignColors</a>
+                                                                <span>(&gt;= 5.4.0)</span>
+                                                        </li>
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/Microsoft.Xaml.Behaviors.Wpf/">Microsoft.Xaml.Behaviors.Wpf</a>
+                                                                <span>(&gt;= 1.1.142)</span>
+                                                        </li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                    <h4><span>net8.0-windows7.0</span></h4>
+                                                <ul class="list-unstyled dependency-group">
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/MaterialDesignColors/">MaterialDesignColors</a>
+                                                                <span>(&gt;= 5.4.0)</span>
+                                                        </li>
+                                                        <li>
+                                                                <a href="https://www.nuget.org/packages/Microsoft.Xaml.Behaviors.Wpf/">Microsoft.Xaml.Behaviors.Wpf</a>
+                                                                <span>(&gt;= 1.1.142)</span>
+                                                        </li>
+                                                </ul>
+                                            </li>
+                                    </ul>
+                    </div>
+                <div role="tabpanel" class="tab-pane " id="usedby-tab" aria-label="Used by tab content">
+                        <div class="used-by" id="used-by">
+                                    <h3>
+                                        <strong>NuGet packages </strong> (164)
+                                    </h3>
+                                    <p>
+                                        Showing the top 5 NuGet packages that depend on MaterialDesignThemes:
+                                    </p>
+                                    <table class="table borderless" aria-label="Packages that depend on MaterialDesignThemes">
+                                        <thead>
+                                            <tr>
+                                                <th class="used-by-adjust-table-head" scope="col" role="columnheader">Package</th>
+                                                <th class="used-by-adjust-table-head" scope="col" role="columnheader">Downloads</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="no-border">
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a class="text-left ngp-link" href="https://www.nuget.org/packages/MaterialDesignThemes.MahApps/">
+                                                            MaterialDesignThemes.MahApps
+                                                        </a>
+                                                        <p class="used-by-desc">ResourceDictionary instances containing Material Design templates and styles for WPF controls in the MahApps library.</p>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--Download used-by-download-icon" aria-hidden="true"></i> <label class="used-by-count">1.5M</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a class="text-left ngp-link" href="https://www.nuget.org/packages/MaterialDesignExtensions/">
+                                                            MaterialDesignExtensions
+                                                        </a>
+                                                        <p class="used-by-desc">Material Design Extensions is based on Material Design in XAML Toolkit to provide additional controls and features for WPF apps. The controls might not be specified in the Material Design specification or would crash the scope of Material Design in XAML Toolkit.</p>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--Download used-by-download-icon" aria-hidden="true"></i> <label class="used-by-count">459.6K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a class="text-left ngp-link" href="https://www.nuget.org/packages/Sv.Wpf.Core/">
+                                                            Sv.Wpf.Core
+                                                        </a>
+                                                        <p class="used-by-desc">Sv.Wpf.Core</p>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--Download used-by-download-icon" aria-hidden="true"></i> <label class="used-by-count">129.7K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a class="text-left ngp-link" href="https://www.nuget.org/packages/MepApps.MepControls/">
+                                                            MepApps.MepControls
+                                                        </a>
+                                                        <p class="used-by-desc">Mep Apps Inc. Base Code Module</p>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--Download used-by-download-icon" aria-hidden="true"></i> <label class="used-by-count">123.4K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a class="text-left ngp-link" href="https://www.nuget.org/packages/SNSHelper/">
+                                                            SNSHelper
+                                                        </a>
+                                                        <p class="used-by-desc">Support functions for SNS, LightMapper, Live Electrochem, BioLED controller etc</p>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--Download used-by-download-icon" aria-hidden="true"></i> <label class="used-by-count">112.7K</label>
+                                                    </td>
+                                                </tr>
+                                        </tbody>
+                                    </table>
+
+                                    <h3>
+                                        <strong>GitHub repositories </strong> (135)
+                                    </h3>
+                                    <p>
+                                        Showing the top 20 popular GitHub repositories that depend on MaterialDesignThemes:
+                                    </p>
+                                    <table class="table borderless" aria-label="GitHub repositories that depend on MaterialDesignThemes">
+                                        <thead>
+                                            <tr>
+                                                <th class="used-by-adjust-table-head" scope="col" role="columnheader">Repository</th>
+                                                <th class="used-by-adjust-table-head" scope="col" role="columnheader">Stars</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="no-border">
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="0" class="text-left gh-link" href="https://github.com/2dust/v2rayN" target="_blank">
+                                                            2dust/v2rayN
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>A GUI client for Windows, Linux and macOS, support Xray and sing-box and others</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">123.1K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="1" class="text-left gh-link" href="https://github.com/TGSAN/CMWTAT_Digital_Edition" target="_blank">
+                                                            TGSAN/CMWTAT_Digital_Edition
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>CloudMoe Windows 10/11 Activation Toolkit get digital license, the best open source Win 10/11 activator in GitHub. GitHub 上最棒的开源 Win10/Win11 数字权利（数字许可证）激活工具！</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">19.9K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="2" class="text-left gh-link" href="https://github.com/cefsharp/CefSharp" target="_blank">
+                                                            cefsharp/CefSharp
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>.NET (WPF and Windows Forms) bindings for the Chromium Embedded Framework</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">10.3K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="3" class="text-left gh-link" href="https://github.com/MahApps/MahApps.Metro" target="_blank">
+                                                            MahApps/MahApps.Metro
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>A framework that allows developers to cobble together a better UI for their own WPF applications with minimal effort.</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">9.8K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="4" class="text-left gh-link" href="https://github.com/ramjke/Translumo" target="_blank">
+                                                            ramjke/Translumo
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>Advanced real-time screen translator for games, hardcoded subtitles in videos, static text and etc.</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">6.0K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="5" class="text-left gh-link" href="https://github.com/SpaceTimee/Sheas-Cealer" target="_blank">
+                                                            SpaceTimee/Sheas-Cealer
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>Just Ceal It (可用于无代理合法抵御网络监听和开展网络研究)</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">5.2K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="6" class="text-left gh-link" href="https://github.com/2dust/clashN" target="_blank">
+                                                            2dust/clashN
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>A clash client for Windows, support Mihomo</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">4.9K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="7" class="text-left gh-link" href="https://github.com/umlx5h/LLPlayer" target="_blank">
+                                                            umlx5h/LLPlayer
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>The media player for language learning, with dual subtitles, AI-generated subtitles, real-time translation, and more!</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">4.9K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="8" class="text-left gh-link" href="https://github.com/goatcorp/FFXIVQuickLauncher" target="_blank">
+                                                            goatcorp/FFXIVQuickLauncher
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>Custom launcher for FFXIV</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">3.2K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="9" class="text-left gh-link" href="https://github.com/RolandPheasant/TailBlazer" target="_blank">
+                                                            RolandPheasant/TailBlazer
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>A modern file tail utility based on Rx.Net which show cases reactive programming and Dynamic Data (see https://github.com/RolandPheasant/DynamicData)</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">2.3K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="10" class="text-left gh-link" href="https://github.com/BrianLima/UWPHook" target="_blank">
+                                                            BrianLima/UWPHook
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>🔗 Add your Windows Store or UWP games to Steam</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">2.1K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="11" class="text-left gh-link" href="https://github.com/Codeusa/SteamCleaner" target="_blank">
+                                                            Codeusa/SteamCleaner
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>:us: A PC utility for restoring disk space from various game clients like Origin, Steam, Uplay, Battle.net, GoG and Nexon :us:</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">2.0K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="12" class="text-left gh-link" href="https://github.com/libgenapps/LibgenDesktop" target="_blank">
+                                                            libgenapps/LibgenDesktop
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span></span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.9K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="13" class="text-left gh-link" href="https://github.com/Babyhamsta/Aimmy" target="_blank">
+                                                            Babyhamsta/Aimmy
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>Universal Second Eye for Gamers with Impairments (Universal AI Aim Aligner (AI Aimbot) - ONNX/YOLOv8 - C#)</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.7K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="14" class="text-left gh-link" href="https://github.com/Tlaster/YourAV" target="_blank">
+                                                            Tlaster/YourAV
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>宇宙级最轻量杀毒软件</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.6K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="15" class="text-left gh-link" href="https://github.com/Accelerider/Accelerider.Windows" target="_blank">
+                                                            Accelerider/Accelerider.Windows
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>A shell that runs Accelerider applications on the Windows platform.</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.5K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="16" class="text-left gh-link" href="https://github.com/dathlin/ClientServerProject" target="_blank">
+                                                            dathlin/ClientServerProject
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>一个C-S模版，该模版由三部分的程序组成，一个服务端运行的程序，一个客户端运行的程序，还有一个公共的组件，实现了基础的账户管理功能，版本控制，软件升级，公告管理，消息群发，共享文件上传下载，批量文件传送功能。具体的操作方法见演示就行。本项目的一个目标是：提供一个基础的中小型系统的C-S框架，客户端有三种模式，无缝集成访问，winform版本，wpf版本，asp.net mvc版本，方便企业进行中小型系统的二次开发和个人学习。同时网络组件方便的支持读写三菱和西门子PLC的数据，详细见Readme</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.5K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="17" class="text-left gh-link" href="https://github.com/CXWorld/CapFrameX" target="_blank">
+                                                            CXWorld/CapFrameX
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>Frametime capture and analysis tool</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.4K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="18" class="text-left gh-link" href="https://github.com/database64128/youtube-dl-wpf" target="_blank">
+                                                            database64128/youtube-dl-wpf
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>WPF GUI for youtube-dl and yt-dlp.</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.4K</label>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="used-by-desc-column">
+                                                        <a data-index-number="19" class="text-left gh-link" href="https://github.com/visualHFT/VisualHFT" target="_blank">
+                                                            visualHFT/VisualHFT
+                                                        </a>
+                                                        <div class="row used-by-desc">
+                                                            <span>VisualHFT Terminal: open-source observability and decision terminal for electronic trading desks. Live Level 2 order books, microstructure analytics, and quantitative execution monitoring.</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <i class="ms-Icon ms-Icon--FavoriteStarFill gh-star" aria-hidden="true"></i> <label class="used-by-count">1.2K</label>
+                                                    </td>
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                        </div>
+                </div>
+                <div role="tabpanel" class="tab-pane " id="versions-tab" aria-label="Versions tab content">
+                    <div class="version-history" id="version-history">
+                        <div class="version-filter-container">
+                            <div class="form-group">
+                                <label class="brand-checkbox">
+                                    <input type="checkbox" id="include-prerelease">
+                                    <span>Include prerelease</span>
+                                </label>
+                            </div>
+                                <div class="form-group">
+                                    <label class="brand-checkbox">
+                                        <input type="checkbox" id="include-vulnerable">
+                                        <span>Include vulnerable</span>
+                                    </label>
+                                </div>
+                                                            <div class="form-group">
+                                    <label class="brand-checkbox">
+                                        <input type="checkbox" id="include-deprecated">
+                                        <span>Include deprecated</span>
+                                    </label>
+                                </div>
+                        </div>
+
+                        <table aria-label="Version History of MaterialDesignThemes" class="table borderless" aria-live="polite">
+                            <thead>
+    <tr>
+        <th scope="col" role="columnheader">Version</th>
+        <th scope="col" role="columnheader">Downloads</th>
+        <th scope="col" role="columnheader">
+            Last Updated
+        </th>
+
+                            <th scope="col" role="columnheader" aria-hidden="true" abbr="Package Warnings"></th>
+    </tr>
+</thead>
+<tbody class="no-border">
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.1-ci1521" title="5.4.1-ci1521">
+                        5.4.1-ci1521
+                    </a>
+                </td>
+                <td>
+                    778
+                </td>
+                <td>
+                    <span data-datetime="2026-10-20T09:32:28.7000000" title="2026-10-20T09:32:28Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="bg-brand-info version-row" data-prerelease="false" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0" title="5.4.0">
+                        5.4.0
+                    </a>
+                </td>
+                <td>
+                    76&nbsp;268
+                </td>
+                <td>
+                    <span data-datetime="2026-10-20T03:17:33.1100000" title="2026-10-20T03:17:33Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1519" title="5.4.0-ci1519">
+                        5.4.0-ci1519
+                    </a>
+                </td>
+                <td>
+                    202
+                </td>
+                <td>
+                    <span data-datetime="2026-10-18T09:30:54.2070000" title="2026-10-18T09:30:54Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1517" title="5.4.0-ci1517">
+                        5.4.0-ci1517
+                    </a>
+                </td>
+                <td>
+                    169
+                </td>
+                <td>
+                    <span data-datetime="2026-10-16T09:37:12.6730000" title="2026-10-16T09:37:12Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1510" title="5.4.0-ci1510">
+                        5.4.0-ci1510
+                    </a>
+                </td>
+                <td>
+                    206
+                </td>
+                <td>
+                    <span data-datetime="2026-10-09T09:40:16.7030000" title="2026-10-09T09:40:16Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1508" title="5.4.0-ci1508">
+                        5.4.0-ci1508
+                    </a>
+                </td>
+                <td>
+                    220
+                </td>
+                <td>
+                    <span data-datetime="2026-10-07T09:36:14.1630000" title="2026-10-07T09:36:14Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1507" title="5.4.0-ci1507">
+                        5.4.0-ci1507
+                    </a>
+                </td>
+                <td>
+                    159
+                </td>
+                <td>
+                    <span data-datetime="2026-10-06T09:39:49.7800000" title="2026-10-06T09:39:49Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1506" title="5.4.0-ci1506">
+                        5.4.0-ci1506
+                    </a>
+                </td>
+                <td>
+                    147
+                </td>
+                <td>
+                    <span data-datetime="2026-10-05T09:49:18.2200000" title="2026-10-05T09:49:18Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1505" title="5.4.0-ci1505">
+                        5.4.0-ci1505
+                    </a>
+                </td>
+                <td>
+                    164
+                </td>
+                <td>
+                    <span data-datetime="2026-10-04T11:18:00.8100000" title="2026-10-04T11:18:00Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1504" title="5.4.0-ci1504">
+                        5.4.0-ci1504
+                    </a>
+                </td>
+                <td>
+                    153
+                </td>
+                <td>
+                    <span data-datetime="2026-10-03T09:32:56.5200000" title="2026-10-03T09:32:56Z">2 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1502" title="5.4.0-ci1502">
+                        5.4.0-ci1502
+                    </a>
+                </td>
+                <td>
+                    160
+                </td>
+                <td>
+                    <span data-datetime="2026-10-01T09:38:46.0900000" title="2026-10-01T09:38:46Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1501" title="5.4.0-ci1501">
+                        5.4.0-ci1501
+                    </a>
+                </td>
+                <td>
+                    149
+                </td>
+                <td>
+                    <span data-datetime="2026-09-30T09:36:38.5370000" title="2026-09-30T09:36:38Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1500" title="5.4.0-ci1500">
+                        5.4.0-ci1500
+                    </a>
+                </td>
+                <td>
+                    145
+                </td>
+                <td>
+                    <span data-datetime="2026-09-29T09:36:15.9970000" title="2026-09-29T09:36:15Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1499" title="5.4.0-ci1499">
+                        5.4.0-ci1499
+                    </a>
+                </td>
+                <td>
+                    156
+                </td>
+                <td>
+                    <span data-datetime="2026-09-28T09:45:55.1630000" title="2026-09-28T09:45:55Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1496" title="5.4.0-ci1496">
+                        5.4.0-ci1496
+                    </a>
+                </td>
+                <td>
+                    166
+                </td>
+                <td>
+                    <span data-datetime="2026-09-25T09:38:59.1830000" title="2026-09-25T09:38:59Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1492" title="5.4.0-ci1492">
+                        5.4.0-ci1492
+                    </a>
+                </td>
+                <td>
+                    206
+                </td>
+                <td>
+                    <span data-datetime="2026-09-21T09:44:08.7770000" title="2026-09-21T09:44:08Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1487" title="5.4.0-ci1487">
+                        5.4.0-ci1487
+                    </a>
+                </td>
+                <td>
+                    197
+                </td>
+                <td>
+                    <span data-datetime="2026-09-16T09:37:47.9870000" title="2026-09-16T09:37:47Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1482" title="5.4.0-ci1482">
+                        5.4.0-ci1482
+                    </a>
+                </td>
+                <td>
+                    273
+                </td>
+                <td>
+                    <span data-datetime="2026-09-11T09:38:19.4200000" title="2026-09-11T09:38:19Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0-ci1475" title="5.4.0-ci1475">
+                        5.4.0-ci1475
+                    </a>
+                </td>
+                <td>
+                    287
+                </td>
+                <td>
+                    <span data-datetime="2026-09-04T09:38:07.7170000" title="2026-09-04T09:38:07Z">3 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+            <tr class="version-row" data-prerelease="true" data-vulnerable="false" data-deprecated="false">
+                <td>
+                    <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.3.3-ci1462" title="5.3.3-ci1462">
+                        5.3.3-ci1462
+                    </a>
+                </td>
+                <td>
+                    335
+                </td>
+                <td>
+                    <span data-datetime="2026-08-22T09:29:40.2930000" title="2026-08-22T09:29:40Z">4 months ago</span>
+                </td>
+
+
+                    <td class="package-icon-cell" aria-hidden="true"></td>
+            </tr>
+</tbody>
+
+                        </table>
+
+                            <div>
+                                <button class="btn btn-link" id="load-more-versions" data-url="/packages/MaterialDesignThemes/5.4.0/versiontable">Load more</button>
+                                <div class="hide" id="loading-more-error">Loading failed</div>
+                            </div>
+                    </div>
+                </div>
+                    <div role="tabpanel" class="tab-pane " id="releasenotes-tab" aria-label="Release notes tab content">
+                        <p><a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/releases" rel="nofollow">https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit/releases</a></p>
+                    </div>
+            </div>
+        </div>
+
+        <aside aria-label="Package details info" class="col-sm-3 package-details-info">
+                <div class="sidebar-section">
+                    <div class="row sidebar-headers">
+                        <div class="col-md-6">
+                            Downloads
+                        </div>
+                        <div class="col-md-6 title-links">
+                                <a href="https://www.nuget.org/stats/packages/MaterialDesignThemes?groupby=Version" title="Package Statistics">Full stats →</a>
+                        </div>
+                    </div>
+                    <div class="download-info">
+                        <div class="download-info-row">
+                            <span class="download-info-header">Total</span>
+                            <span class="download-info-content">12.2M</span>
+                        </div>
+                        <div class="download-info-row">
+                            <span class="download-info-header">Current version</span>
+                            <span class="download-info-content">76.3K</span>
+                        </div>
+                        <div class="download-info-row">
+                            <span class="download-info-header">Per day average</span>
+                            <span class="download-info-content">103.3K</span>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-headers">About</div>
+                <ul class="list-unstyled ms-Icon-ul sidebar-links">
+                    <li>
+                        <i class="ms-Icon ms-Icon--History" aria-hidden="true"></i>
+                        Last updated <span data-datetime="2026-10-20T03:17:33.1100000" title="2026-10-20T03:17:33Z">2 months ago</span>
+                    </li>
+                        <li>
+                            <i class="ms-Icon ms-Icon--Globe" aria-hidden="true"></i>
+                            <a href="https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit" data-track="outbound-project-url" title="Visit the project site to learn more about this package" rel="nofollow">
+                                Project website
+                            </a>
+                        </li>
+
+
+                            <li>
+                                <i class="ms-Icon ms-Icon--Certificate" aria-hidden="true"></i>
+<a href="https://licenses.nuget.org/MIT" aria-label="License MIT">MIT license</a>                            </li>
+
+                        <li>
+                            <i class="ms-Icon ms-Icon--CloudDownload" aria-hidden="true"></i>
+                            <a href="https://www.nuget.org/api/v2/package/MaterialDesignThemes/5.4.0" data-track="outbound-manual-download" title="Download the raw nupkg file." rel="nofollow">Download package</a>
+                            &nbsp;(19.53 MB)
+                        </li>
+
+                        <li>
+                            <i class="ms-Icon ms-Icon--FabricFolderSearch" aria-hidden="true" aria-label="nuget.info is a 3rd party website, not controlled by Microsoft. This link is made available to you per the NuGet Terms of Use." title="nuget.info is a 3rd party website, not controlled by Microsoft. This link is made available to you per the NuGet Terms of Use."></i>
+                            <a href="https://nuget.info/packages/MaterialDesignThemes/5.4.0" data-track="outbound-nugetpackageexplorer-url" aria-label="open in NuGet Package Explorer" title="Explore additional package info on NuGet Package Explorer" target="_blank" rel="nofollow noreferrer">
+                                Open in NuGet Package Explorer
+                            </a>
+                        </li>
+
+
+                        <li>
+                            <img class="icon nuget-trends-icon" aria-label="nugettrends.com is a 3rd party website, not controlled by Microsoft. This link is made available to you per the NuGet Terms of Use." title="nugettrends.com is a 3rd party website, not controlled by Microsoft. This link is made available to you per the NuGet Terms of Use." src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/nuget-trends.svg" onerror="this.src='https://nuget.org/Content/gallery/img/nuget-trends-32x32.png'; this.onerror = null;">
+                            <a href="https://nugettrends.com/packages?ids=MaterialDesignThemes" data-track="outbound-nuget-trends-url" aria-label="open in nugetrends.com" title="Explore download trends on nugettrends.com" target="_blank" rel="nofollow noreferrer">
+                                Open in NuGet Trends
+                            </a>
+                        </li>
+
+
+                        <li class="report-link">
+                            <i class="ms-Icon ms-Icon--Flag" aria-hidden="true"></i>
+                            <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0/ReportAbuse" title="Report the package as abusive" rel="nofollow">
+                                Report package
+                            </a>
+                        </li>
+                </ul>
+            </div>
+
+
+
+            <div class="sidebar-section">
+                <div class="row sidebar-headers">
+                    <div class="col-md-6">
+                        Owners
+                    </div>
+                    <div class="col-md-6 title-links">
+                        <a href="https://www.nuget.org/packages/MaterialDesignThemes/5.4.0/ContactOwners" title="Ask the package owners a question" rel="nofollow">Contact owners →</a>
+                    </div>
+                </div>
+
+                    <ul class="list-unstyled owner-list">
+                            <li>
+                                    <a class="profile-icon" href="https://www.nuget.org/profiles/ButchersBoy" title="ButchersBoy">
+                                        <img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/avatar" class="owner-image" height="32" width="32" title="ButchersBoy" alt="ButchersBoy gravatar">
+                                    </a>
+                                <a class="username" href="https://www.nuget.org/profiles/ButchersBoy" title="ButchersBoy">
+                                    ButchersBoy
+                                </a>
+                            </li>
+                    </ul>
+
+
+            </div>
+                    <p>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22WPF%22" title="Search for WPF" class="tag">WPF</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22XAML%22" title="Search for XAML" class="tag">XAML</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22Material%22" title="Search for Material" class="tag">Material</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22Design%22" title="Search for Design" class="tag">Design</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22Theme%22" title="Search for Theme" class="tag">Theme</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22Colour%22" title="Search for Colour" class="tag">Colour</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22Color%22" title="Search for Color" class="tag">Color</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22UI%22" title="Search for UI" class="tag">UI</a>
+                            <a href="https://www.nuget.org/packages?q=Tags%3A%22UX%22" title="Search for UX" class="tag">UX</a>
+                    </p>
+                    <p>Copyright 2026 James Willock/Mulholland Software Ltd</p>
+
+                <p class="share-buttons">
+                        <a href="https://www.nuget.org/packages/MaterialDesignThemes/atom.xml" data-track="atom-feed">
+                            <img width="24" height="24" alt="Use the Atom feed to subscribe to new versions of MaterialDesignThemes" src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/rss.svg" onerror="this.src='https://nuget.org/Content/gallery/img/rss-24x24.png'; this.onerror = null;">
+                        </a>
+                </p>
+        </aside>
+    </div>
+</section>
+
+
+    </div>
+    <footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-4">
+                <span class="footer-heading"><a href="https://www.nuget.org/policies/Contact">Contact</a></span>
+                <p>
+                    Got questions about NuGet or the NuGet Gallery?
+                </p>
+            </div>
+            <div class="col-sm-4">
+                <span class="footer-heading"><a href="https://status.nuget.org/">Status</a></span>
+                <p>
+                    Find out the service status of NuGet.org and its related services.
+                </p>
+            </div>
+            <div class="col-sm-4">
+                <span class="footer-heading">
+                    <a aria-label="Frequently Asked Questions" href="https://aka.ms/nuget-faq">
+                        <abbr title="Frequently Asked Questions">FAQ</abbr>
+                    </a>
+                </span>
+                <p>
+                    Read the Frequently Asked Questions about NuGet and see if your question made the list.
+                </p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 row-gap">
+                <div class="nuget-logo-footer" alt="NuGet home" role="img" aria-label="NuGet Home" onerror="this.src='https://nuget.org/Content/gallery/img/logo-footer-184x57.png'; this.onerror = null;"></div>
+            </div>
+            <div class="col-md-9 row-gap">
+                <div class="row">
+                        <div class="col-md-12 footer-release-info">
+                            <p>
+                                        © Microsoft 2026 -
+
+                                <a href="https://www.nuget.org/policies/About">About</a> -
+                                <a href="https://www.nuget.org/policies/Terms">Terms of Use</a> -
+                                <a href="https://aka.ms/yourcaliforniaprivacychoices">
+                                    <img src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/privacy-choices.svg" height="16" width="43" style="vertical-align:middle" alt="Your Privacy Choices Opt-Out Icon"><span style="font-size: 16px; font-weight:400">Your Privacy Choices</span></a> -
+                                <a href="https://go.microsoft.com/fwlink/?LinkId=521839" id="footer-privacy-policy-link">Privacy Statement</a> - <a class="button" href="javascript: window.nuget.wcpSiteConsent.manageConsent()"> Manage Cookies</a>
+
+                                    - <a href="https://www.microsoft.com/trademarks">Trademarks</a>
+                                <br>
+                            </p>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!--
+    This is the NuGet Gallery version 5.0.0-main-16170436.
+        Deployed from 398327faf4 Link: https://www.github.com/NuGet/NuGetGallery/commit/398327faf4
+        Built on HEAD Link: https://www.github.com/NuGet/NuGetGallery/tree/HEAD
+        Built on 2026-11-30T20:25:32.3014695+00:00
+    Deployment label: PROD-USNC.ASE-5.0.0-main-16170436
+    You are on d16dv40001HS.
+-->
+
+</footer>
+
+        <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/wcp-consent.js.ladda ned" nonce=""></script>
+
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/site.min.js.ladda ned" nonce=""></script>
+
+    
+
+
+    <style type="text/css" nonce="">
+        #dotnet-cli .install-command-row::before {    content: "> "}#package-manager .install-command-row::before {    content: "PM> "}#script-interactive .install-command-row::before {    content: "> "}
+    </style>
+
+    <script type="text/javascript" nonce="">
+        window.nuget = window.nuget || {};
+        window.nuget.packageId = "MaterialDesignThemes";
+        window.nuget.packageVersion = "5.4.0";
+        window.nuget.packageManagers = ["dotnet-cli-0001","package-manager-0001","package-reference-0001","package-version-0001","package-version-0002","paket-cli-0001","script-interactive-0001","dotnet-run-file-0001","cake-0001","cake-0002"];
+        window.nuget.sponsorshipUrlCount = 0;
+    </script>
+
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/highlight.min.js.ladda ned" integrity="sha512-gU7kztaQEl7SHJyraPfZLQCNnrKdaQi5ndOyt4L4UPL/FHDd/uB9Je6KDARIqwnNNE27hnqoWLBq+Kpe4iHfeQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/fsharp.min.js.ladda ned" integrity="sha512-DXYctkkhmMYJ4vYp4Dm6jprD4ZareZ7ud/d9mGCKif/Dt3FnN95SjogHvwKvxXHoMAAkZX6EO6ePwpDIR1Y8jw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/dos.min.js.ladda ned" integrity="sha512-mz4SrGyk+dtPY9MNYOMkD81gp8ajViZ4S0VDuM/Zqg40cg9xgIBYSiL5fN79Htbz4f2+uR9lrDO6mgcjM+NAXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/powershell.min.js.ladda ned" integrity="sha512-pnt8OPBTOklRd4/iSW7msOiCVO4uvffF17Egr3c7AaN0h3qFnSu7L6UmdZJUCednMhhruTLRq7X9WbyAWNBegw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <script nonce="">
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((el) => {
+                hljs.highlightElement(el);
+            });
+        });
+        </script>
+
+    <script src="./NuGet Gallery _ MaterialDesignThemes 5.4.0_files/page-display-package.min.js.ladda ned" nonce=""></script>
+
+
+        <form aria-hidden="true" id="AntiForgeryForm">
+        <input name="__RequestVerificationToken" type="hidden" value="JY1T-G7DXORWJw2_oDmRl2SO1tiC6SkTUw9RyR0CY_cZni4xrlCmFsUcFrX7n4PkH1yeyVZ-QBucPAQ5oSLE8UlCbebwyi8-NYAdmDp2_sE1">
+    </form>
+
+
+
+
+</body></html>
