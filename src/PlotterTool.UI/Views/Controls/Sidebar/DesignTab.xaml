@@ -7,14 +7,14 @@
              mc:Ignorable="d"
              d:DesignWidth="280">
     <UserControl.Resources>
-        <Style x:Key="PropBox" TargetType="TextBox">
+        <Style x:Key="PropBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" TargetType="TextBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="PropCombo" TargetType="ComboBox">
+        <Style x:Key="PropCombo" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}" TargetType="ComboBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
@@ -31,13 +31,13 @@
             <Setter Property="Margin" Value="3,14,3,4" />
         </Style>
 
-        <Style x:Key="SidebarButton" TargetType="Button">
+        <Style x:Key="SidebarButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="36" />
         </Style>
 
-        <Style x:Key="SidebarCheck" TargetType="CheckBox">
+        <Style x:Key="SidebarCheck" BasedOn="{StaticResource MaterialDesignCheckBox}" TargetType="CheckBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />

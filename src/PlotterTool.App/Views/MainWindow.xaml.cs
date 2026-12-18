@@ -363,5 +363,10 @@ namespace PlotterTool.App.Views
                 e.Handled = true;
             }
         }
+
+        private void Sidebar_Loaded(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

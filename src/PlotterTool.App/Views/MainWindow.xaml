@@ -111,9 +111,9 @@
             x:Key="DangerButton"
             BasedOn="{StaticResource MaterialDesignRaisedButton}"
             TargetType="Button">
-            <Setter Property="Background" Value="#FFEF5350" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#FFEF5350" />
+            <Setter Property="Background" Value="{DynamicResource MaterialDesignErrorBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignErrorForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignErrorBrush}" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />

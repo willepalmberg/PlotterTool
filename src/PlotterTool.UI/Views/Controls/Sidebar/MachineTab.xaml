@@ -7,14 +7,14 @@
              mc:Ignorable="d"
              d:DesignWidth="280">
     <UserControl.Resources>
-        <Style x:Key="PropBox" TargetType="TextBox">
+        <Style x:Key="PropBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" TargetType="TextBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="PropCombo" TargetType="ComboBox">
+        <Style x:Key="PropCombo" BasedOn="{StaticResource MaterialDesignOutlinedComboBox}" TargetType="ComboBox">
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,8" />
@@ -31,35 +31,35 @@
             <Setter Property="Margin" Value="3,6,3,4" />
         </Style>
 
-        <Style x:Key="SidebarButton" TargetType="Button">
+        <Style x:Key="SidebarButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="36" />
         </Style>
 
-        <Style x:Key="PrimaryButton" TargetType="Button">
+        <Style x:Key="PrimaryButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />
         </Style>
 
-        <Style x:Key="DangerButton" TargetType="Button">
-            <Setter Property="Background" Value="#FFEF5350" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#FFEF5350" />
+        <Style x:Key="DangerButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource MaterialDesignErrorBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignErrorForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignErrorBrush}" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Height" Value="38" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
 
-        <Style x:Key="SidebarCheck" TargetType="CheckBox">
+        <Style x:Key="SidebarCheck" BasedOn="{StaticResource MaterialDesignCheckBox}" TargetType="CheckBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
         </Style>
 
-        <Style x:Key="ToolButton" TargetType="Button">
+        <Style x:Key="ToolButton" BasedOn="{StaticResource MaterialDesignRaisedButton}" TargetType="Button">
             <Setter Property="Margin" Value="2" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Width" Value="38" />
