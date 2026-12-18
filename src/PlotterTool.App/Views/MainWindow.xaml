@@ -147,6 +147,9 @@
             <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
 
+        <Color x:Key="WorkspaceColor">#F5F5F5</Color>
+        <SolidColorBrush x:Key="WorkspaceBrush" Color="{StaticResource WorkspaceColor}" />
+
     </Window.Resources>
 
     <Grid>

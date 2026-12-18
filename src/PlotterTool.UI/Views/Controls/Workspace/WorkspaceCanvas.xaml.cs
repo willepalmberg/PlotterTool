@@ -21,13 +21,24 @@ public partial class WorkspaceCanvas : UserControl
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        DataContextChanged += OnDataContextChanged;
         Unloaded += OnUnloaded;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _viewModel = DataContext as MainViewModel;
-        if (_viewModel == null) return;
+        InitializeViewModel(DataContext as MainViewModel);
+    }
+
+    private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        InitializeViewModel(DataContext as MainViewModel);
+    }
+
+    private void InitializeViewModel(MainViewModel? viewModel)
+    {
+        if (_viewModel != null || viewModel == null) return;
+        _viewModel = viewModel;
 
         // Input handler använder ViewModel-formlistan direkt så att
         // tillägg/borttag speglas i UI-collectionen.
