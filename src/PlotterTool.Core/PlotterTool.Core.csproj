@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
     <PackageReference Include="System.IO.Ports" Version="10.0.0" />
   </ItemGroup>
 

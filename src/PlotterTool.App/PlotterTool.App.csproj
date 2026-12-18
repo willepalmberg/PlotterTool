@@ -17,8 +17,15 @@
   <ItemGroup>
     <ProjectReference Include="..\PlotterTool.Core\PlotterTool.Core.csproj" />
     <ProjectReference Include="..\PlotterTool.UI\PlotterTool.UI.csproj" />
+    <PackageReference Include="DarkNet" Version="2.3.0" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
     <PackageReference Include="OpenTK" Version="3.3.1" />
     <PackageReference Include="OpenTK.GLWpfControl" Version="3.3.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
     <PackageReference Include="System.Management" Version="10.0.0" />
   </ItemGroup>
 
