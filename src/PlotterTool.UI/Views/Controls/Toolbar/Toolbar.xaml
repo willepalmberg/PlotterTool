@@ -2,147 +2,113 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:d="http://schemas.openxmlformats.org/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d"
              d:DesignHeight="48" d:DesignWidth="1200">
-    <UserControl.Resources>
-        <Style TargetType="TextBlock" x:Key="IconText">
-            <Setter Property="Width" Value="22" />
-            <Setter Property="Height" Value="22" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="TextAlignment" Value="Center" />
-        </Style>
-
-        <Style x:Key="ToolButton" TargetType="Button">
-            <Setter Property="Margin" Value="2" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Background" Value="#333333" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-
-        <Style x:Key="ToolToggle" TargetType="ToggleButton">
-            <Setter Property="Margin" Value="2" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Background" Value="#333333" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-
-        <Style x:Key="ToolbarDivider" TargetType="Border">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Margin" Value="8,6" />
-            <Setter Property="Background" Value="#444444" />
-        </Style>
-    </UserControl.Resources>
-
-    <Border Padding="6,4" BorderBrush="#444444" BorderThickness="0,0,0,1">
+    <Border Padding="6,4" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal">
             <!-- File Operations -->
-            <Button x:Name="NewButton" Style="{StaticResource ToolButton}" ToolTip="Nytt projekt (Ctrl+N)">
-                <TextBlock Style="{StaticResource IconText}" Text="+" />
+            <Button x:Name="NewButton" Style="{StaticResource ToolButton}" ToolTip="New project (Ctrl+N)">
+                <md:PackIcon Kind="FilePlus" />
             </Button>
-            <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" ToolTip="Spara projekt (Ctrl+S)">
-                <TextBlock Style="{StaticResource IconText}" Text="💾" />
+            <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" ToolTip="Save project (Ctrl+S)">
+                <md:PackIcon Kind="ContentSave" />
             </Button>
-            <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" ToolTip="Öppna projekt (Ctrl+O)">
-                <TextBlock Style="{StaticResource IconText}" Text="📁" />
+            <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" ToolTip="Open project (Ctrl+O)">
+                <md:PackIcon Kind="Folder" />
             </Button>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Mode Toggle -->
-            <ToggleButton x:Name="ModeToggleButton" Style="{StaticResource ToolToggle}" ToolTip="Byt läge: Ritare / G-kod (Tab)">
-                <TextBlock x:Name="ModeIcon" Style="{StaticResource IconText}" Text="📐" />
+            <ToggleButton x:Name="ModeToggleButton" Style="{StaticResource ToolToggle}" ToolTip="Switch mode: Editor / G-code (Tab)">
+                <md:PackIcon x:Name="ModeIcon" Kind="VectorPolygon" />
             </ToggleButton>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Undo/Redo -->
-            <Button x:Name="UndoButton" Style="{StaticResource ToolButton}" ToolTip="Ångra (Ctrl+Z)" IsEnabled="False">
-                <TextBlock Style="{StaticResource IconText}" Text="↩" />
+            <Button x:Name="UndoButton" Style="{StaticResource ToolButton}" ToolTip="Undo (Ctrl+Z)" IsEnabled="False">
+                <md:PackIcon Kind="Undo" />
             </Button>
-            <Button x:Name="RedoButton" Style="{StaticResource ToolButton}" ToolTip="Gör om (Ctrl+Y)" IsEnabled="False">
-                <TextBlock Style="{StaticResource IconText}" Text="↪" />
+            <Button x:Name="RedoButton" Style="{StaticResource ToolButton}" ToolTip="Redo (Ctrl+Y)" IsEnabled="False">
+                <md:PackIcon Kind="Redo" />
             </Button>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Snapping -->
-            <ToggleButton x:Name="SnappingToggle" IsChecked="True" Style="{StaticResource ToolToggle}" ToolTip="Slå av/på snapning">
-                <TextBlock x:Name="SnappingIcon" Style="{StaticResource IconText}" Text="🧲" />
+            <ToggleButton x:Name="SnappingToggle" IsChecked="True" Style="{StaticResource ToolToggle}" ToolTip="Toggle snapping">
+                <md:PackIcon x:Name="SnappingIcon" Kind="MagnetOn" />
             </ToggleButton>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Shape Tools -->
-            <Button x:Name="AddRectButton" Style="{StaticResource ToolButton}" ToolTip="Lägg till rektangel">
-                <TextBlock Style="{StaticResource IconText}" Text="▭" />
+            <Button x:Name="AddRectButton" Style="{StaticResource ToolButton}" ToolTip="Add rectangle">
+                <md:PackIcon Kind="SquareOutline" />
             </Button>
-            <Button x:Name="AddRoundRectButton" Style="{StaticResource ToolButton}" ToolTip="Lägg till avrundad rektangel">
-                <TextBlock Style="{StaticResource IconText}" Text="◭" />
+            <Button x:Name="AddRoundRectButton" Style="{StaticResource ToolButton}" ToolTip="Add rounded rectangle">
+                <md:PackIcon Kind="SquareRoundedOutline" />
             </Button>
-            <Button x:Name="AddCircleButton" Style="{StaticResource ToolButton}" ToolTip="Lägg till cirkel">
-                <TextBlock Style="{StaticResource IconText}" Text="○" />
+            <Button x:Name="AddCircleButton" Style="{StaticResource ToolButton}" ToolTip="Add circle">
+                <md:PackIcon Kind="CircleOutline" />
             </Button>
-            <Button x:Name="AddTriangleButton" Style="{StaticResource ToolButton}" ToolTip="Lägg till triangel">
-                <TextBlock Style="{StaticResource IconText}" Text="△" />
+            <Button x:Name="AddTriangleButton" Style="{StaticResource ToolButton}" ToolTip="Add triangle">
+                <md:PackIcon Kind="TriangleOutline" />
             </Button>
-            <Button x:Name="AddTextButton" Style="{StaticResource ToolButton}" ToolTip="Lägg till text">
-                <TextBlock Style="{StaticResource IconText}" Text="T" />
+            <Button x:Name="AddTextButton" Style="{StaticResource ToolButton}" ToolTip="Add text">
+                <md:PackIcon Kind="FormatTextBox" />
             </Button>
-            <Button x:Name="ImportImageButton" Style="{StaticResource ToolButton}" ToolTip="Importera bild">
-                <TextBlock Style="{StaticResource IconText}" Text="🖼" />
+            <Button x:Name="ImportImageButton" Style="{StaticResource ToolButton}" ToolTip="Import image">
+                <md:PackIcon Kind="ImageAdd" />
             </Button>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Boolean Operations -->
-            <Button x:Name="UnionButton" Style="{StaticResource ToolButton}" ToolTip="Union (slå ihop markerade former)">
-                <TextBlock Style="{StaticResource IconText}" Text="∪" />
+            <Button x:Name="UnionButton" Style="{StaticResource ToolButton}" ToolTip="Union (merge selected shapes)">
+                <md:PackIcon Kind="VectorUnion" />
             </Button>
-            <Button x:Name="DifferenceButton" Style="{StaticResource ToolButton}" ToolTip="Skillnad (subtrahera från första formen)">
-                <TextBlock Style="{StaticResource IconText}" Text="∖" />
+            <Button x:Name="DifferenceButton" Style="{StaticResource ToolButton}" ToolTip="Difference (subtract from first shape)">
+                <md:PackIcon Kind="VectorDifference" />
             </Button>
-            <Button x:Name="IntersectButton" Style="{StaticResource ToolButton}" ToolTip="Skärningspunkt (behåll överlapp)">
-                <TextBlock Style="{StaticResource IconText}" Text="∩" />
+            <Button x:Name="IntersectButton" Style="{StaticResource ToolButton}" ToolTip="Intersection (keep overlap)">
+                <md:PackIcon Kind="VectorIntersection" />
             </Button>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Transform -->
-            <Button x:Name="FlipHButton" Style="{StaticResource ToolButton}" ToolTip="Vänd horisontellt">
-                <TextBlock Style="{StaticResource IconText}" Text="↔" />
+            <Button x:Name="FlipHButton" Style="{StaticResource ToolButton}" ToolTip="Flip horizontally">
+                <md:PackIcon Kind="FlipHorizontal" />
             </Button>
-            <Button x:Name="FlipVButton" Style="{StaticResource ToolButton}" ToolTip="Vänd vertikalt">
-                <TextBlock Style="{StaticResource IconText}" Text="↕" />
+            <Button x:Name="FlipVButton" Style="{StaticResource ToolButton}" ToolTip="Flip vertically">
+                <md:PackIcon Kind="FlipVertical" />
             </Button>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Align -->
             <StackPanel x:Name="AlignButtons" Orientation="Horizontal">
-                <Button x:Name="AlignLeftButton" Style="{StaticResource ToolButton}" ToolTip="Justera vänster (Ctrl+Shift+Left)">
-                    <TextBlock Style="{StaticResource IconText}" Text="←" />
+                <Button x:Name="AlignLeftButton" Style="{StaticResource ToolButton}" ToolTip="Align left (Ctrl+Shift+Left)">
+                    <md:PackIcon Kind="AlignHorizontalLeft" />
                 </Button>
-                <Button x:Name="AlignCenterHButton" Style="{StaticResource ToolButton}" ToolTip="Justera center horisontellt">
-                    <TextBlock Style="{StaticResource IconText}" Text="⇆" />
+                <Button x:Name="AlignCenterHButton" Style="{StaticResource ToolButton}" ToolTip="Align center horizontal">
+                    <md:PackIcon Kind="AlignHorizontalCenter" />
                 </Button>
-                <Button x:Name="AlignRightButton" Style="{StaticResource ToolButton}" ToolTip="Justera höger (Ctrl+Shift+Right)">
-                    <TextBlock Style="{StaticResource IconText}" Text="→" />
+                <Button x:Name="AlignRightButton" Style="{StaticResource ToolButton}" ToolTip="Align right (Ctrl+Shift+Right)">
+                    <md:PackIcon Kind="AlignHorizontalRight" />
                 </Button>
-                <Button x:Name="AlignTopButton" Style="{StaticResource ToolButton}" ToolTip="Justera överst (Ctrl+Shift+Up)">
-                    <TextBlock Style="{StaticResource IconText}" Text="↑" />
+                <Button x:Name="AlignTopButton" Style="{StaticResource ToolButton}" ToolTip="Align top (Ctrl+Shift+Up)">
+                    <md:PackIcon Kind="AlignVerticalTop" />
                 </Button>
-                <Button x:Name="AlignCenterVButton" Style="{StaticResource ToolButton}" ToolTip="Justera mitten vertikalt">
-                    <TextBlock Style="{StaticResource IconText}" Text="⇅" />
+                <Button x:Name="AlignCenterVButton" Style="{StaticResource ToolButton}" ToolTip="Align middle vertical">
+                    <md:PackIcon Kind="AlignVerticalCenter" />
                 </Button>
-                <Button x:Name="AlignBottomButton" Style="{StaticResource ToolButton}" ToolTip="Justera nederst (Ctrl+Shift+Down)">
-                    <TextBlock Style="{StaticResource IconText}" Text="↓" />
+                <Button x:Name="AlignBottomButton" Style="{StaticResource ToolButton}" ToolTip="Align bottom (Ctrl+Shift+Down)">
+                    <md:PackIcon Kind="AlignVerticalBottom" />
                 </Button>
             </StackPanel>
 
@@ -150,11 +116,11 @@
 
             <!-- Distribute -->
             <StackPanel x:Name="DistributeButtons" Orientation="Horizontal">
-                <Button x:Name="DistributeHButton" Style="{StaticResource ToolButton}" ToolTip="Distribuera horisontellt">
-                    <TextBlock Style="{StaticResource IconText}" Text="↔" />
+                <Button x:Name="DistributeHButton" Style="{StaticResource ToolButton}" ToolTip="Distribute horizontally">
+                    <md:PackIcon Kind="DistributeHorizontalCenter" />
                 </Button>
-                <Button x:Name="DistributeVButton" Style="{StaticResource ToolButton}" ToolTip="Distribuera vertikalt">
-                    <TextBlock Style="{StaticResource IconText}" Text="↕" />
+                <Button x:Name="DistributeVButton" Style="{StaticResource ToolButton}" ToolTip="Distribute vertically">
+                    <md:PackIcon Kind="DistributeVerticalCenter" />
                 </Button>
             </StackPanel>
 
@@ -162,17 +128,17 @@
 
             <!-- Order (Z-index) -->
             <StackPanel x:Name="OrderButtons" Orientation="Horizontal">
-                <Button x:Name="BringFrontButton" Style="{StaticResource ToolButton}" ToolTip="Fram till främre (Ctrl+Shift+])">
-                    <TextBlock Style="{StaticResource IconText}" Text="⇧" />
+                <Button x:Name="BringFrontButton" Style="{StaticResource ToolButton}" ToolTip="Bring to front (Ctrl+Shift+])">
+                    <md:PackIcon Kind="ArrangeBringToFront" />
                 </Button>
-                <Button x:Name="BringForwardButton" Style="{StaticResource ToolButton}" ToolTip="Fram ett steg (Ctrl+])">
-                    <TextBlock Style="{StaticResource IconText}" Text="▲" />
+                <Button x:Name="BringForwardButton" Style="{StaticResource ToolButton}" ToolTip="Bring forward (Ctrl+])">
+                    <md:PackIcon Kind="ArrangeBringForward" />
                 </Button>
-                <Button x:Name="SendBackwardButton" Style="{StaticResource ToolButton}" ToolTip="Bak ett steg (Ctrl+[)">
-                    <TextBlock Style="{StaticResource IconText}" Text="▼" />
+                <Button x:Name="SendBackwardButton" Style="{StaticResource ToolButton}" ToolTip="Send backward (Ctrl+[)">
+                    <md:PackIcon Kind="ArrangeSendBackward" />
                 </Button>
-                <Button x:Name="SendBackButton" Style="{StaticResource ToolButton}" ToolTip="Bak till bakre (Ctrl+Shift+[)">
-                    <TextBlock Style="{StaticResource IconText}" Text="⇩" />
+                <Button x:Name="SendBackButton" Style="{StaticResource ToolButton}" ToolTip="Send to back (Ctrl+Shift+[)">
+                    <md:PackIcon Kind="ArrangeSendToBack" />
                 </Button>
             </StackPanel>
 
@@ -180,11 +146,11 @@
 
             <!-- View -->
             <StackPanel x:Name="ViewButtons" Orientation="Horizontal">
-                <Button x:Name="FitSelectionButton" Style="{StaticResource ToolButton}" ToolTip="Pass markering (Ctrl+F)">
-                    <TextBlock Style="{StaticResource IconText}" Text="⛶" />
+                <Button x:Name="FitSelectionButton" Style="{StaticResource ToolButton}" ToolTip="Fit selection (Ctrl+F)">
+                    <md:PackIcon Kind="FitToPageOutline" />
                 </Button>
-                <Button x:Name="CenterViewButton" Style="{StaticResource ToolButton}" ToolTip="Centrera vy (Ctrl+0)">
-                    <TextBlock Style="{StaticResource IconText}" Text="⌂" />
+                <Button x:Name="CenterViewButton" Style="{StaticResource ToolButton}" ToolTip="Center view (Ctrl+0)">
+                    <md:PackIcon Kind="FitToScreenOutline" />
                 </Button>
             </StackPanel>
 
@@ -192,25 +158,36 @@
 
             <!-- Match Size -->
             <StackPanel x:Name="MatchSizeButtons" Orientation="Horizontal">
-                <Button x:Name="MatchWidthButton" Style="{StaticResource ToolButton}" ToolTip="Matcha bredd (Ctrl+Shift+W)">
-                    <TextBlock Style="{StaticResource IconText}" Text="≡" />
+                <Button x:Name="MatchWidthButton" Style="{StaticResource ToolButton}" ToolTip="Match width (Ctrl+Shift+W)">
+                    <md:PackIcon Kind="ArrowExpandHorizontal" />
                 </Button>
-                <Button x:Name="MatchHeightButton" Style="{StaticResource ToolButton}" ToolTip="Matcha höjd (Ctrl+Shift+H)">
-                    <TextBlock Style="{StaticResource IconText}" Text="≡" />
+                <Button x:Name="MatchHeightButton" Style="{StaticResource ToolButton}" ToolTip="Match height (Ctrl+Shift+H)">
+                    <md:PackIcon Kind="ArrowExpandVertical" />
                 </Button>
-                <Button x:Name="MatchBothButton" Style="{StaticResource ToolButton}" ToolTip="Matcha båda (Ctrl+Shift+B)">
-                    <TextBlock Style="{StaticResource IconText}" Text="≡" />
+                <Button x:Name="MatchBothButton" Style="{StaticResource ToolButton}" ToolTip="Match both (Ctrl+Shift+B)">
+                    <md:PackIcon Kind="ArrowExpandAll" />
                 </Button>
             </StackPanel>
 
             <Border Style="{StaticResource ToolbarDivider}" />
 
             <!-- Grid & Clear -->
-            <ToggleButton x:Name="ShowGridCheckbox" IsChecked="True" Style="{StaticResource ToolToggle}" ToolTip="Slå av/på rutnät">
-                <TextBlock x:Name="GridIcon" Style="{StaticResource IconText}" Text="#" />
+            <ToggleButton x:Name="ShowGridCheckbox" IsChecked="True" Style="{StaticResource ToolToggle}" ToolTip="Toggle grid">
+                <md:PackIcon>
+                    <md:PackIcon.Style>
+                        <Style TargetType="md:PackIcon">
+                            <Setter Property="Kind" Value="GridOff" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+                                    <Setter Property="Kind" Value="Grid" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </md:PackIcon.Style>
+                </md:PackIcon>
             </ToggleButton>
-            <Button x:Name="ClearWorkspaceButton" Style="{StaticResource ToolButton}" ToolTip="Rensa arbetsyta">
-                <TextBlock Style="{StaticResource IconText}" Text="🗑" />
+            <Button x:Name="ClearWorkspaceButton" Style="{StaticResource ToolButton}" ToolTip="Clear workspace">
+                <md:PackIcon Kind="DeleteSweepOutline" />
             </Button>
         </StackPanel>
     </Border>

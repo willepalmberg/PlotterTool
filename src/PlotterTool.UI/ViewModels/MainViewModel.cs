@@ -193,7 +193,7 @@ public partial class MainViewModel : INotifyPropertyChanged
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "PlotterEditor Project (*.plotter)|*.plotter",
+            Filter = "PlotterTool Project (*.plotter)|*.plotter",
             DefaultExt = ".plotter"
         };
         if (dialog.ShowDialog() == true)
@@ -224,7 +224,7 @@ public partial class MainViewModel : INotifyPropertyChanged
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Filter = "PlotterEditor Project (*.plotter)|*.plotter"
+            Filter = "PlotterTool Project (*.plotter)|*.plotter"
         };
         if (dialog.ShowDialog() == true)
         {
