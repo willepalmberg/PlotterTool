@@ -10,16 +10,12 @@ namespace PlotterTool.UI.Views.Controls.Workspace;
 
 public partial class GridOverlay : UserControl
 {
-    private readonly SKElement _skElement;
-    private readonly GridRenderer _gridRenderer = new();
     private MainViewModel? _viewModel;
+    private readonly GridRenderer _gridRenderer = new();
 
     public GridOverlay()
     {
         InitializeComponent();
-        _skElement = new SKElement();
-        _skElement.PaintSurface += OnPaintSurface;
-        SkiaContainer.Child = _skElement;
     }
 
     private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
@@ -43,6 +39,6 @@ public partial class GridOverlay : UserControl
 
     public void Invalidate()
     {
-        _skElement.InvalidateVisual();
+        SkiaElement.InvalidateVisual();
     }
 }

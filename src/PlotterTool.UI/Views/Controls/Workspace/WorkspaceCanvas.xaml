@@ -19,13 +19,13 @@
                     CornerRadius="2" />
 
             <!-- Shape layer (shapes, fills, selection) -->
-            <local:ShapeObjectLayer x:Name="ShapeLayer" />
+            <local:ShapeObjectLayer x:Name="ShapeLayer" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
             <!-- G-code visualization layer -->
-            <local:GCodeVisualization x:Name="GCodeLayer" Visibility="Collapsed" />
+            <local:GCodeVisualization x:Name="GCodeLayer" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
             <!-- Grid overlay -->
-            <local:GridOverlay x:Name="GridLayer" />
+            <local:GridOverlay x:Name="GridLayer" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
 
         <!-- Sidebar (right side) -->

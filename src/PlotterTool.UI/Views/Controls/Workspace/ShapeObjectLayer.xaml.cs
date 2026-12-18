@@ -12,17 +12,13 @@ namespace PlotterTool.UI.Views.Controls.Workspace;
 
 public partial class ShapeObjectLayer : UserControl
 {
-    private readonly SKElement _skElement;
+    private MainViewModel? _viewModel;
     private readonly ShapeRenderer _shapeRenderer = new();
     private readonly SelectionRenderer _selectionRenderer = new();
-    private MainViewModel? _viewModel;
 
     public ShapeObjectLayer()
     {
         InitializeComponent();
-        _skElement = new SKElement();
-        _skElement.PaintSurface += OnPaintSurface;
-        SkiaContainer.Child = _skElement;
     }
 
     private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
@@ -60,6 +56,6 @@ public partial class ShapeObjectLayer : UserControl
 
     public void Invalidate()
     {
-        _skElement.InvalidateVisual();
+        SkiaElement.InvalidateVisual();
     }
 }

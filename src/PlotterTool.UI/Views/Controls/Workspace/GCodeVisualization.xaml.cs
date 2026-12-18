@@ -11,7 +11,6 @@ namespace PlotterTool.UI.Views.Controls.Workspace;
 
 public partial class GCodeVisualization : UserControl
 {
-    private readonly SKElement _skElement;
     private GCodeResult? _gcodeResult;
     private readonly GCodeRenderer _gcodeRenderer = new();
     private MainViewModel? _viewModel;
@@ -19,9 +18,6 @@ public partial class GCodeVisualization : UserControl
     public GCodeVisualization()
     {
         InitializeComponent();
-        _skElement = new SKElement();
-        _skElement.PaintSurface += OnPaintSurface;
-        SkiaContainer.Child = _skElement;
     }
 
     private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
@@ -41,7 +37,7 @@ public partial class GCodeVisualization : UserControl
     public void UpdateGCode(GCodeResult result)
     {
         _gcodeResult = result;
-        _skElement.InvalidateVisual();
+        SkiaElement.InvalidateVisual();
     }
 
     public void SetViewModel(MainViewModel viewModel)
@@ -51,6 +47,6 @@ public partial class GCodeVisualization : UserControl
 
     public void Invalidate()
     {
-        _skElement.InvalidateVisual();
+        SkiaElement.InvalidateVisual();
     }
 }
